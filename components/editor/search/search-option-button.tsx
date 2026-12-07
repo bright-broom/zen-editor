@@ -19,14 +19,14 @@ export const SearchOptionButton = memo(
       aria-label={`${label}${shortcut ? ` (${shortcut})` : ''}`}
       aria-pressed={active}
       className={cn(
-        'h-8 w-8 rounded-md flex items-center justify-center transition-all',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+        'h-6 w-6 rounded-sm flex items-center justify-center transition-colors',
+        'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
         active
-          ? 'bg-primary/15 text-primary shadow-sm'
+          ? 'bg-accent text-foreground'
           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       )}
     >
-      <Icon className="h-icon-md w-icon-md" strokeWidth={1.5} />
+      <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
     </button>
   )
 );

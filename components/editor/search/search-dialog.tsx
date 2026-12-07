@@ -343,20 +343,19 @@ export const SearchDialog = memo(
           aria-label={t('search.title')}
           aria-modal="true"
           className={cn(
-            'z-50 bg-background border shadow-lg flex flex-col',
+            'z-50 bg-popover border shadow-md flex flex-col',
             'transition-opacity',
             isVisible ? 'opacity-100' : 'opacity-0',
-            isMobile ? 'rounded-t-xl' : 'rounded-lg',
+            isMobile ? 'rounded-t-xl' : 'rounded-md',
             !isVisible && isMobile && 'translate-y-full',
             isDragging && 'cursor-grabbing select-none'
           )}
           style={mobileStyles}
         >
-          {/* Header */}
           <div
             className={cn(
-              'flex items-center justify-between px-3 py-2 border-b bg-muted/30',
-              !isMobile && 'cursor-grab rounded-t-lg'
+              'flex items-center justify-between px-3 py-1.5 border-b bg-muted/35',
+              !isMobile && 'cursor-grab rounded-t-md'
             )}
             onMouseDown={handleDragStart}
           >
@@ -364,55 +363,55 @@ export const SearchDialog = memo(
               <div className="absolute top-1.5 left-1/2 -translate-x-1/2 w-8 h-1 bg-muted-foreground/20 rounded-full" />
             )}
 
-            <div className="flex items-center gap-2">
-              <Search className="h-icon-md w-icon-md text-muted-foreground" strokeWidth={1.5} />
-              <span className="text-sm font-medium">{t('search.title')}</span>
+            <div className="flex items-center gap-1.5">
+              <Search className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.6} />
+              <span className="text-xs font-medium">{t('search.title')}</span>
               {matches.length > 0 && (
-                <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                <span className="text-[11px] font-mono tabular-nums text-muted-foreground bg-muted px-1.5 py-0.5 rounded-sm">
                   {currentMatchIndex + 1}/{matches.length}
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
               <button
                 type="button"
                 onClick={onPreviousMatch}
                 disabled={matches.length === 0}
                 className={cn(
-                  'h-8 w-8 rounded-md flex items-center justify-center transition-all',
-                  'text-muted-foreground hover:text-foreground hover:bg-muted',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'h-7 w-7 rounded flex items-center justify-center transition-colors',
+                  'text-muted-foreground hover:text-foreground hover:bg-accent',
+                  'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
                   'disabled:opacity-40 disabled:pointer-events-none'
                 )}
                 aria-label={`${t('search.actions.previous')} (Shift+Enter)`}
               >
-                <ChevronUp className="h-icon-lg w-icon-lg" strokeWidth={1.5} />
+                <ChevronUp className="h-4 w-4" strokeWidth={1.6} />
               </button>
               <button
                 type="button"
                 onClick={onNextMatch}
                 disabled={matches.length === 0}
                 className={cn(
-                  'h-8 w-8 rounded-md flex items-center justify-center transition-all',
-                  'text-muted-foreground hover:text-foreground hover:bg-muted',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'h-7 w-7 rounded flex items-center justify-center transition-colors',
+                  'text-muted-foreground hover:text-foreground hover:bg-accent',
+                  'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
                   'disabled:opacity-40 disabled:pointer-events-none'
                 )}
                 aria-label={`${t('search.actions.next')} (Enter)`}
               >
-                <ChevronDown className="h-icon-lg w-icon-lg" strokeWidth={1.5} />
+                <ChevronDown className="h-4 w-4" strokeWidth={1.6} />
               </button>
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
                 className={cn(
-                  'h-8 w-8 rounded-md flex items-center justify-center transition-all ml-1',
-                  'text-muted-foreground hover:text-foreground hover:bg-muted',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                  'h-7 w-7 rounded flex items-center justify-center transition-colors ml-0.5',
+                  'text-muted-foreground hover:text-foreground hover:bg-accent',
+                  'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
                 )}
                 aria-label={`${t('search.close')} (Esc)`}
               >
-                <X className="h-icon-lg w-icon-lg" strokeWidth={1.5} />
+                <X className="h-4 w-4" strokeWidth={1.6} />
               </button>
             </div>
           </div>
@@ -444,14 +443,14 @@ export const SearchDialog = memo(
                   }
                 }}
                 placeholder={t('search.placeholder')}
-                className="h-9 text-sm pr-[104px]"
+                className="h-8 text-xs pr-[88px]"
                 autoComplete="off"
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
                 aria-label={`${t('search.searchInput')} (${t('search.previousHistory')}: Alt+↑, ${t('search.nextHistory')}: Alt+↓)`}
               />
-              <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex gap-1">
+              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex gap-0.5">
                 <SearchOptionButton
                   active={isCaseSensitive}
                   onClick={() => setIsCaseSensitive(!isCaseSensitive)}
@@ -481,17 +480,17 @@ export const SearchDialog = memo(
                 type="button"
                 onClick={() => setShowReplace((prev) => !prev)}
                 className={cn(
-                  'text-sm px-2.5 py-1.5 rounded-md transition-all',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'text-xs px-2 py-1 rounded transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
                   showReplace
-                    ? 'bg-primary/10 text-primary font-medium'
+                    ? 'bg-accent text-foreground font-medium'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 )}
               >
                 {showReplace ? t('search.hideReplace') : t('search.showReplace')}
               </button>
               {query && matches.length === 0 && (
-                <span className="text-sm text-muted-foreground">{t('search.results.empty')}</span>
+                <span className="text-xs text-muted-foreground">{t('search.results.empty')}</span>
               )}
             </div>
 
@@ -508,7 +507,7 @@ export const SearchDialog = memo(
                     }
                   }}
                   placeholder={t('search.replacePlaceholder')}
-                  className="h-9 text-sm"
+                  className="h-8 text-xs"
                   autoComplete="off"
                   spellCheck={false}
                 />
@@ -518,7 +517,7 @@ export const SearchDialog = memo(
                     size="sm"
                     onClick={onReplaceClick}
                     disabled={!canReplace}
-                    className="h-9 flex-1 text-sm font-medium"
+                    className="h-8 flex-1 text-xs font-medium"
                   >
                     {t('search.actions.replace')}
                   </Button>
@@ -526,7 +525,7 @@ export const SearchDialog = memo(
                     size="sm"
                     onClick={onReplaceAllClick}
                     disabled={!canReplaceAll}
-                    className="h-9 flex-1 text-sm font-medium"
+                    className="h-8 flex-1 text-xs font-medium"
                   >
                     {canReplaceAll
                       ? t('search.actions.replaceAllWithCount', { count: matches.length })

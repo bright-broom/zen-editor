@@ -319,13 +319,13 @@ export const SettingsDialog = ({ open, onOpenChange }: SettingsDialogProps) => {
 
   return (
     <>
-      <div className="fixed inset-0 z-40 bg-black/50" onClick={handleClose} />
+      <div className="fixed inset-0 z-40 bg-black/40" onClick={handleClose} />
 
       <div
         ref={dialogRef}
         className={cn(
           'fixed z-50 bg-background border shadow-lg flex flex-col overflow-hidden',
-          isMobile ? 'rounded-none' : 'rounded-lg'
+          isMobile ? 'rounded-none' : 'rounded-md'
         )}
         style={dialogStyles}
       >
@@ -409,8 +409,8 @@ export const SettingsDialog = ({ open, onOpenChange }: SettingsDialogProps) => {
         <Tabs defaultValue="theme" className="flex-1 min-h-0 flex flex-col">
           <TabsList
             className={cn(
-              'shrink-0 w-full flex bg-transparent border-b',
-              isMobile ? 'justify-around px-0 py-1' : 'justify-start px-4 pt-2'
+              'shrink-0 w-full flex bg-transparent border-b rounded-none h-auto p-0',
+              isMobile ? 'justify-around px-0' : 'justify-start px-4 gap-4'
             )}
           >
             {settingsTabs.map(({ value, labelKey, Icon }) => (
@@ -418,19 +418,19 @@ export const SettingsDialog = ({ open, onOpenChange }: SettingsDialogProps) => {
                 key={value}
                 value={value}
                 className={cn(
-                  'data-[state=active]:bg-primary/10',
+                  'rounded-none border-b-2 border-transparent bg-transparent shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-foreground data-[state=active]:text-foreground text-muted-foreground hover:text-foreground',
                   isMobile
-                    ? 'flex-1 flex flex-col items-center gap-1 py-2 px-1 text-xs'
-                    : 'flex-1 text-sm'
+                    ? 'flex-1 flex flex-col items-center gap-1 py-2.5 px-1 text-xs'
+                    : 'px-1 py-2.5 text-xs font-medium'
                 )}
               >
-                {isMobile && <Icon className="h-icon-xl w-icon-xl" />}
+                {isMobile && <Icon className="h-icon-md w-icon-md" />}
                 <span className={isMobile ? 'truncate max-w-full' : ''}>{t(labelKey)}</span>
               </TabsTrigger>
             ))}
           </TabsList>
 
-          <div className={cn('flex-1 min-h-0 overflow-auto', isMobile ? 'px-4 py-4' : 'px-4 py-3')}>
+          <div className={cn('flex-1 min-h-0 overflow-auto', isMobile ? 'px-4 py-4' : 'px-5 py-4')}>
             {settingsTabs.map(({ value, Component }) => (
               <TabsContent key={value} value={value} className="mt-0">
                 <Component settings={tempSettings} onSettingsChange={handleSettingsChange} />

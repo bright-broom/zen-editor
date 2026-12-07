@@ -64,7 +64,7 @@ export const SplitPane = memo(function SplitPane({ node, onRatioChange }: SplitP
 
     return (
       <div
-        className={`h-full w-full flex flex-col ${isActive ? 'ring-1 ring-primary/30' : ''}`}
+        className={`h-full w-full flex flex-col ${isSplit && isActive ? 'ring-1 ring-inset ring-border' : ''}`}
         onClick={() => setActivePane(node.id)}
       >
         {/* 分割中のみペインヘッダーを表示（クローズボタンのみ） */}

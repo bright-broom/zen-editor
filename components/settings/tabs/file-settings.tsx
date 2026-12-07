@@ -36,14 +36,14 @@ const SelectionCard = ({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex flex-col items-start p-3 rounded-lg border-2 transition-all text-left w-full',
+        'flex flex-col items-start px-3 py-2 rounded-md border transition-colors text-left w-full',
         isActive
-          ? 'border-primary bg-primary/10'
-          : 'border-transparent bg-muted/50 hover:bg-muted hover:border-muted-foreground/20'
+          ? 'border-foreground/40 bg-accent text-foreground'
+          : 'border-border bg-background hover:bg-muted/60'
       )}
     >
-      <span className="text-sm font-medium">{label}</span>
-      <span className="text-xs text-muted-foreground">{description}</span>
+      <span className="text-xs font-medium">{label}</span>
+      <span className="text-[11px] text-muted-foreground">{description}</span>
     </button>
   );
 };

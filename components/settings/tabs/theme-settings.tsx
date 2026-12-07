@@ -31,13 +31,13 @@ const BaseThemeButton = ({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 transition-all flex-1',
+        'flex items-center justify-center gap-2 px-3 py-2 rounded-md border transition-colors flex-1',
         isActive
-          ? 'border-primary bg-primary/10 text-primary'
-          : 'border-transparent bg-muted/50 hover:bg-muted hover:border-muted-foreground/20'
+          ? 'border-foreground/40 bg-accent text-foreground'
+          : 'border-border bg-background text-muted-foreground hover:bg-muted/60 hover:text-foreground'
       )}
     >
-      <Icon className={cn('h-icon-xl w-icon-xl', isActive && 'text-primary')} />
+      <Icon className="h-4 w-4" strokeWidth={1.6} />
       <span className="text-xs font-medium">{label}</span>
     </button>
   );
@@ -61,54 +61,52 @@ const ThemeCard = ({
       type="button"
       onClick={onClick}
       className={cn(
-        'group relative flex flex-col rounded-xl border-2 transition-all duration-200 overflow-hidden',
-        isActive
-          ? 'border-primary ring-2 ring-primary/20 shadow-lg'
-          : 'border-transparent hover:border-muted-foreground/30 hover:shadow-md bg-card'
+        'group relative flex flex-col rounded-md border transition-colors overflow-hidden text-left',
+        isActive ? 'border-foreground' : 'border-border hover:border-muted-foreground/50 bg-card'
       )}
     >
-      <div className="h-16 w-full relative" style={{ backgroundColor: theme.preview.bg }}>
+      <div className="h-14 w-full relative" style={{ backgroundColor: theme.preview.bg }}>
         <div className="absolute inset-2 flex flex-col gap-1">
           <div className="flex items-center gap-1.5">
             <div
-              className="w-2 h-2 rounded-full"
+              className="w-1.5 h-1.5 rounded-full"
               style={{ backgroundColor: theme.preview.accent }}
             />
             <div
-              className="h-1.5 rounded-full w-12"
+              className="h-1 rounded-sm w-12"
               style={{ backgroundColor: theme.preview.text, opacity: 0.6 }}
             />
           </div>
           <div className="flex items-center gap-1.5 pl-3">
             <div
-              className="h-1.5 rounded-full w-8"
+              className="h-1 rounded-sm w-8"
               style={{ backgroundColor: theme.preview.accent, opacity: 0.8 }}
             />
             <div
-              className="h-1.5 rounded-full w-16"
+              className="h-1 rounded-sm w-14"
               style={{ backgroundColor: theme.preview.text, opacity: 0.4 }}
             />
           </div>
           <div className="flex items-center gap-1.5 pl-3">
             <div
-              className="h-1.5 rounded-full w-10"
+              className="h-1 rounded-sm w-10"
               style={{ backgroundColor: theme.preview.text, opacity: 0.5 }}
             />
           </div>
         </div>
 
         {isActive && (
-          <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-            <Check className="w-icon-xs h-icon-xs text-primary-foreground" />
+          <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-sm bg-foreground flex items-center justify-center">
+            <Check className="w-2.5 h-2.5 text-background" strokeWidth={2.5} />
           </div>
         )}
       </div>
 
-      <div className="px-2 py-1.5 bg-card">
+      <div className="px-2 py-1.5 bg-card border-t border-border/50">
         <span
           className={cn(
-            'text-xs font-medium truncate block',
-            isActive ? 'text-primary' : 'text-foreground'
+            'text-xs truncate block',
+            isActive ? 'font-medium text-foreground' : 'text-muted-foreground'
           )}
         >
           {displayName}

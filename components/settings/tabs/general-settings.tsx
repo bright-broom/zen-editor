@@ -17,13 +17,11 @@ const LanguageButton = ({
   value,
   current,
   label,
-  flag,
   onClick,
 }: {
   value: string;
   current: string;
   label: string;
-  flag: string;
   onClick: () => void;
 }) => {
   const isActive = current === value;
@@ -32,14 +30,13 @@ const LanguageButton = ({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 transition-all flex-1',
+        'flex items-center justify-center px-3 py-2 rounded-md border transition-colors flex-1',
         isActive
-          ? 'border-primary bg-primary/10'
-          : 'border-transparent bg-muted/50 hover:bg-muted hover:border-muted-foreground/20'
+          ? 'border-foreground/40 bg-accent text-foreground'
+          : 'border-border bg-background text-muted-foreground hover:bg-muted/60 hover:text-foreground'
       )}
     >
-      <span className="text-lg">{flag}</span>
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-xs font-medium">{label}</span>
     </button>
   );
 };
@@ -72,14 +69,12 @@ export function GeneralSettings({ settings, onSettingsChange }: GeneralSettingsP
               value="ja"
               current={settings.language}
               label={t('settings.general.language.options.ja.label')}
-              flag={t('settings.general.language.options.ja.flag')}
               onClick={() => handleLanguageChange('ja')}
             />
             <LanguageButton
               value="en"
               current={settings.language}
               label={t('settings.general.language.options.en.label')}
-              flag={t('settings.general.language.options.en.flag')}
               onClick={() => handleLanguageChange('en')}
             />
           </div>
@@ -99,9 +94,9 @@ export function GeneralSettings({ settings, onSettingsChange }: GeneralSettingsP
               type="button"
               onClick={handleInstall}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 rounded-lg transition-all',
+                'flex items-center gap-2 px-3.5 py-2 rounded-md transition-colors',
                 'bg-primary text-primary-foreground hover:bg-primary/90',
-                'text-sm font-medium'
+                'text-xs font-medium'
               )}
             >
               <Download className="h-icon-md w-icon-md" />

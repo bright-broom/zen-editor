@@ -33,9 +33,9 @@ export function CloseButton({
   };
 
   const variantClasses = {
-    default: 'bg-muted/60 hover:bg-destructive/90 hover:text-white',
-    subtle: 'hover:bg-muted hover:text-foreground',
-    ghost: 'opacity-60 hover:opacity-100 hover:bg-muted/50',
+    default: 'hover:bg-accent hover:text-foreground',
+    subtle: 'hover:bg-accent hover:text-foreground',
+    ghost: 'opacity-65 hover:opacity-100 hover:bg-accent',
   };
 
   return (
@@ -44,16 +44,15 @@ export function CloseButton({
       onClick={onClick}
       aria-label={ariaLabel ?? t('common.close')}
       className={cn(
-        'inline-flex items-center justify-center rounded-full',
-        'text-muted-foreground transition-all',
+        'inline-flex items-center justify-center rounded',
+        'text-muted-foreground transition-colors',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
-        'active:scale-95',
         sizeClasses[size],
         variantClasses[variant],
         className
       )}
     >
-      <X className={cn(iconSizes[size], 'stroke-[2.5]')} />
+      <X className={cn(iconSizes[size], 'stroke-[1.75]')} />
     </button>
   );
 }
