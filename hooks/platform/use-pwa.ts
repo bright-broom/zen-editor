@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { isProduction } from '@/lib/config/env';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -91,7 +92,7 @@ export function usePWAManager() {
       setDeferredPrompt(globalDeferredPrompt);
     }
 
-    if (process.env.NODE_ENV !== 'production') {
+    if (!isProduction) {
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then((regs) => {
           if (regs.length === 0) return;

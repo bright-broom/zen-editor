@@ -64,10 +64,10 @@
   "lint-staged": {
     "*.{ts,tsx}": [
       "oxlint --fix",
-      "oxfmt"
+      "oxfmt --no-error-on-unmatched-pattern"
     ],
     "*.{js,jsx,json,css}": [
-      "oxfmt"
+      "oxfmt --no-error-on-unmatched-pattern"
     ]
   }
 }
