@@ -13,7 +13,7 @@ Zen Editor を PWA として Microsoft Store へ公開するための手順書�
 | ストア用 PNG スクリーンショット (`1280x720`, `540x960`)           | 準備済み | `public/screenshot-wide.png`, `public/screenshot-narrow.png` |
 | Service Worker（オフラインキャッシュ + `SKIP_WAITING`）           | 準備済み | `public/sw.js`                                               |
 | Windows File Handling API (`window.launchQueue`) & ショートカット | 準備済み | `src/App.tsx`                                                |
-| プライバシーポリシー（日英併記）                                  | 準備済み | `https://zen-editor.vercel.app/privacy.html`                 |
+| プライバシーポリシー（日英併記）                                  | 準備済み | `https://sakura-editor.vercel.app/privacy.html`                 |
 | HTTPS + セキュリティヘッダー（CSP / HSTS / `X-Frame-Options`）    | 準備済み | `vercel.json`                                                |
 
 ---
@@ -31,7 +31,7 @@ Zen Editor を PWA として Microsoft Store へ公開するための手順書�
 
 ### Step 2: PWABuilder で MSIX パッケージを生成
 
-1. [PWABuilder](https://www.pwabuilder.com/) を開き、`https://zen-editor.vercel.app` を入力して **Start**。
+1. [PWABuilder](https://www.pwabuilder.com/) を開き、`https://sakura-editor.vercel.app` を入力して **Start**。
 2. Manifest / Service Worker / Security のチェックがすべて通っていることを確認。
 3. **Package for stores** → **Windows** → **Generate Package** を選択し、Step 1 の値を入力：
    - **Package ID**: Partner Center の `Package/Identity/Name`
@@ -46,9 +46,9 @@ Zen Editor を PWA として Microsoft Store へ公開するための手順書�
 1. **価格と公開状況**: 無料 / 公開対象マーケットを選択。
 2. **プロパティ**:
    - カテゴリ: **開発者ツール**（Developer tools）または **仕事効率化**（Productivity）
-   - プライバシーポリシー URL: `https://zen-editor.vercel.app/privacy.html`
+   - プライバシーポリシー URL: `https://sakura-editor.vercel.app/privacy.html`
    - サポート URL: `https://github.com/bright-broom/zen-editor/issues`
-   - Web サイト: `https://zen-editor.vercel.app`
+   - Web サイト: `https://sakura-editor.vercel.app`
 3. **年齢制限（IARC）**:
    - 質問票に回答（ユーザー間通信なし / 課金なし / 個人情報収集なし → 全年齢対象 3+）。
    - 発行された `iarc_rating_id` は、必要に応じて `public/manifest.json` にも追記可能。
