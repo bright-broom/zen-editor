@@ -5,6 +5,7 @@
 ## Quick Start
 
 Read before coding:
+
 - [Project Structure](docs/developments/project-structure-guide.md)
 - [Architecture](docs/architecture/README.md)
 - [i18n Guide](docs/i18n/README.md)

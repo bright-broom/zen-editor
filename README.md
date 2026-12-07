@@ -1,6 +1,6 @@
 # Zen Editor
 
-インストール不要でブラウザから即座に利用できるテキストエディタ。Next.js (App Router)、TypeScript、Tailwind CSS、Monaco Editor で構築されています。
+インストール不要でブラウザから即座に利用できるテキストエディタ。React 18、TypeScript、Tailwind CSS、Monaco Editor、および VoidZero ツールチェーン（Vite 8 / Rolldown / Vitest / Oxlint / Oxfmt）で構築されています。
 
 ## 目次
 
@@ -79,7 +79,7 @@ flowchart LR
         Monaco["Monaco Editor"]
         Storage["safeLocalStorage"]
         I18n["i18next (ja / en)"]
-        Theme["next-themes + Custom CSS Vars"]
+        Theme["ThemeProvider + Custom CSS Vars"]
     end
 
     UI --> Hooks
@@ -131,7 +131,7 @@ sequenceDiagram
 
 ### テーマ・設定
 
-- **基本テーマ**: ライト / ダーク / システム連動（`next-themes`）
+- **基本テーマ**: ライト / ダーク / システム連動（OS の `prefers-color-scheme` 連動）
 - **12 種類のカスタムテーマ**
   - ダーク: Midnight Aurora, Synthwave '84, Tokyo Night, Nord Deep, GitHub Dark, Dracula Pro
   - ライト: Cherry Blossom, Ocean Breeze, GitHub Light, Mint Fresh, Sunset Glow, Lavender Dream
@@ -151,23 +151,22 @@ sequenceDiagram
 
 | カテゴリ          | 技術                              |
 | ----------------- | --------------------------------- |
-| フレームワーク    | Next.js 15 (App Router)           |
+| ビルド / 開発     | Vite 8 (Rolldown), React 18       |
 | 言語              | TypeScript 5.9 (Strict)           |
 | スタイリング      | Tailwind CSS                      |
 | UI コンポーネント | Radix UI, shadcn/ui, Lucide Icons |
 | エディタ          | Monaco Editor                     |
 | 状態管理          | Zustand                           |
 | 国際化            | i18next, react-i18next            |
-| テーマ            | next-themes                       |
-| テスト            | Vitest, React Testing Library     |
+| テスト            | Vitest 5, React Testing Library   |
+| Lint / Format     | Oxlint, Oxfmt, Husky              |
 | CI/CD             | GitHub Actions, CodeQL, Vercel    |
-| コード品質        | ESLint, Prettier, Husky           |
 
 ## セットアップ
 
 ### 必要条件
 
-- Node.js 20 以上
+- Node.js 22 以上
 - npm 10 以上
 
 ### インストール・起動
@@ -179,44 +178,45 @@ npm ci
 npm run dev
 ```
 
-[http://localhost:3000](http://localhost:3000) で起動します。
+[http://localhost:5173](http://localhost:5173) で起動します。
 
 ### コマンド一覧
 
 ```bash
-npm run dev            # 開発サーバー起動
-npm run build          # プロダクションビルド
-npm start              # ビルド結果の起動
-npm run lint           # ESLint チェック
-npx tsc --noEmit       # TypeScript 型チェック
-npm run format         # Prettier でフォーマット
-npm run format:check   # Prettier フォーマット確認
+npm run dev            # Vite 開発サーバー起動
+npm run build          # Vite (Rolldown) プロダクションビルド
+npm run preview        # ビルド結果のプレビュー起動
+npm run lint           # Oxlint チェック
+npm run lint:fix       # Oxlint 自動修正
+npm run typecheck      # TypeScript 型チェック
+npm run format         # Oxfmt フォーマット
+npm run format:check   # Oxfmt フォーマット確認
 npm run test           # Vitest (watch モード)
 npm run test:run       # Vitest (単発実行)
 npm run test:coverage  # カバレッジレポート生成
-ANALYZE=true npm run build  # バンドルサイズ分析
 ```
 
 ## プロジェクト構造
 
 ```text
 zen-editor/
-├── app/                       # Next.js App Router
+├── index.html                 # HTML エントリ・SEO メタデータ・CSP・JSON-LD
+├── vite.config.ts             # Vite (Rolldown) + Vitest 統合設定
+├── .oxlintrc.json             # Oxlint 設定
+├── .oxfmtrc.json              # Oxfmt 設定
+├── src/
+│   ├── main.tsx               # React 18 エントリポイント
+│   └── App.tsx                # ルートコンポーネント・ErrorBoundary
+├── app/
 │   ├── styles/                # 分割スタイル (components, editor, mobile, animations, accessibility)
-│   ├── globals.css            # デザイントークン (CSS 変数) とベーススタイル
-│   ├── layout.tsx             # ルートレイアウト・CSP・JSON-LD
-│   ├── page.tsx               # メインページ
-│   ├── providers.tsx          # クライアントプロバイダー
-│   ├── error.tsx / global-error.tsx
-│   ├── metadata.ts            # SEO メタデータ
-│   └── sitemap.ts             # サイトマップ生成
+│   └── globals.css            # デザイントークン (CSS 変数) とベーススタイル
 ├── components/
 │   ├── editor/                # エディタ UI (toolbar, file-tabs, split-pane, status-bar, command-palette)
 │   │   ├── indent/            # インデントルーラー
 │   │   └── search/            # 検索・置換ダイアログ
 │   ├── settings/              # 設定ダイアログと各タブ (theme, editor, file, general)
 │   ├── providers/             # Theme / PWA / Root プロバイダー
-│   ├── layout/                # 言語同期・LiveAnnouncer・SkipLink・WebVitals
+│   ├── layout/                # ErrorBoundary・言語同期・LiveAnnouncer・SkipLink・WebVitals
 │   ├── pwa/                   # インストール案内・オフライン/更新通知
 │   └── ui/                    # 共通 UI プリミティブ
 ├── hooks/                     # カスタムフック (core / editor / ui / platform)
@@ -229,37 +229,37 @@ zen-editor/
 │   └── utils/                 # ユーティリティ (data / dom / editor / security / storage)
 ├── __tests__/                 # ユニットテスト (hooks/, lib/)
 ├── .github/workflows/         # CI・CodeQL ワークフロー
-├── public/                    # アイコン・manifest・静的ファイル
+├── public/                    # アイコン・manifest・sitemap.xml・静的ファイル
 └── docs/                      # 設計・開発ドキュメント
 ```
 
 ## キーボードショートカット
 
-| ショートカット         | 機能                       |
-| ---------------------- | -------------------------- |
-| `Ctrl+P` / `⌘P`        | コマンドパレットを開く     |
-| `Ctrl+F` / `⌘F`        | 検索ダイアログを開く       |
-| `Ctrl+H` / `⌘H`        | 置換モード切り替え         |
-| `Ctrl+,` / `⌘,`        | 設定ダイアログを開く       |
-| `Ctrl+N` / `⌘N`        | 新規ファイル               |
-| `Ctrl+O` / `⌘O`        | ファイルを開く             |
-| `Ctrl+S` / `⌘S`        | ファイルを保存             |
-| `Ctrl+\` / `⌘\`        | 縦分割                     |
-| `Enter` / `Shift+Enter` | 次 / 前の検索結果へ移動    |
-| `Tab` / `Shift+Tab`    | 検索 ↔ 置換ボックス間移動  |
-| `Alt+↑` / `Alt+↓`      | 検索履歴を前後移動         |
+| ショートカット              | 機能                           |
+| --------------------------- | ------------------------------ |
+| `Ctrl+P` / `⌘P`             | コマンドパレットを開く         |
+| `Ctrl+F` / `⌘F`             | 検索ダイアログを開く           |
+| `Ctrl+H` / `⌘H`             | 置換モード切り替え             |
+| `Ctrl+,` / `⌘,`             | 設定ダイアログを開く           |
+| `Ctrl+N` / `⌘N`             | 新規ファイル                   |
+| `Ctrl+O` / `⌘O`             | ファイルを開く                 |
+| `Ctrl+S` / `⌘S`             | ファイルを保存                 |
+| `Ctrl+\` / `⌘\`             | 縦分割                         |
+| `Enter` / `Shift+Enter`     | 次 / 前の検索結果へ移動        |
+| `Tab` / `Shift+Tab`         | 検索 ↔ 置換ボックス間移動      |
+| `Alt+↑` / `Alt+↓`           | 検索履歴を前後移動             |
 | `Alt+C` / `Alt+W` / `Alt+R` | 大文字小文字 / 単語 / 正規表現 |
-| `Escape`               | ダイアログ・メニューを閉じる |
+| `Escape`                    | ダイアログ・メニューを閉じる   |
 
 ## 開発・CI/CD フロー
 
 ```mermaid
 flowchart LR
     Dev["機能実装・修正"] --> Commit["git commit"]
-    Commit --> Hook["Husky pre-commit<br/>(lint-staged: eslint --fix / prettier)"]
+    Commit --> Hook["Husky pre-commit<br/>(lint-staged: oxlint --fix / oxfmt)"]
     Hook --> PR["Pull Request 作成"]
-    PR --> CI1["CI / Lint"]
-    PR --> CI2["CI / Type Check"]
+    PR --> CI1["CI / Lint (Oxlint)"]
+    PR --> CI2["CI / Type Check + Vitest + Vite Build"]
     PR --> CI3["CodeQL 解析"]
     PR --> CI4["Vercel Preview"]
     CI1 & CI2 & CI3 & CI4 --> Merge["main へマージ"]

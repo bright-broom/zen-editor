@@ -1,6 +1,6 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { lazy, Suspense } from 'react';
 import {
   Download,
   FolderOpen,
@@ -27,9 +27,8 @@ import { useMobileDetection } from '@/hooks/platform/use-mobile-detection';
 import { useFileOperations } from '@/hooks/editor/use-file-operations';
 import { useEditorActions } from '@/hooks/editor/use-editor-actions';
 
-const SearchDialog = dynamic(
-  () => import('@/components/editor/search').then((mod) => ({ default: mod.SearchDialog })),
-  { ssr: false }
+const SearchDialog = lazy(() =>
+  import('@/components/editor/search').then((mod) => ({ default: mod.SearchDialog }))
 );
 
 interface ToolbarButtonProps {
@@ -107,12 +106,16 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
 
   if (showMobileUI) {
     return (
-      <SearchDialog
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
-        onSearch={() => {}}
-        onReplace={() => {}}
-      />
+      <Suspense fallback={null}>
+        {searchOpen && (
+          <SearchDialog
+            open={searchOpen}
+            onOpenChange={setSearchOpen}
+            onSearch={() => {}}
+            onReplace={() => {}}
+          />
+        )}
+      </Suspense>
     );
   }
 
@@ -228,12 +231,16 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
         </div>
       </div>
 
-      <SearchDialog
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
-        onSearch={() => {}}
-        onReplace={() => {}}
-      />
+      <Suspense fallback={null}>
+        {searchOpen && (
+          <SearchDialog
+            open={searchOpen}
+            onOpenChange={setSearchOpen}
+            onSearch={() => {}}
+            onReplace={() => {}}
+          />
+        )}
+      </Suspense>
     </>
   );
 }

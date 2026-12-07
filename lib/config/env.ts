@@ -1,20 +1,25 @@
-/**
- * 環境変数バリデーション
- * ビルド時・起動時に環境変数を検証
- */
-
 type EnvConfig = {
   NODE_ENV: 'development' | 'production' | 'test';
-  NEXT_PUBLIC_SITE_URL?: string;
-  NEXT_PUBLIC_GA_ID?: string;
+  SITE_URL?: string;
+  GA_ID?: string;
 };
 
-const getEnvVar = (key: string, required = false): string | undefined => {
-  const value = process.env[key];
-  if (required && !value) {
-    throw new Error(`Missing required environment variable: ${key}`);
-  }
-  return value;
+const readMetaEnv = (key: string): string | undefined => {
+  const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+  return metaEnv?.[key];
+};
+
+const readProcessEnv = (key: string): string | undefined => {
+  if (typeof process === 'undefined' || !process.env) return undefined;
+  return process.env[key];
+};
+
+const getEnvVar = (viteKey: string, legacyKey?: string): string | undefined => {
+  return (
+    readMetaEnv(viteKey) ??
+    readProcessEnv(viteKey) ??
+    (legacyKey ? readProcessEnv(legacyKey) : undefined)
+  );
 };
 
 const validateNodeEnv = (value: string | undefined): EnvConfig['NODE_ENV'] => {
@@ -37,9 +42,9 @@ const validateUrl = (value: string | undefined, envName?: string): string | unde
 };
 
 export const env: EnvConfig = {
-  NODE_ENV: validateNodeEnv(process.env.NODE_ENV),
-  NEXT_PUBLIC_SITE_URL: validateUrl(getEnvVar('NEXT_PUBLIC_SITE_URL'), 'NEXT_PUBLIC_SITE_URL'),
-  NEXT_PUBLIC_GA_ID: getEnvVar('NEXT_PUBLIC_GA_ID'),
+  NODE_ENV: validateNodeEnv(readMetaEnv('MODE') ?? readProcessEnv('NODE_ENV')),
+  SITE_URL: validateUrl(getEnvVar('VITE_SITE_URL', 'NEXT_PUBLIC_SITE_URL'), 'VITE_SITE_URL'),
+  GA_ID: getEnvVar('VITE_GA_ID', 'NEXT_PUBLIC_GA_ID'),
 };
 
 export const isDevelopment = env.NODE_ENV === 'development';

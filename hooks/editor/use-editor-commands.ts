@@ -2,7 +2,7 @@
 
 import { useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/providers/theme-provider';
 import { useFileStore } from '@/lib/store/file-store';
 import { useSplitViewStore, useIsSplit } from '@/lib/store/split-view-store';
 import { useSearchStore } from '@/lib/store/search-store';

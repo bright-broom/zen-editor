@@ -1,20 +1,17 @@
-'use client';
-
 import { useEffect } from 'react';
 import { EditorContainer } from '@/components/editor/editor-container';
-import { useFileStore } from '@/lib/store/file-store';
 import { SeoContent } from '@/components/seo/seo-content';
-import { useMounted } from '@/hooks/core/use-mounted';
+import { RootProvider } from '@/components/providers';
+import { ErrorBoundary } from '@/components/layout/error-boundary';
+import { useFileStore } from '@/lib/store/file-store';
 
-export default function Home() {
-  const mounted = useMounted();
+const EditorWorkspace = () => {
   const files = useFileStore((state) => state.files);
   const addFile = useFileStore((state) => state.addFile);
-  const _hasHydrated = useFileStore((state) => state._hasHydrated);
+  const hasHydrated = useFileStore((state) => state._hasHydrated);
 
   useEffect(() => {
-    if (!_hasHydrated) return;
-    if (files.length > 0) return;
+    if (!hasHydrated || files.length > 0) return;
 
     addFile({
       name: 'untitled.txt',
@@ -22,9 +19,7 @@ export default function Home() {
       path: '',
       lastModified: Date.now(),
     });
-  }, [_hasHydrated, files.length, addFile]);
-
-  if (!mounted) return null;
+  }, [hasHydrated, files.length, addFile]);
 
   return (
     <main id="main-content" className="h-full w-full max-w-full flex flex-col overflow-hidden">
@@ -32,4 +27,12 @@ export default function Home() {
       <SeoContent />
     </main>
   );
-}
+};
+
+export const App = () => (
+  <ErrorBoundary>
+    <RootProvider>
+      <EditorWorkspace />
+    </RootProvider>
+  </ErrorBoundary>
+);

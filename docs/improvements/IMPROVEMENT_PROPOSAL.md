@@ -24,16 +24,16 @@ Zen Editorは、Next.js 15 + Monaco Editor + Zustandで構築されたモダン�
 
 ### 現在の品質スコア
 
-| カテゴリ | スコア | 評価 |
-|---------|--------|------|
-| アーキテクチャ | 9/10 | 優秀 |
-| パフォーマンス | 8/10 | 良好 |
+| カテゴリ         | スコア | 評価 |
+| ---------------- | ------ | ---- |
+| アーキテクチャ   | 9/10   | 優秀 |
+| パフォーマンス   | 8/10   | 良好 |
 | アクセシビリティ | 9.5/10 | 優秀 |
-| 型安全性 | 9/10 | 優秀 |
-| テストカバレッジ | 7/10 | 良好 |
-| コード品質 | 8/10 | 良好 |
-| i18n | 10/10 | 完璧 |
-| ドキュメント | 7/10 | 良好 |
+| 型安全性         | 9/10   | 優秀 |
+| テストカバレッジ | 7/10   | 良好 |
+| コード品質       | 8/10   | 良好 |
+| i18n             | 10/10  | 完璧 |
+| ドキュメント     | 7/10   | 良好 |
 
 ### 主要な改善領域
 
@@ -61,14 +61,14 @@ i18n: i18next 23.10.1
 
 ### 2.2 プロジェクト統計
 
-| 項目 | 数値 |
-|------|------|
-| コンポーネント数 | 36個 |
-| カスタムフック数 | 18個 |
-| Zustandストア数 | 7個 |
-| 翻訳キー数 | 350+ |
-| テストファイル数 | 9個 |
-| 総コード行数 | ~15,000行 |
+| 項目             | 数値      |
+| ---------------- | --------- |
+| コンポーネント数 | 36個      |
+| カスタムフック数 | 18個      |
+| Zustandストア数  | 7個       |
+| 翻訳キー数       | 350+      |
+| テストファイル数 | 9個       |
+| 総コード行数     | ~15,000行 |
 
 ### 2.3 アーキテクチャ図
 
@@ -106,6 +106,7 @@ i18n: i18next 23.10.1
 #### 3.1.1 Zustandセレクターの最適化
 
 **現状の問題:**
+
 ```typescript
 // EditorContainer.tsx - 冗長なサブスクリプション
 const activeFile = useFileStore((state) => state.files.find(...));
@@ -114,15 +115,20 @@ const activeFileId = useFileStore((state) => state.activeFileId); // 重複
 ```
 
 **改善案:**
+
 ```typescript
 // 複合セレクターの作成
-const useFileSelection = () => useFileStore(
-  useCallback((state) => ({
-    files: state.files,
-    activeFileId: state.activeFileId,
-    activeFile: state.files.find(f => f.id === state.activeFileId)
-  }), [])
-);
+const useFileSelection = () =>
+  useFileStore(
+    useCallback(
+      (state) => ({
+        files: state.files,
+        activeFileId: state.activeFileId,
+        activeFile: state.files.find((f) => f.id === state.activeFileId),
+      }),
+      []
+    )
+  );
 
 // コンポーネントでの使用
 const { files, activeFileId, activeFile } = useFileSelection();
@@ -135,12 +141,14 @@ const { files, activeFileId, activeFile } = useFileSelection();
 #### 3.1.2 アクション取得パターンの改善
 
 **現状の問題:**
+
 ```typescript
 // 状態とアクションを一緒に取得 → 全状態変更で再レンダリング
 const { setActivePane, activePaneId, closePane } = useSplitViewStore();
 ```
 
 **改善案:**
+
 ```typescript
 // 状態のみセレクターで取得
 const activePaneId = useSplitViewStore((state) => state.activePaneId);
@@ -155,11 +163,11 @@ const { setActivePane, closePane } = useSplitViewStore.getState();
 
 **追加すべきメモ化:**
 
-| 場所 | 対象 | 理由 |
-|------|------|------|
-| `SettingsDialog.tsx` | リサイズヘルパー関数 | ドラッグ中に毎フレーム再生成 |
-| `FileTabs.tsx` | FILE_ICON_MAP/FILE_COLOR_MAP | コンポーネント外に移動済み、十分 |
-| `SearchDialog.tsx` | 検索オプションオブジェクト | 毎レンダリングで再生成 |
+| 場所                 | 対象                         | 理由                             |
+| -------------------- | ---------------------------- | -------------------------------- |
+| `SettingsDialog.tsx` | リサイズヘルパー関数         | ドラッグ中に毎フレーム再生成     |
+| `FileTabs.tsx`       | FILE_ICON_MAP/FILE_COLOR_MAP | コンポーネント外に移動済み、十分 |
+| `SearchDialog.tsx`   | 検索オプションオブジェクト   | 毎レンダリングで再生成           |
 
 ---
 
@@ -199,11 +207,11 @@ const dialogReducer = (state: DialogState, action: DialogAction): DialogState =>
 
 **抽出候補:**
 
-| 関数 | 現在の場所 | 提案 |
-|------|-----------|------|
-| `getFileExtension` | FileTabs.tsx | `lib/utils.ts`へ移動 |
-| `shallowEqual` | SettingsDialog.tsx | `lib/utils.ts`へ移動 |
-| `camelToKebab` | ThemeProvider.tsx | `lib/utils.ts`へ移動 |
+| 関数               | 現在の場所         | 提案                 |
+| ------------------ | ------------------ | -------------------- |
+| `getFileExtension` | FileTabs.tsx       | `lib/utils.ts`へ移動 |
+| `shallowEqual`     | SettingsDialog.tsx | `lib/utils.ts`へ移動 |
+| `camelToKebab`     | ThemeProvider.tsx  | `lib/utils.ts`へ移動 |
 
 ---
 
@@ -219,8 +227,8 @@ interface FileData {
   content: string;
   path: string;
   lastModified: number;
-  isDirty: boolean;        // ? を削除
-  originalContent: string;  // ? を削除
+  isDirty: boolean; // ? を削除
+  originalContent: string; // ? を削除
 }
 
 // 永続化データのバリデーション追加
@@ -238,7 +246,7 @@ getItem: (name) => {
   const raw = localStorage.getItem(name);
   const parsed = JSON.parse(raw);
   return FileDataSchema.parse(parsed); // バリデーション
-}
+};
 ```
 
 ---
@@ -274,6 +282,7 @@ export const EditorErrorBoundary = ({ children }: { children: React.ReactNode })
 ```
 
 **適用箇所:**
+
 - MonacoEditor
 - SearchDialog
 - SettingsDialog
@@ -322,14 +331,15 @@ const handleOpen = useCallback(async () => {
 
 **優先度の高いテスト対象:**
 
-| コンポーネント | 理由 | 推定工数 |
-|--------------|------|---------|
-| EditorContainer | メインオーケストレーター | 大 |
-| FileTabs | ドラッグ&ドロップロジック | 中 |
-| SearchDialog | 複雑な検索ロジック | 中 |
-| SettingsDialog | 多数の設定操作 | 大 |
+| コンポーネント  | 理由                      | 推定工数 |
+| --------------- | ------------------------- | -------- |
+| EditorContainer | メインオーケストレーター  | 大       |
+| FileTabs        | ドラッグ&ドロップロジック | 中       |
+| SearchDialog    | 複雑な検索ロジック        | 中       |
+| SettingsDialog  | 多数の設定操作            | 大       |
 
 **テスト例:**
+
 ```typescript
 // __tests__/components/FileTabs.test.tsx
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -406,6 +416,7 @@ test('新規ファイル作成からコンテンツ編集まで', async ({ page 
 #### 3.5.2 キーボードナビゲーションの改善
 
 **改善案:**
+
 - Escapeキーでモーダルを閉じる際のフォーカス復帰の改善
 - タブパネル間のArrowキーナビゲーション
 - エディタ領域へのショートカット（Alt+1）
@@ -470,11 +481,11 @@ Total First Load JS: 283 kB
 
 #### 3.7.2 最適化案
 
-| 対策 | 削減見込み | 複雑度 |
-|------|-----------|--------|
-| Monaco言語サポートの遅延読み込み | ~30 kB | 中 |
-| lucide-reactのTree Shaking確認 | ~5 kB | 低 |
-| Radix UIコンポーネントの個別インポート | 既に実施済み | - |
+| 対策                                   | 削減見込み   | 複雑度 |
+| -------------------------------------- | ------------ | ------ |
+| Monaco言語サポートの遅延読み込み       | ~30 kB       | 中     |
+| lucide-reactのTree Shaking確認         | ~5 kB        | 低     |
+| Radix UIコンポーネントの個別インポート | 既に実施済み | -      |
 
 ---
 
@@ -492,9 +503,11 @@ headers: [
       default-src 'self';
       script-src 'self' 'nonce-{RANDOM}';
       style-src 'self' 'nonce-{RANDOM}';
-    `.replace(/\s+/g, ' ').trim()
-  }
-]
+    `
+      .replace(/\s+/g, ' ')
+      .trim(),
+  },
+];
 ```
 
 #### 3.8.2 依存関係の監査
@@ -511,27 +524,27 @@ npx npm-check-updates -u
 
 ### 高優先度（即時対応推奨）
 
-| 改善項目 | 影響度 | 工数 | ROI |
-|---------|--------|------|-----|
-| Zustandセレクター最適化 | 高 | 低 | ★★★★★ |
-| ErrorBoundary拡充 | 中 | 低 | ★★★★☆ |
-| アクション取得パターン改善 | 中 | 低 | ★★★★☆ |
+| 改善項目                   | 影響度 | 工数 | ROI   |
+| -------------------------- | ------ | ---- | ----- |
+| Zustandセレクター最適化    | 高     | 低   | ★★★★★ |
+| ErrorBoundary拡充          | 中     | 低   | ★★★★☆ |
+| アクション取得パターン改善 | 中     | 低   | ★★★★☆ |
 
 ### 中優先度（計画的に対応）
 
-| 改善項目 | 影響度 | 工数 | ROI |
-|---------|--------|------|-----|
-| SettingsDialog状態管理簡素化 | 中 | 中 | ★★★☆☆ |
-| コンポーネントテスト追加 | 高 | 高 | ★★★☆☆ |
-| 共通ユーティリティ抽出 | 低 | 低 | ★★★☆☆ |
+| 改善項目                     | 影響度 | 工数 | ROI   |
+| ---------------------------- | ------ | ---- | ----- |
+| SettingsDialog状態管理簡素化 | 中     | 中   | ★★★☆☆ |
+| コンポーネントテスト追加     | 高     | 高   | ★★★☆☆ |
+| 共通ユーティリティ抽出       | 低     | 低   | ★★★☆☆ |
 
 ### 低優先度（余裕があれば対応）
 
-| 改善項目 | 影響度 | 工数 | ROI |
-|---------|--------|------|-----|
-| Storybook導入 | 低 | 高 | ★★☆☆☆ |
-| E2Eテスト導入 | 中 | 高 | ★★☆☆☆ |
-| CSP厳格化 | 低 | 中 | ★★☆☆☆ |
+| 改善項目      | 影響度 | 工数 | ROI   |
+| ------------- | ------ | ---- | ----- |
+| Storybook導入 | 低     | 高   | ★★☆☆☆ |
+| E2Eテスト導入 | 中     | 高   | ★★☆☆☆ |
+| CSP厳格化     | 低     | 中   | ★★☆☆☆ |
 
 ---
 
@@ -588,4 +601,4 @@ docs/improvements/
 
 ---
 
-*本ドキュメントはClaudeによる自動分析に基づいて生成されました。*
+_本ドキュメントはClaudeによる自動分析に基づいて生成されました。_

@@ -59,9 +59,9 @@ Zustand を使用したストア構成。
 
 Zustandの他に、React標準のContext APIを用いてグローバルな状態を管理している部分があります。
 
-| コンテキスト | ファイル | 役割 | 永続化 |
-| --- | --- | --- | --- |
-| PWAContext | `hooks/usePWA.ts` (Provider: `components/pwa/PWAProvider.tsx`) | PWAインストール状態、オフライン・アップデートの検知を一元管理 | △ (一部 localStorage) |
+| コンテキスト | ファイル                                                       | 役割                                                          | 永続化                |
+| ------------ | -------------------------------------------------------------- | ------------------------------------------------------------- | --------------------- |
+| PWAContext   | `hooks/usePWA.ts` (Provider: `components/pwa/PWAProvider.tsx`) | PWAインストール状態、オフライン・アップデートの検知を一元管理 | △ (一部 localStorage) |
 
 ### 3. ドメイン層
 
@@ -166,7 +166,7 @@ interface FileStore {
   files: FileData[];
   activeFileId: string | null;
   // アクション
-  addFile: (file: Omit<FileData, "id">) => void;
+  addFile: (file: Omit<FileData, 'id'>) => void;
   removeFile: (id: string) => void;
   setActiveFile: (id: string) => void;
 }
@@ -236,12 +236,11 @@ const handleChange = useCallback(
 Monaco Editor は動的インポートで読み込み。
 
 ```typescript
-import dynamic from "next/dynamic";
+import dynamic from 'next/dynamic';
 
-const MonacoEditor = dynamic(
-  () => import("@monaco-editor/react").then((mod) => mod.Editor),
-  { ssr: false }
-);
+const MonacoEditor = dynamic(() => import('@monaco-editor/react').then((mod) => mod.Editor), {
+  ssr: false,
+});
 ```
 
 ### 3. エディタオプションの最適化
@@ -278,12 +277,12 @@ const cspHeader = `
 
 ### 実装パターン
 
-| 機能                | コンポーネント/フック         | 説明                             |
-| ------------------- | ----------------------------- | -------------------------------- |
-| フォーカストラップ  | `hooks/use-focus-trap.ts`     | モーダルダイアログ内でフォーカス循環 |
-| aria-live アナウンス | `components/LiveAnnouncer.tsx` | スクリーンリーダーへの通知       |
-| セマンティックHTML  | EditorContainer               | role="application", role="banner" |
-| キーボード操作      | SearchDialog                  | Tab, Escape, Enter 対応          |
+| 機能                 | コンポーネント/フック          | 説明                                 |
+| -------------------- | ------------------------------ | ------------------------------------ |
+| フォーカストラップ   | `hooks/use-focus-trap.ts`      | モーダルダイアログ内でフォーカス循環 |
+| aria-live アナウンス | `components/LiveAnnouncer.tsx` | スクリーンリーダーへの通知           |
+| セマンティックHTML   | EditorContainer                | role="application", role="banner"    |
+| キーボード操作       | SearchDialog                   | Tab, Escape, Enter 対応              |
 
 ### アナウンサーの使用
 
@@ -324,14 +323,14 @@ announce(t('search.found', { count }));
 ### テスト構造
 
 ```typescript
-describe("FileStore", () => {
-  it("ファイルを追加できる", () => {
+describe('FileStore', () => {
+  it('ファイルを追加できる', () => {
     const { result } = renderHook(() => useFileStore());
 
     act(() => {
       result.current.addFile({
-        name: "test.txt",
-        content: "Hello",
+        name: 'test.txt',
+        content: 'Hello',
       });
     });
 

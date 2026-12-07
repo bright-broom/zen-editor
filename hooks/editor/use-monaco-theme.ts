@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useRef } from 'react';
 import type { editor } from 'monaco-editor';
 import type { BeforeMount } from '@monaco-editor/react';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/providers/theme-provider';
 import { useEditorStore } from '@/lib/store';
 import { getThemeById, DEFAULT_EDITOR_COLORS, CUSTOM_THEMES } from '@/lib/themes';
 import { useMounted } from '@/hooks/core/use-mounted';
