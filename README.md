@@ -160,7 +160,7 @@ sequenceDiagram
 | 国際化            | i18next, react-i18next            |
 | テスト            | Vitest 5, React Testing Library   |
 | Lint / Format     | Oxlint, Oxfmt, Husky              |
-| CI/CD             | GitHub Actions, CodeQL, Vercel    |
+| CI/CD             | GitHub Actions, CodeQL, Cloudflare Workers |
 
 ## セットアップ
 
@@ -261,7 +261,7 @@ flowchart LR
     PR --> CI1["CI / Lint (Oxlint)"]
     PR --> CI2["CI / Type Check + Vitest + Vite Build"]
     PR --> CI3["CodeQL 解析"]
-    PR --> CI4["Vercel Preview"]
+    PR --> CI4["Cloudflare Workers"]
     CI1 & CI2 & CI3 & CI4 --> Merge["main へマージ"]
     Merge --> Deploy["Production デプロイ"]
 ```
