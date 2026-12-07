@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import type { editor } from 'monaco-editor';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/ui/use-toast';
@@ -10,7 +10,6 @@ import {
   validateSearchQuery,
   escapeRegExp,
   wrapIndex,
-  getNextIndex,
   updateDecorationCollection,
 } from '@/lib/utils';
 import { useAnnouncerStore } from '@/lib/store/announcer-store';
@@ -98,11 +97,14 @@ export const useSearchLogic = (
   const decorationsCollectionRef = useRef<editor.IEditorDecorationsCollection | null>(null);
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const options: SearchOptions = {
-    caseSensitive: isCaseSensitive,
-    useRegex: isRegex,
-    wholeWord: isWholeWord,
-  };
+  const options: SearchOptions = useMemo(
+    () => ({
+      caseSensitive: isCaseSensitive,
+      useRegex: isRegex,
+      wholeWord: isWholeWord,
+    }),
+    [isCaseSensitive, isRegex, isWholeWord]
+  );
 
   const applyHighlights = useCallback(
     (matchList: SearchMatch[], activeIndex: number) => {

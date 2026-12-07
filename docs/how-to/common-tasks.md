@@ -116,4 +116,3 @@ GitHub にプッシュすると以下が自動実行されます：
 2. **typecheck** - TypeScript 型チェック
 3. **test** - Vitest テスト実行
 4. **build** - プロダクションビルド
-

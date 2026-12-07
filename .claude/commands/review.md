@@ -1,7 +1,7 @@
 ---
 description: GitHub PRにレビューコメントを投稿
 allowed-tools: Bash(gh pr:*), Bash(gh api:*), Bash(git diff:*), Bash(git log:*), Bash(git status:*)
-argument-hint: "<PR番号>"
+argument-hint: '<PR番号>'
 ---
 
 GitHub上のプルリクエストをレビューし、結果をGitHubに直接投稿します。
@@ -27,16 +27,19 @@ $ARGUMENTS - PR番号（必須）
 ## レビュー投稿
 
 問題がない場合:
+
 ```bash
 gh pr review $ARGUMENTS --approve --body "レビューコメント"
 ```
 
 修正が必要な場合:
+
 ```bash
 gh pr review $ARGUMENTS --request-changes --body "レビューコメント"
 ```
 
 コメントのみの場合:
+
 ```bash
 gh pr review $ARGUMENTS --comment --body "レビューコメント"
 ```
@@ -49,18 +52,23 @@ gh pr review $ARGUMENTS --comment --body "レビューコメント"
 ## レビュー結果
 
 ### 概要
+
 [変更内容の要約]
 
 ### 良い点
+
 - ポイント1
 - ポイント2
 
 ### 指摘事項
+
 #### [重要度] ファイル名:行番号
+
 - **問題**: 問題の説明
 - **提案**: 修正案
 
 ### 総評
+
 [全体的な評価]
 ```
 

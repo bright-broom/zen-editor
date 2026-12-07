@@ -61,7 +61,7 @@ export const ja = {
     position: '{{line}}行, {{col}}列',
     document: '{{lines}}行 / {{chars}}文字',
   },
-}
+};
 ```
 
 ## キーの命名規則
@@ -72,34 +72,34 @@ export const ja = {
 {カテゴリ}.{サブカテゴリ}.{キー}
 ```
 
-| カテゴリ | 説明 |
-|---------|------|
-| `common` | 共通で使用するテキスト |
-| `editor` | エディタ関連 |
-| `settings` | 設定画面 |
-| `search` | 検索ダイアログ |
-| `toolbar` | ツールバー |
-| `status` | ステータスバー |
+| カテゴリ   | 説明                   |
+| ---------- | ---------------------- |
+| `common`   | 共通で使用するテキスト |
+| `editor`   | エディタ関連           |
+| `settings` | 設定画面               |
+| `search`   | 検索ダイアログ         |
+| `toolbar`  | ツールバー             |
+| `status`   | ステータスバー         |
 
 ### 例
 
 ```typescript
 // 共通
-common.close           // 閉じる
+common.close; // 閉じる
 
 // 設定画面
-settings.title                          // 設定
-settings.actions.save                   // 保存
-settings.general.title                  // 一般
-settings.general.language.label         // 言語
-settings.appearance.font.family         // フォント名
-settings.file.encoding.options.utf-8    // UTF-8 の説明
+settings.title; // 設定
+settings.actions.save; // 保存
+settings.general.title; // 一般
+settings.general.language.label; // 言語
+settings.appearance.font.family; // フォント名
+settings.file.encoding.options.utf - 8; // UTF-8 の説明
 
 // 検索
-search.title                // 検索・置換
-search.options.caseSensitive // 大文字小文字を区別
-search.actions.search       // 検索
-search.errors.emptyQuery    // 検索文字列が空です
+search.title; // 検索・置換
+search.options.caseSensitive; // 大文字小文字を区別
+search.actions.search; // 検索
+search.errors.emptyQuery; // 検索文字列が空です
 ```
 
 ## 使用方法
@@ -107,17 +107,17 @@ search.errors.emptyQuery    // 検索文字列が空です
 ### コンポーネント内での使用
 
 ```tsx
-import { useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next';
 
 export function MyComponent() {
-  const { t } = useTranslation()
+  const { t } = useTranslation();
 
   return (
     <div>
       <h1>{t('settings.title')}</h1>
       <Button>{t('settings.actions.save')}</Button>
     </div>
-  )
+  );
 }
 ```
 
@@ -125,10 +125,12 @@ export function MyComponent() {
 
 ```tsx
 // 翻訳ファイル
-position: '{{line}}行, {{col}}列'
+position: '{{line}}行, {{col}}列';
 
 // 使用
-{t('status.position', { line: 10, col: 5 })}
+{
+  t('status.position', { line: 10, col: 5 });
+}
 // 出力: "10行, 5列"
 ```
 
@@ -164,7 +166,7 @@ export const ja = {
     title: '新機能',
     description: 'これは新しい機能です',
   },
-}
+};
 
 // en.ts
 export const en = {
@@ -173,36 +175,36 @@ export const en = {
     title: 'New Feature',
     description: 'This is a new feature',
   },
-}
+};
 ```
 
 ### 2. コンポーネントで使用
 
 ```tsx
-const { t } = useTranslation()
-return <h1>{t('myFeature.title')}</h1>
+const { t } = useTranslation();
+return <h1>{t('myFeature.title')}</h1>;
 ```
 
 ## 言語切り替え
 
 ```tsx
-import { useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next';
 
 export function LanguageSelector() {
-  const { i18n } = useTranslation()
+  const { i18n } = useTranslation();
 
   const handleLanguageChange = (value: 'en' | 'ja') => {
-    i18n.changeLanguage(value)
+    i18n.changeLanguage(value);
     // 設定ストアにも保存
-    onSettingsChange({ language: value })
-  }
+    onSettingsChange({ language: value });
+  };
 
   return (
     <div className="flex gap-2">
       <button onClick={() => handleLanguageChange('ja')}>日本語</button>
       <button onClick={() => handleLanguageChange('en')}>English</button>
     </div>
-  )
+  );
 }
 ```
 
@@ -230,7 +232,7 @@ export const ja = {
       save: '保存',
     },
   },
-}
+};
 ```
 
 ### 両ファイルの同期
@@ -239,10 +241,10 @@ export const ja = {
 
 ```typescript
 // 構造が一致していることを確認
-type TranslationKeys = typeof ja
+type TranslationKeys = typeof ja;
 const en: TranslationKeys = {
   // ja.ts と同じキー構造
-}
+};
 ```
 
 ## aria-label での使用

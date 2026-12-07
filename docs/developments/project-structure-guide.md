@@ -130,32 +130,32 @@
 
 ### ディレクトリの役割
 
-| ディレクトリ               | 役割                                          |
-| -------------------------- | --------------------------------------------- |
-| `app/`                     | Next.js App Router のルート・ページ           |
-| `components/editor/`       | エディター固有のコンポーネント                |
-| `components/editor/indent/`| インデントルーラー関連                        |
-| `components/editor/search/`| 検索ダイアログ関連                            |
-| `components/settings/`     | 設定画面のコンポーネント                      |
-| `components/providers/`    | コンテキストプロバイダー（Theme, PWA, Root）  |
-| `components/layout/`       | レイアウトコンポーネント（通知、スキップリンク）|
-| `components/pwa/`          | PWA プロンプトコンポーネント                  |
-| `components/ui/`           | 再利用可能な UI コンポーネント（shadcn/ui）   |
-| `hooks/core/`              | 基本的な再利用可能フック                      |
-| `hooks/editor/`            | エディター固有のフック                        |
-| `hooks/ui/`                | UI操作フック（ドラッグ、スワイプ）            |
-| `hooks/platform/`          | プラットフォーム検出フック（PWA、モバイル）   |
-| `lib/config/`              | 設定・定数・環境変数・フィーチャーフラグ      |
-| `lib/utils/data/`          | データ操作ユーティリティ（配列、数値、オブジェクト）|
-| `lib/utils/dom/`           | DOM操作ユーティリティ（イベント、SSR）        |
-| `lib/utils/editor/`        | エディタ固有ユーティリティ（インデント、ファイル）|
-| `lib/store/`               | Zustand による状態管理                        |
-| `lib/types/`               | TypeScript 型定義（re-export含む）            |
-| `lib/i18n/`                | 国際化・翻訳ファイル                          |
-| `__tests__/hooks/`         | フックのテスト（core/, platform/）            |
-| `__tests__/lib/`           | ライブラリのテスト                            |
-| `.github/workflows/`       | GitHub Actions CI/CD                          |
-| `docs/`                    | 開発ドキュメント                              |
+| ディレクトリ                | 役割                                                 |
+| --------------------------- | ---------------------------------------------------- |
+| `app/`                      | Next.js App Router のルート・ページ                  |
+| `components/editor/`        | エディター固有のコンポーネント                       |
+| `components/editor/indent/` | インデントルーラー関連                               |
+| `components/editor/search/` | 検索ダイアログ関連                                   |
+| `components/settings/`      | 設定画面のコンポーネント                             |
+| `components/providers/`     | コンテキストプロバイダー（Theme, PWA, Root）         |
+| `components/layout/`        | レイアウトコンポーネント（通知、スキップリンク）     |
+| `components/pwa/`           | PWA プロンプトコンポーネント                         |
+| `components/ui/`            | 再利用可能な UI コンポーネント（shadcn/ui）          |
+| `hooks/core/`               | 基本的な再利用可能フック                             |
+| `hooks/editor/`             | エディター固有のフック                               |
+| `hooks/ui/`                 | UI操作フック（ドラッグ、スワイプ）                   |
+| `hooks/platform/`           | プラットフォーム検出フック（PWA、モバイル）          |
+| `lib/config/`               | 設定・定数・環境変数・フィーチャーフラグ             |
+| `lib/utils/data/`           | データ操作ユーティリティ（配列、数値、オブジェクト） |
+| `lib/utils/dom/`            | DOM操作ユーティリティ（イベント、SSR）               |
+| `lib/utils/editor/`         | エディタ固有ユーティリティ（インデント、ファイル）   |
+| `lib/store/`                | Zustand による状態管理                               |
+| `lib/types/`                | TypeScript 型定義（re-export含む）                   |
+| `lib/i18n/`                 | 国際化・翻訳ファイル                                 |
+| `__tests__/hooks/`          | フックのテスト（core/, platform/）                   |
+| `__tests__/lib/`            | ライブラリのテスト                                   |
+| `.github/workflows/`        | GitHub Actions CI/CD                                 |
+| `docs/`                     | 開発ドキュメント                                     |
 
 ### ストア構成
 
@@ -173,12 +173,12 @@
 
 カテゴリ別にサブディレクトリで整理：
 
-| サブディレクトリ | 内容                                    | 主なエクスポート                         |
-| ---------------- | --------------------------------------- | ---------------------------------------- |
-| `data/`          | 純粋なデータ操作                        | `reorderArray`, `wrapIndex`, `clamp`, `shallowEqual` |
-| `dom/`           | DOM/ブラウザ関連                        | `getEventCoordinates`, `isBrowser`, `constrainToViewport` |
-| `editor/`        | エディタ固有の操作                      | `indentLines`, `downloadAsFile`, `updateDecorationCollection` |
-| （ルート）       | 汎用ユーティリティ                      | `cn`, `validateSearchQuery`, `getFileIcon` |
+| サブディレクトリ | 内容               | 主なエクスポート                                              |
+| ---------------- | ------------------ | ------------------------------------------------------------- |
+| `data/`          | 純粋なデータ操作   | `reorderArray`, `wrapIndex`, `clamp`, `shallowEqual`          |
+| `dom/`           | DOM/ブラウザ関連   | `getEventCoordinates`, `isBrowser`, `constrainToViewport`     |
+| `editor/`        | エディタ固有の操作 | `indentLines`, `downloadAsFile`, `updateDecorationCollection` |
+| （ルート）       | 汎用ユーティリティ | `cn`, `validateSearchQuery`, `getFileIcon`                    |
 
 **インポート方法**: `lib/utils/index.ts` から統一的にインポート可能
 
@@ -188,13 +188,13 @@ import { reorderArray, isBrowser, indentLines, cn } from '@/lib/utils';
 
 ### 設定構成（lib/config/）
 
-| ファイル          | 役割                                    |
-| ----------------- | --------------------------------------- |
-| `constants.ts`    | アプリ全体の定数（ストレージキー、UI定数） |
-| `env.ts`          | 環境変数への型安全なアクセス            |
-| `features.ts`     | フィーチャーフラグ管理                  |
-| `editor.ts`       | エディタオプション                      |
-| `breakpoints.ts`  | レスポンシブブレークポイント            |
+| ファイル         | 役割                                       |
+| ---------------- | ------------------------------------------ |
+| `constants.ts`   | アプリ全体の定数（ストレージキー、UI定数） |
+| `env.ts`         | 環境変数への型安全なアクセス               |
+| `features.ts`    | フィーチャーフラグ管理                     |
+| `editor.ts`      | エディタオプション                         |
+| `breakpoints.ts` | レスポンシブブレークポイント               |
 
 ---
 
@@ -403,13 +403,13 @@ GitHub Actions で以下が自動実行されます：
 
 ## トラブルシューティング
 
-| 問題                    | 対処法                                    |
-| ----------------------- | ----------------------------------------- |
-| 型エラー                | TypeScript の型定義を確認                 |
-| `Cannot find module`    | `npm install` 実行、パスエイリアス確認    |
-| ビルドエラー            | `.next` フォルダを削除して再ビルド        |
-| Monaco Editor エラー    | バージョン確認                            |
-| キャッシュ問題          | `node_modules` と `.next` を削除して再構築 |
+| 問題                 | 対処法                                     |
+| -------------------- | ------------------------------------------ |
+| 型エラー             | TypeScript の型定義を確認                  |
+| `Cannot find module` | `npm install` 実行、パスエイリアス確認     |
+| ビルドエラー         | `.next` フォルダを削除して再ビルド         |
+| Monaco Editor エラー | バージョン確認                             |
+| キャッシュ問題       | `node_modules` と `.next` を削除して再構築 |
 
 ---
 

@@ -5,6 +5,7 @@
 ## クイックスタート
 
 コード変更前に必読：
+
 - [プロジェクト構造](docs/developments/project-structure-guide.md)
 - [アーキテクチャ](docs/architecture/README.md)
 - [国際化](docs/i18n/README.md)

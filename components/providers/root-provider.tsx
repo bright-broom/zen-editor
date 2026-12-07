@@ -16,7 +16,7 @@ interface RootProviderProps {
  */
 export const RootProvider = ({ children }: RootProviderProps) => {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider>
       <TooltipProvider>
         <SkipLink />
         <LanguageSync />

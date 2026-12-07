@@ -5,19 +5,21 @@ Zen Editorでは、様々な状態管理やUIの共通処理をカスタムフ�
 
 ## 概要
 
-| フック名 | 用途 |
-| --- | --- |
-| `useMounted` | クライアントサイドでのコンポーネントのマウント検知 |
-| `useMouseDrag` | スプリットペインなどのドラッグ＆ドロップ操作の共通化 |
-| `useGlobalKeydown` | アプリケーション全体でのキーボードショートカット登録 |
-| `usePWA` | PWA関連のステート（インストール状況、オフライン、アップデート検知）一元管理 |
+| フック名           | 用途                                                                        |
+| ------------------ | --------------------------------------------------------------------------- |
+| `useMounted`       | クライアントサイドでのコンポーネントのマウント検知                          |
+| `useMouseDrag`     | スプリットペインなどのドラッグ＆ドロップ操作の共通化                        |
+| `useGlobalKeydown` | アプリケーション全体でのキーボードショートカット登録                        |
+| `usePWA`           | PWA関連のステート（インストール状況、オフライン、アップデート検知）一元管理 |
 
 ---
 
 ## 1. `useMounted`
+
 ハイドレーションエラー（Hydration Mismatch）を防ぐために、コンポーネントがブラウザ（クライアントサイド）で確実にマウントされたかどうかを判定します。
 
 **使い方:**
+
 ```tsx
 import { useMounted } from '@/hooks/core/use-mounted';
 
@@ -33,9 +35,11 @@ const MyComponent = () => {
 ---
 
 ## 2. `useMouseDrag`
+
 ウィンドウ分割バー (`SplitPane`) や設定ダイアログのリサイズなど、マウスポインタのドラッグ操作を共通化します。内部で `mousemove` と `mouseup` のリスナーをグローバルに管理し、不要なレンダリングを防ぎます。
 
 **使い方:**
+
 ```tsx
 import { useMouseDrag } from '@/hooks/ui/use-mouse-drag';
 
@@ -47,7 +51,7 @@ const DraggableSplitter = () => {
     },
     onEnd: (context) => {
       // ドラッグ終了時の処理
-    }
+    },
   });
 
   return (
@@ -62,9 +66,11 @@ const DraggableSplitter = () => {
 ---
 
 ## 3. `useGlobalKeydown`
+
 特定のコンポーネントだけでなく、ウィンドウ全体で有効になるキーボードショートカットを登録します。
 
 **使い方:**
+
 ```tsx
 import { useGlobalKeydown } from '@/hooks/core/use-global-keydown';
 
@@ -76,7 +82,7 @@ const MyShortcutsProvider = () => {
         e.preventDefault();
         saveDocument();
       }
-    }
+    },
   });
 
   return <div>...</div>;
@@ -86,10 +92,12 @@ const MyShortcutsProvider = () => {
 ---
 
 ## 4. `usePWA` / `usePWAManager` & `PWAContext`
+
 PWAに関連するステート（アプリがインストール済みか、オフラインか、新しいアップデートがあるか）のロジックを一元管理します。
 `hooks/platform/use-pwa.ts` の `usePWAManager` をルートの `PWAProvider` で呼び出し、その実行結果を `PWAContext` としてツリー全体に供給します。各コンポーネントは重複してイベントリスナーを登録することなく、`usePWA()` を呼び出すだけでPWAのステートを取得できます。
 
 **使い方:**
+
 ```tsx
 import { usePWA } from '@/hooks/platform/use-pwa';
 

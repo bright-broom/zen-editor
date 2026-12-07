@@ -1,22 +1,19 @@
 'use client';
 
-import { memo, useCallback, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { lazy, memo, Suspense, useCallback, useRef, useState } from 'react';
 import { useSplitViewStore, type PaneNode, type PaneSplit } from '@/lib/store/split-view-store';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { useMouseDrag } from '@/hooks/ui/use-mouse-drag';
 
-const MonacoEditor = dynamic(
-  () => import('@/components/editor/monaco-editor').then((mod) => ({ default: mod.MonacoEditor })),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-full w-full flex items-center justify-center bg-background">
-        <div className="mochi-skeleton w-full h-full" />
-      </div>
-    ),
-  }
+const MonacoEditor = lazy(() =>
+  import('@/components/editor/monaco-editor').then((mod) => ({ default: mod.MonacoEditor }))
+);
+
+const EditorFallback = () => (
+  <div className="h-full w-full flex items-center justify-center bg-background">
+    <div className="mochi-skeleton w-full h-full" />
+  </div>
 );
 
 interface SplitPaneProps {
@@ -84,7 +81,9 @@ export const SplitPane = memo(function SplitPane({ node, onRatioChange }: SplitP
           </div>
         )}
         <div className="flex-1 min-h-0">
-          <MonacoEditor fileId={fileId} />
+          <Suspense fallback={<EditorFallback />}>
+            <MonacoEditor fileId={fileId} />
+          </Suspense>
         </div>
       </div>
     );

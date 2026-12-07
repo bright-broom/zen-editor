@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 
 interface VirtualKeyboardState {
   /** キーボードが表示されているかどうか */
@@ -47,7 +47,7 @@ export const useVirtualKeyboard = (): VirtualKeyboardState => {
     }
 
     // フォールバック: ビューポートのリサイズを監視
-    let initialHeight = window.innerHeight;
+    const initialHeight = window.innerHeight;
     let timeoutId: ReturnType<typeof setTimeout>;
 
     const handleResize = () => {

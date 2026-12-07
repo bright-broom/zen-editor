@@ -1,7 +1,6 @@
 'use client';
 
-import { memo, useCallback, useRef, useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
+import { lazy, memo, Suspense, useCallback, useRef, useState, useEffect } from 'react';
 import { EditorToolbar } from '@/components/editor/editor-toolbar';
 import { IndentRuler } from '@/components/editor/indent';
 import { SplitPane } from '@/components/editor/split-pane';
@@ -28,18 +27,14 @@ import { TabContextMenu } from '@/components/editor/tab-context-menu';
 import { useTabActions } from '@/hooks/editor/use-tab-actions';
 import { useEditorCommands } from '@/hooks/editor/use-editor-commands';
 
-const CommandPalette = dynamic(
-  () =>
-    import('@/components/editor/command-palette').then((mod) => ({ default: mod.CommandPalette })),
-  { ssr: false }
+const CommandPalette = lazy(() =>
+  import('@/components/editor/command-palette').then((mod) => ({ default: mod.CommandPalette }))
 );
 
-const SettingsDialog = dynamic(
-  () =>
-    import('@/components/settings/settings-dialog').then((mod) => ({
-      default: mod.SettingsDialog,
-    })),
-  { ssr: false }
+const SettingsDialog = lazy(() =>
+  import('@/components/settings/settings-dialog').then((mod) => ({
+    default: mod.SettingsDialog,
+  }))
 );
 
 export const EditorContainer = memo(function EditorContainer() {
@@ -211,12 +206,16 @@ export const EditorContainer = memo(function EditorContainer() {
         onToggleTheme={toggleTheme}
       />
 
-      <CommandPalette
-        open={showCommandPalette}
-        onOpenChange={setShowCommandPalette}
-        commands={commands}
-      />
-      <SettingsDialog open={showSettings} onOpenChange={setShowSettings} />
+      <Suspense fallback={null}>
+        {showCommandPalette && (
+          <CommandPalette
+            open={showCommandPalette}
+            onOpenChange={setShowCommandPalette}
+            commands={commands}
+          />
+        )}
+        {showSettings && <SettingsDialog open={showSettings} onOpenChange={setShowSettings} />}
+      </Suspense>
 
       <TabContextMenu
         isOpen={contextMenu.isOpen}

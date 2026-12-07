@@ -311,6 +311,7 @@ export const IndentRuler = memo(({ className }: IndentRulerProps) => {
         onClick={handleRulerClick}
         onContextMenu={handleContextMenu}
         role="toolbar"
+        tabIndex={-1}
         aria-label={t('indent.ruler')}
       >
         <div className="indent-ruler-margin-area" style={{ width: lineNumberWidth }} />

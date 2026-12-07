@@ -248,6 +248,7 @@ export const TabContextMenu = memo(function TabContextMenu({
           top: menuPosition.y,
         }}
         role="menu"
+        tabIndex={-1}
         onKeyDown={handleMenuKeyDown}
         aria-label={t('tabMenu.close')}
       >

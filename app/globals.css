@@ -1,13 +1,12 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* 分割されたスタイルをインポート */
 @import './styles/animations.css';
 @import './styles/accessibility.css';
 @import './styles/mobile.css';
 @import './styles/components.css';
 @import './styles/editor.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* ============================================
    CSS 変数定義

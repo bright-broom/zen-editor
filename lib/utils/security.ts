@@ -35,6 +35,7 @@ export const FILE_SECURITY = {
     '.vue',
     '.svelte',
   ],
+  // oxlint-disable-next-line no-control-regex
   FORBIDDEN_FILENAME_CHARS: /[<>:"/\\|?*\x00-\x1f]/g,
 } as const;
 
