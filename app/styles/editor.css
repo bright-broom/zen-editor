@@ -225,14 +225,14 @@
 .indent-ruler {
   @apply relative w-full select-none;
   height: 18px;
-  background: linear-gradient(180deg, hsl(var(--muted) / 0.3) 0%, hsl(var(--muted) / 0.5) 100%);
-  border-bottom: 1px solid hsl(var(--border) / 0.5);
+  background: hsl(var(--muted) / 0.4);
+  border-bottom: 1px solid hsl(var(--border));
   overflow: hidden;
   cursor: default;
 }
 
 .dark .indent-ruler {
-  background: linear-gradient(180deg, hsl(var(--muted) / 0.2) 0%, hsl(var(--muted) / 0.3) 100%);
+  background: hsl(var(--muted) / 0.35);
 }
 
 .indent-ruler-dragging {
@@ -294,13 +294,11 @@
 }
 
 .indent-handle:hover {
-  color: hsl(var(--primary));
-  transform: scale(1.1);
+  color: hsl(var(--foreground));
 }
 
 .indent-handle:active {
-  color: hsl(var(--primary));
-  transform: scale(0.95);
+  color: hsl(var(--foreground));
 }
 
 .indent-handle:focus-visible {
@@ -334,8 +332,7 @@
 /* ドラッグガイドライン */
 .indent-ruler-drag-guide {
   @apply absolute top-0 bottom-0 w-px pointer-events-none;
-  background: hsl(var(--primary) / 0.6);
-  box-shadow: 0 0 4px hsl(var(--primary) / 0.4);
+  background: hsl(var(--foreground) / 0.45);
 }
 
 /* モバイル対応 */

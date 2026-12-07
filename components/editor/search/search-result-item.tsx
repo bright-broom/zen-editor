@@ -14,8 +14,8 @@ export const SearchResultItem = memo(({ match, isActive, onClick }: SearchResult
   <button
     type="button"
     className={cn(
-      'w-full text-left text-sm px-2.5 py-2 rounded-md transition-all',
-      'hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+      'w-full text-left text-xs px-2 py-1.5 rounded-sm transition-colors',
+      'hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
       isActive && 'bg-accent text-accent-foreground'
     )}
     onClick={onClick}

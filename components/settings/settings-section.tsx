@@ -8,12 +8,12 @@ interface SettingsSectionProps {
 
 export const SettingsSection = ({ icon: Icon, title, children }: SettingsSectionProps) => {
   return (
-    <div className="rounded-lg border bg-card/50 overflow-hidden">
-      <div className="flex items-center gap-2 px-3 py-2 bg-muted/30 border-b">
-        <Icon className="h-icon-md w-icon-md text-primary" />
-        <h3 className="text-sm font-medium">{title}</h3>
+    <section className="space-y-3 pb-5 border-b border-border/70 last:border-b-0 last:pb-0">
+      <div className="flex items-center gap-2">
+        <Icon className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.6} />
+        <h3 className="text-xs font-semibold text-foreground">{title}</h3>
       </div>
-      <div className="p-3">{children}</div>
-    </div>
+      <div>{children}</div>
+    </section>
   );
 };

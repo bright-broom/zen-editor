@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { useMobileDetection } from '@/hooks/platform/use-mobile-detection';
-import { Command, ArrowRight } from 'lucide-react';
+import { Command } from 'lucide-react';
 import { useGlobalKeydown } from '@/hooks/core/use-global-keydown';
 
 interface CommandItem {
@@ -121,40 +121,33 @@ export function CommandPalette({ open, onOpenChange, commands }: CommandPaletteP
 
   return (
     <>
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 animate-in fade-in duration-150"
+        className="fixed inset-0 bg-black/40 z-50 animate-in fade-in duration-150"
         onClick={() => onOpenChange(false)}
       />
 
-      {/* Palette */}
       <div
         className={cn(
-          'fixed z-50 animate-in fade-in slide-in-from-top-4 duration-200',
+          'fixed z-50 animate-in fade-in duration-150',
           isMobile
             ? 'inset-x-0 bottom-0 top-auto'
-            : 'left-1/2 top-[15%] -translate-x-1/2 w-full max-w-xl'
+            : 'left-1/2 top-[15%] -translate-x-1/2 w-full max-w-lg'
         )}
       >
         <div
           className={cn(
-            'bg-background border shadow-xl overflow-hidden',
-            isMobile ? 'rounded-t-xl' : 'rounded-lg mx-4'
+            'bg-popover border shadow-lg overflow-hidden',
+            isMobile ? 'rounded-t-xl' : 'rounded-md mx-4'
           )}
         >
-          {/* Handle for Mobile */}
           {isMobile && (
             <div className="flex justify-center pt-2">
               <div className="w-8 h-1 bg-muted-foreground/20 rounded-full" />
             </div>
           )}
 
-          {/* Header */}
-          <div className="flex items-center gap-3 px-4 py-3 border-b">
-            <Command
-              className="h-icon-md w-icon-md text-muted-foreground shrink-0"
-              strokeWidth={1.5}
-            />
+          <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b">
+            <Command className="h-4 w-4 text-muted-foreground shrink-0" strokeWidth={1.6} />
             <input
               ref={inputRef}
               type="text"
@@ -165,15 +158,14 @@ export function CommandPalette({ open, onOpenChange, commands }: CommandPaletteP
               autoComplete="off"
               spellCheck={false}
             />
-            <kbd className="hidden sm:inline-flex h-5 items-center gap-1 rounded border bg-muted px-1.5 font-mono text-xs text-muted-foreground">
+            <kbd className="hidden sm:inline-flex h-5 items-center rounded-sm border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
               ESC
             </kbd>
           </div>
 
-          {/* Command List */}
           <div
             ref={listRef}
-            className={cn('overflow-y-auto p-2', isMobile ? 'max-h-[50vh]' : 'max-h-[60vh]')}
+            className={cn('overflow-y-auto p-1.5', isMobile ? 'max-h-[50vh]' : 'max-h-[60vh]')}
           >
             {flatCommands.length === 0 ? (
               <div className="py-8 text-center text-sm text-muted-foreground">
@@ -181,8 +173,8 @@ export function CommandPalette({ open, onOpenChange, commands }: CommandPaletteP
               </div>
             ) : (
               groupedCommands.map(({ category, commands: cmds }) => (
-                <div key={category} className="mb-2 last:mb-0">
-                  <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <div key={category} className="mb-1.5 last:mb-0">
+                  <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">
                     {t(`commandPalette.categories.${category}`)}
                   </div>
                   {cmds.map((cmd) => {
@@ -196,21 +188,20 @@ export function CommandPalette({ open, onOpenChange, commands }: CommandPaletteP
                         data-selected={isSelected}
                         onClick={() => executeCommand(cmd)}
                         className={cn(
-                          'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors',
-                          'hover:bg-muted focus:bg-muted focus:outline-none',
-                          isSelected && 'bg-accent'
+                          'w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-left transition-colors',
+                          'hover:bg-accent focus:bg-accent focus:outline-none',
+                          isSelected && 'bg-accent text-accent-foreground'
                         )}
                       >
-                        <div
+                        <Icon
                           className={cn(
-                            'flex items-center justify-center w-8 h-8 rounded-md shrink-0',
-                            isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                            'h-4 w-4 shrink-0',
+                            isSelected ? 'text-foreground' : 'text-muted-foreground'
                           )}
-                        >
-                          <Icon className="h-icon-md w-icon-md" strokeWidth={1.5} />
-                        </div>
+                          strokeWidth={1.6}
+                        />
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium truncate">{cmd.label}</div>
+                          <div className="text-[13px] font-medium truncate">{cmd.label}</div>
                           {cmd.description && (
                             <div className="text-xs text-muted-foreground truncate">
                               {cmd.description}
@@ -222,18 +213,12 @@ export function CommandPalette({ open, onOpenChange, commands }: CommandPaletteP
                             {cmd.shortcut.split('+').map((key, i) => (
                               <kbd
                                 key={i}
-                                className="h-5 min-w-[20px] inline-flex items-center justify-center rounded border bg-muted px-1.5 font-mono text-xs text-muted-foreground"
+                                className="h-5 min-w-[20px] inline-flex items-center justify-center rounded-sm border bg-muted px-1 font-mono text-[10px] text-muted-foreground"
                               >
                                 {key}
                               </kbd>
                             ))}
                           </div>
-                        )}
-                        {isSelected && (
-                          <ArrowRight
-                            className="h-icon-md w-icon-md text-muted-foreground shrink-0"
-                            strokeWidth={1.5}
-                          />
                         )}
                       </button>
                     );
@@ -243,25 +228,29 @@ export function CommandPalette({ open, onOpenChange, commands }: CommandPaletteP
             )}
           </div>
 
-          {/* Footer */}
-          <div className="flex items-center justify-between px-4 py-2 border-t bg-muted/30 text-xs text-muted-foreground">
-            <div className="hidden sm:flex items-center gap-4">
+          <div className="flex items-center justify-between px-3.5 py-2 border-t bg-muted/30 text-[11px] text-muted-foreground">
+            <div className="hidden sm:flex items-center gap-3">
               <span className="flex items-center gap-1">
-                <kbd className="px-1 py-0.5 rounded bg-background border text-xs">↑</kbd>
-                <kbd className="px-1 py-0.5 rounded bg-background border text-xs">↓</kbd>
+                <kbd className="px-1 py-0.5 rounded-sm bg-background border text-[10px] font-mono">
+                  ↑
+                </kbd>
+                <kbd className="px-1 py-0.5 rounded-sm bg-background border text-[10px] font-mono">
+                  ↓
+                </kbd>
                 {t('commandPalette.navigate')}
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1 py-0.5 rounded bg-background border text-xs">↵</kbd>
+                <kbd className="px-1 py-0.5 rounded-sm bg-background border text-[10px] font-mono">
+                  ↵
+                </kbd>
                 {t('commandPalette.select')}
               </span>
             </div>
-            <span>
+            <span className="tabular-nums">
               {flatCommands.length} {t('commandPalette.commands')}
             </span>
           </div>
 
-          {/* Safe Area for Mobile */}
           {isMobile && <div className="h-safe-area-inset-bottom" />}
         </div>
       </div>

@@ -251,10 +251,8 @@ export const TabContextMenu = memo(function TabContextMenu({
         onKeyDown={handleMenuKeyDown}
         aria-label={t('tabMenu.close')}
       >
-        <div className="px-3 py-2 border-b border-border/60">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">
-            {t('tabMenu.target')}
-          </div>
+        <div className="px-2.5 py-1.5 border-b border-border mb-1">
+          <div className="text-[10px] text-muted-foreground">{t('tabMenu.target')}</div>
           <div className="text-xs font-medium text-foreground truncate" title={fileName}>
             {fileName}
           </div>
@@ -262,11 +260,7 @@ export const TabContextMenu = memo(function TabContextMenu({
         {menuItems.map((item, index) => {
           if ('type' in item && item.type === 'divider') {
             return (
-              <div
-                key={`divider-${index}`}
-                className="h-px bg-border/50 my-1 mx-2"
-                role="separator"
-              />
+              <div key={`divider-${index}`} className="h-px bg-border my-1 mx-1" role="separator" />
             );
           }
 
@@ -283,7 +277,7 @@ export const TabContextMenu = memo(function TabContextMenu({
               disabled={item.disabled}
               tabIndex={item.disabled ? -1 : 0}
               aria-disabled={item.disabled}
-              className={`mochi-mobile-menu-item w-full text-left disabled:opacity-40 disabled:pointer-events-none ${isDestructive ? 'text-red-600 dark:text-red-400' : ''}`}
+              className={`mochi-mobile-menu-item w-full text-left disabled:opacity-40 disabled:pointer-events-none ${isDestructive ? 'text-destructive' : 'text-foreground'}`}
               onClick={() => {
                 item.action();
                 onClose();
@@ -291,12 +285,14 @@ export const TabContextMenu = memo(function TabContextMenu({
             >
               {Icon && (
                 <Icon
-                  className={`h-icon-md w-icon-md ${isDestructive ? 'text-red-500 dark:text-red-400' : 'text-muted-foreground'}`}
+                  className={`h-3.5 w-3.5 shrink-0 ${isDestructive ? 'text-destructive' : 'text-muted-foreground'}`}
                 />
               )}
-              <span className="text-sm flex-1">{item.label}</span>
+              <span className="flex-1">{item.label}</span>
               {'shortcut' in item && item.shortcut && (
-                <span className="text-xs text-muted-foreground ml-2">{item.shortcut}</span>
+                <span className="text-[10px] font-mono text-muted-foreground ml-3">
+                  {item.shortcut}
+                </span>
               )}
             </button>
           );

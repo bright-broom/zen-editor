@@ -63,10 +63,7 @@ const ToolbarButton = ({
             disabled && 'opacity-40 cursor-not-allowed pointer-events-none'
           )}
         >
-          <Icon
-            className="h-icon-sm w-icon-sm transition-transform group-hover:scale-110 group-active:scale-95"
-            strokeWidth={1.5}
-          />
+          <Icon className="h-icon-sm w-icon-sm" strokeWidth={1.6} />
         </button>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="mochi-tooltip">
@@ -121,19 +118,16 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
 
   return (
     <>
-      <div className="mochi-toolbar-modern flex items-center gap-1.5 px-2 py-1 w-full overflow-hidden">
+      <div className="mochi-toolbar-modern flex items-center gap-0.5 px-2 py-1 w-full overflow-hidden">
         <Tooltip>
           <TooltipTrigger asChild>
             <button
               type="button"
               onClick={onOpenSettings}
               aria-label={t('toolbar.settings')}
-              className="mochi-toolbar-btn group"
+              className="mochi-toolbar-btn"
             >
-              <Settings
-                className="h-icon-sm w-icon-sm transition-all duration-200 group-hover:rotate-45"
-                strokeWidth={1.5}
-              />
+              <Settings className="h-icon-sm w-icon-sm" strokeWidth={1.6} />
             </button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="mochi-tooltip">
@@ -215,6 +209,8 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
             active={rulerVisible}
           />
         </div>
+
+        <div className="mochi-toolbar-separator" />
 
         <div className="mochi-toolbar-group">
           <ToolbarButton

@@ -61,8 +61,8 @@ const FileTabItem = memo(function FileTabItem({
         'mochi-tab group',
         isActive && 'mochi-tab-active',
         file.isDirty && !isActive && 'mochi-tab-dirty',
-        isDragging && 'opacity-50 scale-95',
-        isDragOver && 'border-primary border-dashed bg-primary/10'
+        isDragging && 'opacity-50',
+        isDragOver && 'bg-accent'
       )}
     >
       <FileIcon
@@ -73,7 +73,7 @@ const FileTabItem = memo(function FileTabItem({
       />
       <span className="truncate max-w-[150px] text-left text-xs font-medium">{file.name}</span>
       {file.isDirty && isActive && (
-        <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
+        <span className="w-1.5 h-1.5 rounded-full bg-foreground/65 flex-shrink-0" />
       )}
       <span
         role="button"
@@ -212,7 +212,7 @@ export const FileTabs = memo(function FileTabs({ onTabContextMenu }: FileTabsPro
       <div
         role="tablist"
         aria-label={t('fileTree.title')}
-        className="flex items-end gap-0.5 px-1.5 pt-1 overflow-x-auto scrollbar-thin"
+        className="flex items-stretch overflow-x-auto scrollbar-thin"
       >
         {files.map((file) => (
           <FileTabItem
