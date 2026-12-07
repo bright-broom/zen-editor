@@ -17,5 +17,22 @@
     "traces": {
       "enabled": true
     }
+  },
+  "env": {
+    "staging": {
+      "name": "zen-editor-staging",
+      "routes": [
+        {
+          "pattern": "zen-editor-staging.brightbroom.dpdns.org",
+          "custom_domain": true
+        }
+      ],
+      "observability": {
+        "enabled": true,
+        "traces": {
+          "enabled": true
+        }
+      }
+    }
   }
 }

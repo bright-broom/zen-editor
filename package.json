@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "deploy": "npm run build && wrangler deploy",
+    "deploy:staging": "npm run build && wrangler deploy --env staging",
     "preview": "vite preview",
     "start": "vite preview",
     "lint": "oxlint",
