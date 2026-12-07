@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "deploy": "npm run build && wrangler deploy",
     "preview": "vite preview",
     "start": "vite preview",
     "lint": "oxlint",
@@ -59,7 +60,8 @@
     "oxlint": "^1.96.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.1",
-    "vitest": "5.1.1"
+    "vitest": "5.1.1",
+    "wrangler": "^4.171.0"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
