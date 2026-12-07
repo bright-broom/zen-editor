@@ -1,95 +1,107 @@
 {
+  "id": "/",
   "name": "Zen Editor",
-  "short_name": "Zen",
-  "description": "無料で使えるオンラインテキストエディタ。MacBook・Windows対応。オフラインでも動作します。",
+  "short_name": "Zen Editor",
+  "description": "無料で使える高速・ミニマルなテキスト＆コードエディタ。オフライン動作・プライバシーファースト設計。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
-  "background_color": "#ffffff",
-  "theme_color": "#0a0a0a",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
   "orientation": "any",
   "categories": ["productivity", "utilities", "developer tools"],
   "lang": "ja",
   "dir": "ltr",
-  "id": "zen-editor",
   "prefer_related_applications": false,
   "icons": [
+    {
+      "src": "/icons/icon-48.png",
+      "sizes": "48x48",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
-    },
-    {
-      "src": "/icon-72.svg",
-      "sizes": "72x72",
-      "type": "image/svg+xml"
-    },
-    {
-      "src": "/icon-96.svg",
-      "sizes": "96x96",
-      "type": "image/svg+xml"
-    },
-    {
-      "src": "/icon-128.svg",
-      "sizes": "128x128",
-      "type": "image/svg+xml"
-    },
-    {
-      "src": "/icon-144.svg",
-      "sizes": "144x144",
-      "type": "image/svg+xml"
-    },
-    {
-      "src": "/icon-152.svg",
-      "sizes": "152x152",
-      "type": "image/svg+xml"
-    },
-    {
-      "src": "/icon-192.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-384.svg",
-      "sizes": "384x384",
-      "type": "image/svg+xml"
-    },
-    {
-      "src": "/icon-512.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-maskable-192.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/icon-maskable-512.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
     }
   ],
   "screenshots": [
     {
-      "src": "/screenshot-wide.svg",
+      "src": "/screenshot-wide.png",
       "sizes": "1280x720",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "form_factor": "wide",
-      "label": "Zen Editor - デスクトップ画面"
+      "label": "Zen Editor - デスクトップ分割エディタ画面"
     },
     {
-      "src": "/screenshot-narrow.svg",
-      "sizes": "390x844",
-      "type": "image/svg+xml",
+      "src": "/screenshot-narrow.png",
+      "sizes": "540x960",
+      "type": "image/png",
       "form_factor": "narrow",
-      "label": "Zen Editor - モバイル画面"
+      "label": "Zen Editor - モバイル編集画面"
     }
   ],
   "shortcuts": [
@@ -98,14 +110,14 @@
       "short_name": "新規",
       "description": "新しいファイルを作成",
       "url": "/?action=new",
-      "icons": [{ "src": "/icon-new-file.svg", "sizes": "96x96", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icons/icon-new-file.png", "sizes": "96x96", "type": "image/png" }]
     },
     {
       "name": "ファイルを開く",
       "short_name": "開く",
-      "description": "ファイルを開く",
+      "description": "ローカルファイルを開く",
       "url": "/?action=open",
-      "icons": [{ "src": "/icon-open-file.svg", "sizes": "96x96", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icons/icon-open-file.png", "sizes": "96x96", "type": "image/png" }]
     }
   ],
   "file_handlers": [
@@ -134,22 +146,6 @@
       }
     }
   ],
-  "share_target": {
-    "action": "/",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url",
-      "files": [
-        {
-          "name": "file",
-          "accept": ["text/*", "application/json", ".txt", ".md", ".js", ".ts", ".html", ".css"]
-        }
-      ]
-    }
-  },
   "launch_handler": {
     "client_mode": ["navigate-existing", "auto"]
   },
