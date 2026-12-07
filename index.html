@@ -20,23 +20,23 @@
     />
     <meta name="author" content="Zen Editor Team" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://zen-editor.vercel.app" />
-    <link rel="alternate" hreflang="ja-JP" href="https://zen-editor.vercel.app" />
-    <link rel="alternate" hreflang="en-US" href="https://zen-editor.vercel.app" />
+    <link rel="canonical" href="https://sakura-editor.vercel.app" />
+    <link rel="alternate" hreflang="ja-JP" href="https://sakura-editor.vercel.app" />
+    <link rel="alternate" hreflang="en-US" href="https://sakura-editor.vercel.app" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:url" content="https://zen-editor.vercel.app" />
+    <meta property="og:url" content="https://sakura-editor.vercel.app" />
     <meta property="og:site_name" content="Zen Editor" />
     <meta property="og:title" content="Zen Editor - 無料オンラインテキストエディタ" />
     <meta
       property="og:description"
       content="無料で使えるオンラインテキストエディタ。インストール不要でブラウザから即座に利用可能。日本語完全対応、全角スペース表示、ダークモード、検索・置換、Markdown プレビューやコマンドパレットなど開発者向け機能を網羅。プライバシーファースト設計でメモからコードまで安全に編集。"
     />
-    <meta property="og:image" content="https://zen-editor.vercel.app/screenshot-wide.png" />
+    <meta property="og:image" content="https://sakura-editor.vercel.app/screenshot-wide.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="720" />
     <meta property="og:image:alt" content="Zen Editor - 無料オンラインテキストエディタ" />
@@ -46,7 +46,7 @@
       name="twitter:description"
       content="無料で使えるオンラインテキストエディタ。インストール不要でブラウザから即座に利用可能。"
     />
-    <meta name="twitter:image" content="https://zen-editor.vercel.app/screenshot-wide.png" />
+    <meta name="twitter:image" content="https://sakura-editor.vercel.app/screenshot-wide.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -55,7 +55,7 @@
             "@type": "WebApplication",
             "name": "Zen Editor",
             "description": "無料で使えるオンラインテキストエディタ。インストール不要でブラウザから即座に利用可能。",
-            "url": "https://zen-editor.vercel.app",
+            "url": "https://sakura-editor.vercel.app",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Any",
             "browserRequirements": "Requires JavaScript. Requires HTML5.",
@@ -64,7 +64,7 @@
               "price": "0",
               "priceCurrency": "JPY"
             },
-            "screenshot": "https://zen-editor.vercel.app/screenshot-wide.svg",
+            "screenshot": "https://sakura-editor.vercel.app/screenshot-wide.png",
             "softwareVersion": "1.0.0",
             "author": {
               "@type": "Organization",
@@ -79,13 +79,13 @@
                 "@type": "ListItem",
                 "position": 1,
                 "name": "Home",
-                "item": "https://zen-editor.vercel.app"
+                "item": "https://sakura-editor.vercel.app"
               },
               {
                 "@type": "ListItem",
                 "position": 2,
                 "name": "Editor",
-                "item": "https://zen-editor.vercel.app/"
+                "item": "https://sakura-editor.vercel.app/"
               }
             ]
           }
@@ -96,5 +96,16 @@
   <body class="h-full w-full max-w-full overflow-hidden">
     <div id="root" class="h-full w-full"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if (
+        'serviceWorker' in navigator &&
+        location.hostname !== 'localhost' &&
+        location.hostname !== '127.0.0.1'
+      ) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        });
+      }
+    </script>
   </body>
 </html>
