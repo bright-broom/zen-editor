@@ -96,9 +96,9 @@ jobs:
           $outDir = "$PWD/msix-out"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
-          $pwaBuilderExe = Get-ChildItem -Path "$PWD/pwabuilder-repo/apps/pwabuilder-microsoft-store/Resources/cli" -Filter "pwa_builder.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
-          if (-not $pwaBuilderExe) { throw "pwa_builder.exe not found" }
-          Write-Host "Using pwa_builder.exe: $pwaBuilderExe"
+          $pwaBuilderExe = Get-ChildItem -Path "$PWD/pwabuilder-repo/apps/pwabuilder-microsoft-store/Resources/cli" -Filter "pwainstaller.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $pwaBuilderExe) { throw "pwainstaller.exe not found" }
+          Write-Host "Using pwainstaller.exe: $pwaBuilderExe"
 
           $priPath = "$PWD/pwabuilder-repo/apps/pwabuilder-microsoft-store/Resources/resources.pri"
           $version = "${{ inputs.app_version }}"
