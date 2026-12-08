@@ -19,19 +19,14 @@ jobs:
       - name: Checkout zen-editor
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Fetch official Microsoft PWABuilder CLI
+      - name: Generate Windows Store package assets and AppxManifest.xml
         shell: pwsh
         run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/pwa-builder/PWABuilder.git pwabuilder-repo
-          Set-Location pwabuilder-repo
-          git sparse-checkout set apps/pwabuilder-microsoft-store/Resources
+          $pkgDir = "$PWD/msix-pkg"
+          $imgDir = "$pkgDir/Images"
+          New-Item -ItemType Directory -Force -Path $imgDir | Out-Null
 
-      - name: Generate Windows Store tile PNG assets
-        shell: pwsh
-        run: |
           $src = "public/icons/icon-512.png"
-          $out = "$PWD/msix-icons"
-          New-Item -ItemType Directory -Force -Path $out | Out-Null
 
           $squareScales = @(
             @{ name = "SmallTile.scale-100.png"; size = 71 },
@@ -62,13 +57,13 @@ jobs:
           )
 
           foreach ($item in $squareScales) {
-            magick $src -resize "$($item.size)x$($item.size)" -strip "PNG32:$out/$($item.name)"
+            magick $src -resize "$($item.size)x$($item.size)" -strip "PNG32:$imgDir/$($item.name)"
           }
 
           foreach ($ts in @(16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256)) {
-            magick $src -resize "${ts}x${ts}" -strip "PNG32:$out/Square44x44Logo.targetsize-$ts.png"
-            magick $src -resize "${ts}x${ts}" -strip "PNG32:$out/Square44x44Logo.altform-unplated_targetsize-$ts.png"
-            magick $src -resize "${ts}x${ts}" -strip "PNG32:$out/Square44x44Logo.altform-lightunplated_targetsize-$ts.png"
+            magick $src -resize "${ts}x${ts}" -strip "PNG32:$imgDir/Square44x44Logo.targetsize-$ts.png"
+            magick $src -resize "${ts}x${ts}" -strip "PNG32:$imgDir/Square44x44Logo.altform-unplated_targetsize-$ts.png"
+            magick $src -resize "${ts}x${ts}" -strip "PNG32:$imgDir/Square44x44Logo.altform-lightunplated_targetsize-$ts.png"
           }
 
           $wideScales = @(
@@ -85,62 +80,100 @@ jobs:
           )
 
           foreach ($item in $wideScales) {
-            magick $src -resize "$($item.icon)x$($item.icon)" -background "#09090b" -gravity center -extent "$($item.w)x$($item.h)" -strip "PNG32:$out/$($item.name)"
+            magick $src -resize "$($item.icon)x$($item.icon)" -background "#09090b" -gravity center -extent "$($item.w)x$($item.h)" -strip "PNG32:$imgDir/$($item.name)"
           }
 
-          Write-Host "Generated $((Get-ChildItem $out).Count) icon assets."
-
-      - name: Build MSIX with official pwa_builder.exe
-        shell: pwsh
-        run: |
-          $outDir = "$PWD/msix-out"
-          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-
-          $pwaBuilderExe = Get-ChildItem -Path "$PWD/pwabuilder-repo/apps/pwabuilder-microsoft-store/Resources/cli" -Filter "pwainstaller.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
-          if (-not $pwaBuilderExe) { throw "pwainstaller.exe not found" }
-          Write-Host "Using pwainstaller.exe: $pwaBuilderExe"
-
-          $priPath = "$PWD/pwabuilder-repo/apps/pwabuilder-microsoft-store/Resources/resources.pri"
           $version = "${{ inputs.app_version }}"
+          $manifestXml = @"
+          <?xml version="1.0" encoding="utf-8"?>
+          <Package
+            xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+            xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+            xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+            IgnorableNamespaces="uap uap10">
+            <Identity
+              Name="ToshikiSakuta.ZenEditor"
+              Publisher="CN=A2C8EE59-F86B-483E-A0CB-F6473D21C690"
+              Version="$version"
+              ProcessorArchitecture="neutral" />
+            <Properties>
+              <DisplayName>Zen Editor</DisplayName>
+              <PublisherDisplayName>Toshiki Sakuta</PublisherDisplayName>
+              <Logo>Images\StoreLogo.png</Logo>
+            </Properties>
+            <Resources>
+              <Resource Language="ja-jp" />
+              <Resource Language="en-us" />
+            </Resources>
+            <Dependencies>
+              <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.22621.0" />
+              <uap10:HostRuntimeDependency
+                Name="Microsoft.MicrosoftEdge.Stable"
+                Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+                MinVersion="1.0.0.0" />
+            </Dependencies>
+            <Capabilities>
+              <Capability Name="internetClient" />
+            </Capabilities>
+            <Applications>
+              <Application
+                Id="App"
+                uap10:HostId="PWA"
+                uap10:Parameters="--app-url=https://zen-editor.brightbroom.dpdns.org/ --windows-store-app">
+                <uap:VisualElements
+                  DisplayName="Zen Editor"
+                  Description="Fast, distraction-free text and code editor"
+                  BackgroundColor="#09090b"
+                  Square150x150Logo="Images\Square150x150Logo.png"
+                  Square44x44Logo="Images\Square44x44Logo.png">
+                  <uap:DefaultTile
+                    ShortName="Zen Editor"
+                    Wide310x150Logo="Images\Wide310x150Logo.png"
+                    Square71x71Logo="Images\SmallTile.png"
+                    Square310x310Logo="Images\LargeTile.png">
+                    <uap:ShowNameOnTiles>
+                      <uap:ShowOn Tile="square150x150Logo" />
+                      <uap:ShowOn Tile="wide310x150Logo" />
+                      <uap:ShowOn Tile="square310x310Logo" />
+                    </uap:ShowNameOnTiles>
+                  </uap:DefaultTile>
+                  <uap:SplashScreen Image="Images\SplashScreen.png" BackgroundColor="#09090b" />
+                </uap:VisualElements>
+              </Application>
+            </Applications>
+          </Package>
+          "@
+          $manifestXml.Trim() | Set-Content -Path "$pkgDir/AppxManifest.xml" -Encoding UTF8
+          Write-Host "Generated AppxManifest.xml and $((Get-ChildItem $imgDir).Count) icon assets."
 
-          & $pwaBuilderExe `
-            "--url=https://zen-editor.brightbroom.dpdns.org" `
-            "--target=$outDir" `
-            "--app-version=$version" `
-            "--publisher=CN=A2C8EE59-F86B-483E-A0CB-F6473D21C690" `
-            "--channel=stable" `
-            "--package-id-name=ToshikiSakuta.ZenEditor" `
-            "--launch-args=--windows-store-app" `
-            "--display-name=Zen Editor" `
-            "--publisher-display-name=Toshiki Sakuta" `
-            "--icons=$PWD/msix-icons" `
-            "--pri=$priPath" `
-            "--resource-language=ja-jp;en-us" `
-            "--display-mode=standalone" `
-            "--manifest-file=$PWD/public/manifest.json"
-
-          if ($LASTEXITCODE -ne 0) { throw "pwa_builder.exe failed with exit code $LASTEXITCODE" }
-          Get-ChildItem $outDir
-
-      - name: Bundle MSIX into .msixbundle with MakeAppx
+      - name: Generate resources.pri and pack MSIX / MSIXBundle
         shell: pwsh
         run: |
-          $sdkBin = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
-          if (-not $sdkBin) { throw "makeappx.exe not found" }
-          Write-Host "Using makeappx.exe: $sdkBin"
+          $sdkDir = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64" | Where-Object { Test-Path "$($_.FullName)\makeappx.exe" } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $sdkDir) { throw "Windows SDK x64 bin not found" }
+          $makeAppx = "$sdkDir\makeappx.exe"
+          $makePri = "$sdkDir\makepri.exe"
+          Write-Host "Using Windows SDK: $sdkDir"
+
+          $pkgDir = "$PWD/msix-pkg"
+          $priCfg = "$PWD/priconfig.xml"
+          & $makePri createconfig /cf $priCfg /dq ja-jp /o
+          if ($LASTEXITCODE -ne 0) { throw "makepri createconfig failed" }
+
+          & $makePri new /pr $pkgDir /cf $priCfg /mn "$pkgDir/AppxManifest.xml" /of "$pkgDir/resources.pri" /o
+          if ($LASTEXITCODE -ne 0) { throw "makepri new failed" }
 
           $bundleInput = "$PWD/msix-bundle-in"
           $bundleOut = "$PWD/msix-release"
           New-Item -ItemType Directory -Force -Path $bundleInput, $bundleOut | Out-Null
 
-          $msixFile = Get-ChildItem "$PWD/msix-out" -Filter "*.msix" | Select-Object -First 1
-          if (-not $msixFile) { throw "No .msix file generated" }
+          & $makeAppx pack /d $pkgDir /p "$bundleInput/ZenEditor.msix" /o
+          if ($LASTEXITCODE -ne 0) { throw "makeappx pack failed" }
 
-          Copy-Item $msixFile.FullName -Destination "$bundleInput/ZenEditor.msix"
-          Copy-Item $msixFile.FullName -Destination "$bundleOut/ZenEditor.msix"
+          Copy-Item "$bundleInput/ZenEditor.msix" -Destination "$bundleOut/ZenEditor.msix"
 
           $version = "${{ inputs.app_version }}"
-          & $sdkBin bundle /d $bundleInput /p "$bundleOut/ZenEditor.msixbundle" /bv $version
+          & $makeAppx bundle /d $bundleInput /p "$bundleOut/ZenEditor.msixbundle" /bv $version /o
           if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed" }
 
           Get-ChildItem $bundleOut
