@@ -24,7 +24,7 @@ jobs:
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/pwa-builder/PWABuilder.git pwabuilder-repo
           Set-Location pwabuilder-repo
-          git sparse-checkout set apps/pwabuilder-microsoft-store/Resources/cli apps/pwabuilder-microsoft-store/Resources/resources.pri
+          git sparse-checkout set apps/pwabuilder-microsoft-store/Resources
 
       - name: Generate Windows Store tile PNG assets
         shell: pwsh
