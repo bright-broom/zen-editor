@@ -1,0 +1,153 @@
+name: Build Windows MSIX
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_version:
+        description: "App version (x.x.x.0, revision must be 0 for Store)"
+        required: true
+        default: "1.0.1.0"
+
+permissions:
+  contents: read
+
+jobs:
+  build-msix:
+    name: Build Microsoft Store MSIX
+    runs-on: windows-latest
+    steps:
+      - name: Checkout zen-editor
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Fetch official Microsoft PWABuilder CLI
+        shell: pwsh
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/pwa-builder/PWABuilder.git pwabuilder-repo
+          Set-Location pwabuilder-repo
+          git sparse-checkout set apps/pwabuilder-microsoft-store/Resources/cli apps/pwabuilder-microsoft-store/Resources/resources.pri
+
+      - name: Generate Windows Store tile PNG assets
+        shell: pwsh
+        run: |
+          $src = "public/icons/icon-512.png"
+          $out = "$PWD/msix-icons"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+
+          $squareScales = @(
+            @{ name = "SmallTile.scale-100.png"; size = 71 },
+            @{ name = "SmallTile.scale-125.png"; size = 89 },
+            @{ name = "SmallTile.scale-150.png"; size = 107 },
+            @{ name = "SmallTile.scale-200.png"; size = 142 },
+            @{ name = "SmallTile.scale-400.png"; size = 284 },
+            @{ name = "Square150x150Logo.scale-100.png"; size = 150 },
+            @{ name = "Square150x150Logo.scale-125.png"; size = 188 },
+            @{ name = "Square150x150Logo.scale-150.png"; size = 225 },
+            @{ name = "Square150x150Logo.scale-200.png"; size = 300 },
+            @{ name = "Square150x150Logo.scale-400.png"; size = 600 },
+            @{ name = "LargeTile.scale-100.png"; size = 310 },
+            @{ name = "LargeTile.scale-125.png"; size = 388 },
+            @{ name = "LargeTile.scale-150.png"; size = 465 },
+            @{ name = "LargeTile.scale-200.png"; size = 620 },
+            @{ name = "LargeTile.scale-400.png"; size = 1240 },
+            @{ name = "Square44x44Logo.scale-100.png"; size = 44 },
+            @{ name = "Square44x44Logo.scale-125.png"; size = 55 },
+            @{ name = "Square44x44Logo.scale-150.png"; size = 66 },
+            @{ name = "Square44x44Logo.scale-200.png"; size = 88 },
+            @{ name = "Square44x44Logo.scale-400.png"; size = 176 },
+            @{ name = "StoreLogo.scale-100.png"; size = 50 },
+            @{ name = "StoreLogo.scale-125.png"; size = 63 },
+            @{ name = "StoreLogo.scale-150.png"; size = 75 },
+            @{ name = "StoreLogo.scale-200.png"; size = 100 },
+            @{ name = "StoreLogo.scale-400.png"; size = 200 }
+          )
+
+          foreach ($item in $squareScales) {
+            magick $src -resize "$($item.size)x$($item.size)" -strip "PNG32:$out/$($item.name)"
+          }
+
+          foreach ($ts in @(16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256)) {
+            magick $src -resize "${ts}x${ts}" -strip "PNG32:$out/Square44x44Logo.targetsize-$ts.png"
+            magick $src -resize "${ts}x${ts}" -strip "PNG32:$out/Square44x44Logo.altform-unplated_targetsize-$ts.png"
+            magick $src -resize "${ts}x${ts}" -strip "PNG32:$out/Square44x44Logo.altform-lightunplated_targetsize-$ts.png"
+          }
+
+          $wideScales = @(
+            @{ name = "Wide310x150Logo.scale-100.png"; w = 310; h = 150; icon = 110 },
+            @{ name = "Wide310x150Logo.scale-125.png"; w = 388; h = 188; icon = 138 },
+            @{ name = "Wide310x150Logo.scale-150.png"; w = 465; h = 225; icon = 165 },
+            @{ name = "Wide310x150Logo.scale-200.png"; w = 620; h = 300; icon = 220 },
+            @{ name = "Wide310x150Logo.scale-400.png"; w = 1240; h = 600; icon = 440 },
+            @{ name = "SplashScreen.scale-100.png"; w = 620; h = 300; icon = 180 },
+            @{ name = "SplashScreen.scale-125.png"; w = 775; h = 375; icon = 225 },
+            @{ name = "SplashScreen.scale-150.png"; w = 930; h = 450; icon = 270 },
+            @{ name = "SplashScreen.scale-200.png"; w = 1240; h = 600; icon = 360 },
+            @{ name = "SplashScreen.scale-400.png"; w = 2480; h = 1200; icon = 720 }
+          )
+
+          foreach ($item in $wideScales) {
+            magick $src -resize "$($item.icon)x$($item.icon)" -background "#09090b" -gravity center -extent "$($item.w)x$($item.h)" -strip "PNG32:$out/$($item.name)"
+          }
+
+          Write-Host "Generated $((Get-ChildItem $out).Count) icon assets."
+
+      - name: Build MSIX with official pwa_builder.exe
+        shell: pwsh
+        run: |
+          $outDir = "$PWD/msix-out"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+          $pwaBuilderExe = Get-ChildItem -Path "$PWD/pwabuilder-repo/apps/pwabuilder-microsoft-store/Resources/cli" -Filter "pwa_builder.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $pwaBuilderExe) { throw "pwa_builder.exe not found" }
+          Write-Host "Using pwa_builder.exe: $pwaBuilderExe"
+
+          $priPath = "$PWD/pwabuilder-repo/apps/pwabuilder-microsoft-store/Resources/resources.pri"
+          $version = "${{ inputs.app_version }}"
+
+          & $pwaBuilderExe `
+            "--url=https://zen-editor.brightbroom.dpdns.org" `
+            "--target=$outDir" `
+            "--app-version=$version" `
+            "--publisher=CN=A2C8EE59-F86B-483E-A0CB-F6473D21C690" `
+            "--channel=stable" `
+            "--package-id-name=ToshikiSakuta.ZenEditor" `
+            "--launch-args=--windows-store-app" `
+            "--display-name=Zen Editor" `
+            "--publisher-display-name=Toshiki Sakuta" `
+            "--icons=$PWD/msix-icons" `
+            "--pri=$priPath" `
+            "--resource-language=ja-jp;en-us" `
+            "--display-mode=standalone" `
+            "--manifest-file=$PWD/public/manifest.json"
+
+          if ($LASTEXITCODE -ne 0) { throw "pwa_builder.exe failed with exit code $LASTEXITCODE" }
+          Get-ChildItem $outDir
+
+      - name: Bundle MSIX into .msixbundle with MakeAppx
+        shell: pwsh
+        run: |
+          $sdkBin = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $sdkBin) { throw "makeappx.exe not found" }
+          Write-Host "Using makeappx.exe: $sdkBin"
+
+          $bundleInput = "$PWD/msix-bundle-in"
+          $bundleOut = "$PWD/msix-release"
+          New-Item -ItemType Directory -Force -Path $bundleInput, $bundleOut | Out-Null
+
+          $msixFile = Get-ChildItem "$PWD/msix-out" -Filter "*.msix" | Select-Object -First 1
+          if (-not $msixFile) { throw "No .msix file generated" }
+
+          Copy-Item $msixFile.FullName -Destination "$bundleInput/ZenEditor.msix"
+          Copy-Item $msixFile.FullName -Destination "$bundleOut/ZenEditor.msix"
+
+          $version = "${{ inputs.app_version }}"
+          & $sdkBin bundle /d $bundleInput /p "$bundleOut/ZenEditor.msixbundle" /bv $version
+          if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed" }
+
+          Get-ChildItem $bundleOut
+
+      - name: Upload MSIX release artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: zen-editor-msix
+          path: msix-release/
+          retention-days: 14
