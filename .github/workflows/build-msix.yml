@@ -84,6 +84,11 @@ jobs:
           }
 
           $version = "${{ inputs.app_version }}"
+          # Same arguments as the packages PWABuilder generates. --app-id is the id Edge derives from the
+          # manifest id: SHA-256 applied twice to https://zen-editor.brightbroom.dpdns.org/, first 16 bytes, hex mapped to a-p.
+          $launchArgs = "--app-id=ajkpmbpklogeehobmppboojhjeidnoog --ip-edge-aumid=Microsoft.MicrosoftEdge.Stable_8wekyb3d8bbwe!MSEDGE --app-fallback-url=https://zen-editor.brightbroom.dpdns.org/ --display-mode=standalone --windows-store-app"
+          New-Item -ItemType Directory -Force -Path "$pkgDir/Public" | Out-Null
+          Set-Content -Path "$pkgDir/Public/readme.txt" -Value "Zen Editor"
           $manifestXml = @"
           <?xml version="1.0" encoding="utf-8"?>
           <Package
@@ -115,14 +120,13 @@ jobs:
                 MinVersion="1.0.0.0" />
             </Dependencies>
             <Capabilities>
-              <Capability Name="internetClient" />
               <rescap:Capability Name="runFullTrust" />
             </Capabilities>
             <Applications>
               <Application
                 Id="App"
                 uap10:HostId="PWA"
-                uap10:Parameters="--app-id=ajkpmbpklogeehobmppboojhjeidnoog --app-fallback-url=https://zen-editor.brightbroom.dpdns.org/ --display-mode=standalone --windows-store-app">
+                uap10:Parameters="$launchArgs">
                 <uap:VisualElements
                   DisplayName="Zen Editor"
                   Description="Fast, distraction-free text and code editor"
@@ -143,8 +147,8 @@ jobs:
                   <uap:SplashScreen Image="Images\SplashScreen.png" BackgroundColor="#09090b" />
                 </uap:VisualElements>
                 <Extensions>
-                  <uap3:Extension Category="windows.fileTypeAssociation">
-                    <uap3:FileTypeAssociation Name="zeneditor">
+                  <uap:Extension Category="windows.fileTypeAssociation" uap10:HostId="PWA" uap10:Parameters="$launchArgs --file-handler=&quot;%1&quot;">
+                    <uap:FileTypeAssociation Name="zeneditor">
                       <uap:SupportedFileTypes>
                         <uap:FileType>.txt</uap:FileType>
                         <uap:FileType>.text</uap:FileType>
@@ -180,7 +184,13 @@ jobs:
                         <uap:FileType>.tsv</uap:FileType>
                         <uap:FileType>.cs</uap:FileType>
                       </uap:SupportedFileTypes>
-                    </uap3:FileTypeAssociation>
+                    </uap:FileTypeAssociation>
+                  </uap:Extension>
+                  <uap3:Extension Category="windows.appExtension">
+                    <uap3:AppExtension Name="microsoft.store.edgePWA" Id="MicrosoftEdge" DisplayName="Microsoft Edge" Description="Microsoft Edge" PublicFolder="Public" />
+                  </uap3:Extension>
+                  <uap3:Extension Category="windows.appExtension">
+                    <uap3:AppExtension Name="com.ms.webapp.internals.4" Id="ToshikiSakuta.ZenEditor" PublicFolder="Public" DisplayName="Edge External WebApp Internals" Description="parameters?$launchArgs;profile-directory?Default;start-url?https://zen-editor.brightbroom.dpdns.org/;handlers?file_handlers" />
                   </uap3:Extension>
                 </Extensions>
               </Application>
@@ -244,7 +254,6 @@ jobs:
 
       - name: Smoke test - launch the app and open a file with it
         shell: pwsh
-        continue-on-error: true
         run: |
           $shots = "$PWD/msix-smoke/shots"
           New-Item -ItemType Directory -Force -Path $shots | Out-Null
@@ -266,26 +275,17 @@ jobs:
             }
             Get-Process msedge -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { Write-Host "WINDOW: $($_.MainWindowTitle)" }
           }
-          powershell -NoProfile -Command "`$e = Get-AppxPackage Microsoft.MicrosoftEdge.Stable; `$e.InstallLocation; Select-String -Path (Join-Path `$e.InstallLocation 'AppxManifest.xml') -Pattern 'HostRuntime|HostId|Executable=' | ForEach-Object { `$_.Line.Trim() }"
-          $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-          Write-Host "--- control: Edge itself"
-          Start-Process $edge -ArgumentList "--no-first-run", "--no-default-browser-check", "https://zen-editor.brightbroom.dpdns.org/"
-          Watch-Edge 15
-          Save-Screen "control"
-          Write-Host "--- packaged app"
-          auditpol /set /subcategory:"Process Creation" /success:enable | Out-Null
-          reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System\Audit" /v ProcessCreationIncludeCmdLine_Enabled /t REG_DWORD /d 1 /f | Out-Null
           explorer.exe "shell:AppsFolder\$family!App"
-          Watch-Edge 25
-          Get-WinEvent -FilterHashtable @{ LogName = "Security"; Id = 4688 } -MaxEvents 200 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match "pwahelper|msedge" -and $_.Message -notmatch "--type=" } | ForEach-Object { ($_.Message -split "`n" | Select-String "New Process Name|Command Line|Creator Process Name|Elevation").Line | ForEach-Object { Write-Host $_.Trim() } }
+          Watch-Edge 30
           Save-Screen "launch"
-          $sample = "$PWD/msix-smoke/smoke-test.markdown"
+          $window = Get-Process msedge -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match "Zen Editor" }
+          if (-not $window) { throw "The installed app did not open a window" }
+
+          $sample = "$PWD\msix-smoke\smoke-test.markdown"
           "# Opened from Explorer" | Set-Content $sample
-          explorer.exe "$($sample.Replace('/', '\'))"
+          explorer.exe $sample
           Watch-Edge 20
           Save-Screen "open-file"
-          powershell -NoProfile -Command "Get-AppxPackage ToshikiSakuta.ZenEditor | Format-List Name,Version,Status"
-          Get-WinEvent -LogName "Microsoft-Windows-TWinUI/Operational", "Microsoft-Windows-AppModel-Runtime/Admin" -MaxEvents 40 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match "Zen" } | Select-Object TimeCreated, Id, Message | Format-List
 
       - name: Upload smoke test screenshots
         if: always()
