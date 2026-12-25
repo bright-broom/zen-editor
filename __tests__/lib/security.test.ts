@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   FILE_SECURITY,
   SEARCH_SECURITY,
+  validateFile,
   validateSearchQuery,
   escapeRegExp,
   sanitizeText,
@@ -12,14 +13,26 @@ describe('FILE_SECURITY', () => {
   it('should have correct max file size (10MB)', () => {
     expect(FILE_SECURITY.MAX_FILE_SIZE).toBe(10 * 1024 * 1024);
   });
+});
 
-  it('should include common text file extensions', () => {
-    const extensions = FILE_SECURITY.ALLOWED_EXTENSIONS;
-    expect(extensions).toContain('.txt');
-    expect(extensions).toContain('.md');
-    expect(extensions).toContain('.ts');
-    expect(extensions).toContain('.tsx');
-    expect(extensions).toContain('.json');
+describe('validateFile', () => {
+  it('accepts text files regardless of their extension', () => {
+    for (const name of [
+      'memo.txt',
+      'server.log',
+      'data.csv',
+      'run.ps1',
+      '.gitignore',
+      'Makefile',
+    ]) {
+      expect(validateFile(new File(['a'], name)).valid).toBe(true);
+    }
+  });
+
+  it('rejects files over the size limit', () => {
+    const file = new File(['a'], 'big.txt');
+    Object.defineProperty(file, 'size', { value: FILE_SECURITY.MAX_FILE_SIZE + 1 });
+    expect(validateFile(file)).toMatchObject({ valid: false, errorKey: 'error.fileTooLarge' });
   });
 });
 

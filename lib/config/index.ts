@@ -8,13 +8,22 @@ export { BREAKPOINTS, DEBOUNCE } from './breakpoints';
 // エディタ設定
 export {
   getLanguageFromFilename,
-  getEolLabel,
+  resolveFontFamily,
   shouldHighlightFullWidthSpace,
   DEFAULT_EDITOR_OPTIONS,
 } from './editor';
 
 // 定数
-export { STORAGE, SPLIT_PANE, SEARCH, UI, EDITOR } from './constants';
+export {
+  STORE_URL,
+  STORE_REVIEW_URL,
+  FEEDBACK_URL,
+  STORAGE,
+  SPLIT_PANE,
+  SEARCH,
+  UI,
+  EDITOR,
+} from './constants';
 
 // フィーチャーフラグ
 export { FEATURES, isFeatureEnabled, type FeatureKey } from './features';

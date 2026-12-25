@@ -1,87 +1,252 @@
 'use client';
 
 import { useCallback } from 'react';
-import { useFileStore } from '@/lib/store/file-store';
-import { validateFile, FILE_SECURITY, downloadAsFile } from '@/lib/utils';
-import { useToast } from '@/components/ui/use-toast';
 import { useTranslation } from 'react-i18next';
+import { useEditorStore } from '@/lib/store';
+import { useFileStore } from '@/lib/store/file-store';
+import { useToast } from '@/components/ui/use-toast';
+import { validateFile, downloadAsFile } from '@/lib/utils';
+import {
+  BinaryFileError,
+  ENCODING_LABELS,
+  decodeText,
+  encodeText,
+  type FileEncoding,
+} from '@/lib/utils/editor/encoding';
+import {
+  canOpenWithPicker,
+  canSaveWithPicker,
+  findFileIdByHandle,
+  getFileHandle,
+  hasWritePermission,
+  pickFileToSave,
+  pickFilesToOpen,
+  setFileHandle,
+  writeFileHandle,
+  type EditorFileHandle,
+} from '@/lib/utils/editor/file-handles';
 
-interface UseFileOperationsOptions {
-  showToast?: boolean;
+export interface OpenSource {
+  file: File;
+  handle?: EditorFileHandle;
 }
 
-export const useFileOperations = (options: UseFileOperationsOptions = {}) => {
-  const { showToast = true } = options;
+const UNTITLED_NAME = 'untitled.txt';
+const MAX_LISTED_CHARS = 10;
+
+const isMissingFileError = (error: unknown): boolean =>
+  error instanceof DOMException && error.name === 'NotFoundError';
+
+const pickFilesWithInput = (): Promise<File[]> =>
+  new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.onchange = () => resolve(Array.from(input.files ?? []));
+    input.oncancel = () => resolve([]);
+    input.click();
+  });
+
+export const useFileOperations = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { addFile, getActiveFile } = useFileStore();
+
+  const showError = useCallback(
+    (description: string) =>
+      toast({ title: t('error.fileError'), description, variant: 'destructive' }),
+    [toast, t]
+  );
 
   const handleNewFile = useCallback(() => {
-    addFile({
-      name: 'untitled.txt',
+    const { defaultEncoding, defaultLineEnding } = useEditorStore.getState().settings;
+    useFileStore.getState().addFile({
+      name: UNTITLED_NAME,
       content: '',
       path: '',
       lastModified: Date.now(),
+      encoding: defaultEncoding,
+      lineEnding: defaultLineEnding,
     });
-  }, [addFile]);
+  }, []);
 
-  const handleSave = useCallback(async () => {
-    const activeFile = getActiveFile();
-    if (!activeFile) return;
-
-    downloadAsFile(activeFile.content, activeFile.name);
-
-    if (showToast) {
-      toast({
-        title: t('toolbar.save'),
-        description: activeFile.name,
-        duration: 2000,
-      });
-    }
-  }, [getActiveFile, toast, t, showToast]);
-
-  const handleOpen = useCallback(() => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = FILE_SECURITY.ALLOWED_EXTENSIONS.join(',');
-
-    input.onchange = async (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (!file) return;
-
+  const openSource = useCallback(
+    async ({ file, handle }: OpenSource) => {
       const validation = validateFile(file);
       if (!validation.valid) {
-        toast({
-          title: t('error.fileError'),
-          description: validation.error,
-          variant: 'destructive',
-        });
+        showError(`${file.name}: ${t(validation.errorKey ?? 'error.fileReadFailed')}`);
         return;
       }
 
       try {
-        const text = await file.text();
-        addFile({
+        const decoded = decodeText(new Uint8Array(await file.arrayBuffer()));
+        const store = useFileStore.getState();
+        const loaded = {
           name: validation.sanitizedName,
-          content: text,
+          content: decoded.content,
           path: '',
           lastModified: file.lastModified,
-        });
-      } catch {
-        toast({
-          title: t('error.fileError'),
-          description: t('error.fileReadFailed'),
-          variant: 'destructive',
-        });
-      }
-    };
+          diskModified: file.lastModified,
+          encoding: decoded.encoding,
+          lineEnding: decoded.lineEnding ?? useEditorStore.getState().settings.defaultLineEnding,
+        };
 
-    input.click();
-  }, [addFile, toast, t]);
+        const existingId = handle ? await findFileIdByHandle(handle) : undefined;
+        const existing = store.files.find((candidate) => candidate.id === existingId);
+        if (existing) {
+          if (!existing.isDirty) store.reloadFile(existing.id, loaded);
+          store.setActiveFileId(existing.id);
+          return;
+        }
+
+        const blank = store.files.find(
+          (candidate) =>
+            candidate.name === UNTITLED_NAME && candidate.content === '' && !candidate.isDirty
+        );
+        const blankHandle = blank ? await getFileHandle(blank.id) : undefined;
+
+        const id = store.addFile(loaded);
+        if (handle) await setFileHandle(id, handle);
+        if (blank && !blankHandle) useFileStore.getState().removeFile(blank.id);
+      } catch (error) {
+        const key = error instanceof BinaryFileError ? 'error.binaryFile' : 'error.fileReadFailed';
+        showError(`${file.name}: ${t(key)}`);
+      }
+    },
+    [showError, t]
+  );
+
+  const openSources = useCallback(
+    async (sources: OpenSource[]) => {
+      for (const source of sources) await openSource(source);
+    },
+    [openSource]
+  );
+
+  const openHandles = useCallback(
+    async (handles: EditorFileHandle[]) => {
+      for (const handle of handles) {
+        try {
+          await openSource({ file: await handle.getFile(), handle });
+        } catch {
+          showError(`${handle.name}: ${t('error.fileReadFailed')}`);
+        }
+      }
+    },
+    [openSource, showError, t]
+  );
+
+  const handleOpen = useCallback(async () => {
+    try {
+      if (canOpenWithPicker()) {
+        await openHandles((await pickFilesToOpen()) ?? []);
+      } else {
+        await openSources((await pickFilesWithInput()).map((file) => ({ file })));
+      }
+    } catch {
+      showError(t('error.fileReadFailed'));
+    }
+  }, [openHandles, openSources, showError, t]);
+
+  const save = useCallback(
+    async (saveAs: boolean) => {
+      useFileStore.getState().flushUpdates();
+      const store = useFileStore.getState();
+      const file = store.getActiveFile();
+      if (!file) return;
+
+      const model = {
+        content: file.content,
+        encoding: file.encoding ?? ('utf-8' as FileEncoding),
+        lineEnding: file.lineEnding ?? useEditorStore.getState().settings.defaultLineEnding,
+      };
+      let encoded = encodeText(model.content, model.encoding, model.lineEnding);
+
+      if (encoded.unencodable.length > 0) {
+        const confirmed = window.confirm(
+          t('file.unencodable', {
+            encoding: ENCODING_LABELS[model.encoding],
+            chars: encoded.unencodable.slice(0, MAX_LISTED_CHARS).join(' '),
+          })
+        );
+        if (!confirmed) return;
+        model.encoding = 'utf-8';
+        encoded = encodeText(model.content, model.encoding, model.lineEnding);
+      }
+
+      const writeTo = async (handle: EditorFileHandle) => {
+        const diskModified = await writeFileHandle(handle, encoded.bytes);
+        await setFileHandle(file.id, handle);
+        const current = useFileStore.getState();
+        current.setFileFormat(file.id, {
+          encoding: model.encoding,
+          lineEnding: model.lineEnding,
+        });
+        current.markAsSaved(file.id, {
+          content: model.content,
+          name: handle.name,
+          diskModified,
+        });
+        toast({ title: t('file.saved'), description: handle.name, duration: 2000 });
+      };
+
+      const saveWithPicker = async () => {
+        const picked = await pickFileToSave(file.name);
+        if (picked) await writeTo(picked);
+      };
+
+      try {
+        const handle = saveAs ? undefined : await getFileHandle(file.id);
+
+        if (handle) {
+          if (!(await hasWritePermission(handle, true))) {
+            showError(t('file.permissionDenied'));
+            return;
+          }
+          try {
+            const onDisk = await handle.getFile();
+            if (
+              file.diskModified &&
+              onDisk.lastModified > file.diskModified &&
+              !window.confirm(t('file.changedOnDisk', { name: handle.name }))
+            ) {
+              return;
+            }
+            await writeTo(handle);
+          } catch (error) {
+            if (!isMissingFileError(error)) throw error;
+            await saveWithPicker();
+          }
+          return;
+        }
+
+        if (canSaveWithPicker()) {
+          await saveWithPicker();
+          return;
+        }
+
+        downloadAsFile(encoded.bytes, file.name);
+        store.setFileFormat(file.id, {
+          encoding: model.encoding,
+          lineEnding: model.lineEnding,
+        });
+        store.markAsSaved(file.id, { content: model.content });
+        toast({ title: t('file.downloaded'), description: file.name, duration: 2000 });
+      } catch {
+        showError(t('file.saveFailed'));
+      }
+    },
+    [showError, t, toast]
+  );
+
+  const handleSave = useCallback(() => save(false), [save]);
+  const handleSaveAs = useCallback(() => save(true), [save]);
 
   return {
     handleNewFile,
     handleSave,
+    handleSaveAs,
     handleOpen,
+    openHandles,
+    openSources,
   };
 };

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
-import { FileCode, CornerDownLeft, Save, HardDrive, Clock, Timer } from 'lucide-react';
+import { FileCode, CornerDownLeft, Save, Clock, Timer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { EditorSettings } from '@/lib/types/editor';
 import { SettingsSection } from '@/components/settings/settings-section';
@@ -85,13 +85,14 @@ export function FileSettings({ settings, onSettingsChange }: FileSettingsProps) 
           <SettingRow
             icon={Clock}
             label={t('settings.file.autoSave.enable')}
-            checked={settings.autoSave}
-            onCheckedChange={(checked) => onSettingsChange({ autoSave: checked })}
+            description={t('settings.file.autoSave.description')}
+            checked={settings.autoSaveToDisk}
+            onCheckedChange={(checked) => onSettingsChange({ autoSaveToDisk: checked })}
           />
           <div
             className={cn(
               'flex items-center gap-3 pl-6 transition-opacity',
-              !settings.autoSave && 'opacity-50 pointer-events-none'
+              !settings.autoSaveToDisk && 'opacity-50 pointer-events-none'
             )}
           >
             <Timer className="h-icon-md w-icon-md text-muted-foreground shrink-0" />
@@ -107,7 +108,7 @@ export function FileSettings({ settings, onSettingsChange }: FileSettingsProps) 
                 value={settings.autoSaveInterval}
                 onChange={(e) => onSettingsChange({ autoSaveInterval: Number(e.target.value) })}
                 className="flex-1 h-2 cursor-pointer"
-                disabled={!settings.autoSave}
+                disabled={!settings.autoSaveToDisk}
               />
               <span className="text-sm font-mono w-14 text-center bg-muted rounded px-2 py-1">
                 {settings.autoSaveInterval}
@@ -116,16 +117,6 @@ export function FileSettings({ settings, onSettingsChange }: FileSettingsProps) 
             </div>
           </div>
         </div>
-      </SettingsSection>
-
-      <SettingsSection icon={HardDrive} title={t('settings.file.backup.title')}>
-        <SettingRow
-          icon={HardDrive}
-          label={t('settings.file.backup.enable')}
-          description={t('settings.file.backup.description')}
-          checked={settings.createBackup}
-          onCheckedChange={(checked) => onSettingsChange({ createBackup: checked })}
-        />
       </SettingsSection>
 
       <SettingsSection icon={FileCode} title={t('settings.file.encoding.title')}>
@@ -138,10 +129,10 @@ export function FileSettings({ settings, onSettingsChange }: FileSettingsProps) 
               <SelectionCard
                 key={value}
                 value={value}
-                current="utf-8"
+                current={settings.defaultEncoding}
                 label={t(`settings.file.encoding.options.${value}.label`)}
                 description={t(`settings.file.encoding.options.${value}.description`)}
-                onClick={() => {}}
+                onClick={() => onSettingsChange({ defaultEncoding: value })}
               />
             ))}
           </div>
@@ -158,10 +149,10 @@ export function FileSettings({ settings, onSettingsChange }: FileSettingsProps) 
               <SelectionCard
                 key={value}
                 value={value}
-                current="lf"
+                current={settings.defaultLineEnding}
                 label={t(`settings.file.lineEnding.options.${value}.label`)}
                 description={t(`settings.file.lineEnding.options.${value}.description`)}
-                onClick={() => {}}
+                onClick={() => onSettingsChange({ defaultLineEnding: value })}
               />
             ))}
           </div>

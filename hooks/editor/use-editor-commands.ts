@@ -7,11 +7,18 @@ import { useFileStore } from '@/lib/store/file-store';
 import { useSplitViewStore, useIsSplit } from '@/lib/store/split-view-store';
 import { useSearchStore } from '@/lib/store/search-store';
 import { useKeyboardShortcuts } from '@/hooks/editor/use-keyboard-shortcuts';
+import { useDocumentExport } from '@/hooks/editor/use-document-export';
+import { useViewStore } from '@/lib/store/view-store';
 import { useEditorActions } from '@/hooks/editor/use-editor-actions';
 import type { CommandItem } from '@/components/editor/command-palette';
 import {
   Plus,
-  Download,
+  Save,
+  SaveAll,
+  BookOpen,
+  FileDiff,
+  FileCode2,
+  Printer,
   FolderOpen,
   Search,
   Settings,
@@ -47,11 +54,15 @@ export const useEditorCommands = ({
   const isSplit = useIsSplit();
   const { setIsOpen: setSearchOpen } = useSearchStore();
 
-  const { handleNewFile, handleSave, handleOpen, handleGoToLine } = useKeyboardShortcuts({
-    onOpenSettings,
-    onOpenCommandPalette,
-  });
+  const { handleNewFile, handleSave, handleSaveAs, handleOpen, handleGoToLine } =
+    useKeyboardShortcuts({
+      onOpenSettings,
+      onOpenCommandPalette,
+    });
   const { handleUndo, handleRedo } = useEditorActions();
+  const { handleExportHtml, handlePrint } = useDocumentExport();
+  const togglePreview = useViewStore((state) => state.togglePreview);
+  const toggleDiff = useViewStore((state) => state.toggleDiff);
 
   const resolvedThemeRef = useRef(resolvedTheme);
   resolvedThemeRef.current = resolvedTheme;
@@ -85,7 +96,7 @@ export const useEditorCommands = ({
       {
         id: 'new-file',
         label: t('commandPalette.actions.newFile'),
-        shortcut: '⌘+N',
+        shortcut: 'Mod+N',
         icon: Plus,
         action: handleNewFile,
         category: 'file',
@@ -93,7 +104,7 @@ export const useEditorCommands = ({
       {
         id: 'open-file',
         label: t('commandPalette.actions.openFile'),
-        shortcut: '⌘+O',
+        shortcut: 'Mod+O',
         icon: FolderOpen,
         action: handleOpen,
         category: 'file',
@@ -101,15 +112,37 @@ export const useEditorCommands = ({
       {
         id: 'save-file',
         label: t('commandPalette.actions.saveFile'),
-        shortcut: '⌘+S',
-        icon: Download,
+        shortcut: 'Mod+S',
+        icon: Save,
         action: handleSave,
+        category: 'file',
+      },
+      {
+        id: 'save-file-as',
+        label: t('commandPalette.actions.saveFileAs'),
+        shortcut: 'Mod+Shift+S',
+        icon: SaveAll,
+        action: handleSaveAs,
+        category: 'file',
+      },
+      {
+        id: 'export-html',
+        label: t('commandPalette.actions.exportHtml'),
+        icon: FileCode2,
+        action: handleExportHtml,
+        category: 'file',
+      },
+      {
+        id: 'print',
+        label: t('commandPalette.actions.print'),
+        icon: Printer,
+        action: handlePrint,
         category: 'file',
       },
       {
         id: 'undo',
         label: t('commandPalette.actions.undo'),
-        shortcut: '⌘+Z',
+        shortcut: 'Mod+Z',
         icon: RotateCcw,
         action: handleUndo,
         category: 'edit',
@@ -117,7 +150,7 @@ export const useEditorCommands = ({
       {
         id: 'redo',
         label: t('commandPalette.actions.redo'),
-        shortcut: '⌘+Y',
+        shortcut: 'Mod+Y',
         icon: RotateCw,
         action: handleRedo,
         category: 'edit',
@@ -125,7 +158,7 @@ export const useEditorCommands = ({
       {
         id: 'find',
         label: t('commandPalette.actions.find'),
-        shortcut: '⌘+F',
+        shortcut: 'Mod+F',
         icon: Search,
         action: openSearch,
         category: 'search',
@@ -133,7 +166,7 @@ export const useEditorCommands = ({
       {
         id: 'go-to-line',
         label: t('commandPalette.actions.goToLine'),
-        shortcut: '⌘+G',
+        shortcut: 'Mod+G',
         icon: Hash,
         action: handleGoToLine,
         category: 'search',
@@ -141,7 +174,7 @@ export const useEditorCommands = ({
       {
         id: 'split-vertical',
         label: t('commandPalette.actions.splitVertical'),
-        shortcut: '⌘+\\',
+        shortcut: 'Mod+\\',
         icon: Columns2,
         action: splitVertical,
         category: 'view',
@@ -149,7 +182,6 @@ export const useEditorCommands = ({
       {
         id: 'split-horizontal',
         label: t('commandPalette.actions.splitHorizontal'),
-        shortcut: '⌘+\\',
         icon: Rows2,
         action: splitHorizontal,
         category: 'view',
@@ -159,13 +191,29 @@ export const useEditorCommands = ({
             {
               id: 'close-split',
               label: t('commandPalette.actions.closeSplit'),
-              shortcut: '⇧⌘+\\',
+              shortcut: 'Mod+Shift+\\',
               icon: X,
               action: reset,
               category: 'view' as const,
             },
           ]
         : []),
+      {
+        id: 'toggle-preview',
+        label: t('commandPalette.actions.togglePreview'),
+        shortcut: 'Alt+P',
+        icon: BookOpen,
+        action: togglePreview,
+        category: 'view',
+      },
+      {
+        id: 'toggle-diff',
+        label: t('commandPalette.actions.toggleDiff'),
+        shortcut: 'Alt+D',
+        icon: FileDiff,
+        action: toggleDiff,
+        category: 'view',
+      },
       {
         id: 'toggle-theme',
         label: t('commandPalette.actions.toggleTheme'),
@@ -176,7 +224,7 @@ export const useEditorCommands = ({
       {
         id: 'open-settings',
         label: t('commandPalette.actions.openSettings'),
-        shortcut: '⌘+,',
+        shortcut: 'Mod+,',
         icon: Settings,
         action: onOpenSettings,
         category: 'settings',
@@ -187,6 +235,11 @@ export const useEditorCommands = ({
       handleNewFile,
       handleOpen,
       handleSave,
+      handleSaveAs,
+      handleExportHtml,
+      handlePrint,
+      togglePreview,
+      toggleDiff,
       handleUndo,
       handleRedo,
       handleGoToLine,

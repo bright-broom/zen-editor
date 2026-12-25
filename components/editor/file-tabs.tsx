@@ -3,6 +3,7 @@
 import { memo, useCallback, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFileStore, type FileData } from '@/lib/store/file-store';
+import { useCloseFiles } from '@/hooks/editor/use-close-files';
 import { X } from 'lucide-react';
 import { cn, getFileIcon, getFileColor } from '@/lib/utils';
 
@@ -98,7 +99,7 @@ export const FileTabs = memo(function FileTabs({ onTabContextMenu }: FileTabsPro
   const files = useFileStore((state) => state.files);
   const activeFileId = useFileStore((state) => state.activeFileId);
   const setActiveFileId = useFileStore((state) => state.setActiveFileId);
-  const removeFile = useFileStore((state) => state.removeFile);
+  const closeFiles = useCloseFiles();
   const reorderFiles = useFileStore((state) => state.reorderFiles);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
@@ -121,9 +122,9 @@ export const FileTabs = memo(function FileTabs({ onTabContextMenu }: FileTabsPro
       e.stopPropagation();
       const target = (e.target as HTMLElement).closest('[data-file-id]') as HTMLElement | null;
       const fileId = target?.dataset.fileId;
-      if (fileId) removeFile(fileId);
+      if (fileId) closeFiles([fileId]);
     },
-    [removeFile]
+    [closeFiles]
   );
 
   const handleAuxClick = useCallback(
@@ -132,10 +133,10 @@ export const FileTabs = memo(function FileTabs({ onTabContextMenu }: FileTabsPro
       e.preventDefault();
       const fileId = getFileIdFromEvent(e);
       if (fileId) {
-        removeFile(fileId);
+        closeFiles([fileId]);
       }
     },
-    [getFileIdFromEvent, removeFile]
+    [getFileIdFromEvent, closeFiles]
   );
 
   const handleContextMenu = useCallback(

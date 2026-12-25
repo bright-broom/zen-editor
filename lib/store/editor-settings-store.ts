@@ -46,6 +46,13 @@ export const useEditorStore = create<EditorSettingsState>()(
       {
         name: 'zen-editor-settings',
         storage: createSafeStorage(),
+        merge: (persisted, current) => ({
+          ...current,
+          settings: {
+            ...current.settings,
+            ...(persisted as Partial<EditorSettingsState> | undefined)?.settings,
+          },
+        }),
       }
     )
   )

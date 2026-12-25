@@ -12,27 +12,69 @@ type Monaco = typeof import('monaco-editor');
  */
 const LANGUAGE_MAPPINGS: Record<string, string> = {
   '.js': 'javascript',
-  '.ts': 'typescript',
+  '.mjs': 'javascript',
+  '.cjs': 'javascript',
   '.jsx': 'javascript',
+  '.ts': 'typescript',
+  '.mts': 'typescript',
+  '.cts': 'typescript',
   '.tsx': 'typescript',
   '.html': 'html',
+  '.htm': 'html',
+  '.vue': 'html',
+  '.svelte': 'html',
   '.css': 'css',
+  '.scss': 'scss',
+  '.less': 'less',
   '.json': 'json',
+  '.jsonc': 'json',
   '.md': 'markdown',
+  '.markdown': 'markdown',
+  '.mdx': 'mdx',
   '.py': 'python',
+  '.pyw': 'python',
   '.rb': 'ruby',
   '.java': 'java',
   '.c': 'c',
+  '.h': 'c',
   '.cpp': 'cpp',
+  '.cc': 'cpp',
+  '.hpp': 'cpp',
   '.cs': 'csharp',
   '.php': 'php',
   '.go': 'go',
   '.rs': 'rust',
   '.sql': 'sql',
   '.xml': 'xml',
+  '.svg': 'xml',
+  '.xaml': 'xml',
+  '.csproj': 'xml',
   '.yaml': 'yaml',
   '.yml': 'yaml',
+  '.ini': 'ini',
+  '.toml': 'ini',
+  '.conf': 'ini',
+  '.cfg': 'ini',
+  '.properties': 'ini',
+  '.sh': 'shell',
+  '.bash': 'shell',
+  '.zsh': 'shell',
+  '.ps1': 'powershell',
+  '.psm1': 'powershell',
+  '.bat': 'bat',
+  '.cmd': 'bat',
+  '.kt': 'kotlin',
+  '.swift': 'swift',
+  '.lua': 'lua',
+  '.r': 'r',
+  '.dart': 'dart',
+  '.pl': 'perl',
+  '.vb': 'vb',
+  '.graphql': 'graphql',
   '.txt': 'plaintext',
+  '.log': 'plaintext',
+  '.csv': 'plaintext',
+  '.tsv': 'plaintext',
 };
 
 /**
@@ -43,15 +85,6 @@ export const getLanguageFromFilename = (filename: string | null): string => {
 
   const extension = getFileExtensionWithDot(filename);
   return LANGUAGE_MAPPINGS[extension] || 'plaintext';
-};
-
-/**
- * EOL文字列から表示用ラベルを取得
- */
-export const getEolLabel = (eol: string): string => {
-  if (eol === '\n') return 'LF';
-  if (eol === '\r\n') return 'CRLF';
-  return 'CR';
 };
 
 /**
@@ -91,6 +124,13 @@ export const shouldHighlightFullWidthSpace = (
   return false;
 };
 
+/** 「システム」選択時のフォント（日本語 Windows で MS ゴシックになるのを防ぐ） */
+const SYSTEM_FONT_STACK =
+  '"Cascadia Mono", Consolas, Menlo, "BIZ UDGothic", "Hiragino Kaku Gothic ProN", Meiryo, monospace';
+
+export const resolveFontFamily = (fontFamily: string): string =>
+  fontFamily === 'monospace' ? SYSTEM_FONT_STACK : fontFamily;
+
 /**
  * デフォルトのエディタオプション（パフォーマンス最大化）
  */
@@ -114,6 +154,9 @@ export const DEFAULT_EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions
   fastScrollSensitivity: 5,
   smoothScrolling: false,
   revealHorizontalRightPadding: 30,
+
+  // 全角の括弧や記号が警告枠で囲まれるのを防ぐ
+  unicodeHighlight: { ambiguousCharacters: false, invisibleCharacters: false },
 
   // レンダリング最適化（不要な機能を無効化）
   renderLineHighlight: 'none',

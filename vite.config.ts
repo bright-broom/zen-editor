@@ -1,12 +1,35 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { createHash } from 'node:crypto';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'path';
+import type { Plugin } from 'vite';
 import { fileURLToPath } from 'url';
+
+const injectPrecacheManifest = (): Plugin => ({
+  name: 'inject-precache-manifest',
+  apply: 'build',
+  async writeBundle() {
+    const outDir = path.resolve(__dirname, 'dist');
+    const assets = (await readdir(path.join(outDir, 'assets'))).sort().map((f) => `/assets/${f}`);
+    const swPath = path.join(outDir, 'sw.js');
+    const source = await readFile(swPath, 'utf8');
+    const html = await readFile(path.join(outDir, 'index.html'), 'utf8');
+    const buildId = createHash('sha256')
+      .update(html + assets.join())
+      .digest('hex')
+      .slice(0, 12);
+    await writeFile(
+      swPath,
+      `self.__PRECACHE_ASSETS__ = ${JSON.stringify(assets)};\n${source.replace('__BUILD_ID__', buildId)}`
+    );
+  },
+});
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), injectPrecacheManifest()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './'),
@@ -18,11 +41,12 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         manualChunks(id) {
-          if (
-            id.includes('node_modules/@monaco-editor') ||
-            id.includes('node_modules/monaco-editor')
-          ) {
+          if (id.includes('.worker') || id.includes('/languages/definitions/')) return;
+          if (/node_modules\/(@monaco-editor|monaco-editor)\//.test(id)) {
             return 'monaco';
+          }
+          if (/node_modules\/(marked|dompurify)\//.test(id)) {
+            return 'markdown-vendor';
           }
           if (id.includes('node_modules/@radix-ui')) {
             return 'radix';

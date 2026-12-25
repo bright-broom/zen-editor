@@ -29,17 +29,20 @@ Zen Editor を PWA として Microsoft Store へ公開するための手順書�
    - **Package/Identity/Publisher**（例: `CN=XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX`）
    - **Package/Properties/PublisherDisplayName**
 
-### Step 2: PWABuilder で MSIX パッケージを生成
+### Step 2: MSIX パッケージを生成
 
-1. [PWABuilder](https://www.pwabuilder.com/) を開き、`https://zen-editor.brightbroom.dpdns.org` を入力して **Start**。
-2. Manifest / Service Worker / Security のチェックがすべて通っていることを確認。
-3. **Package for stores** → **Windows** → **Generate Package** を選択し、Step 1 の値を入力：
-   - **Package ID**: Partner Center の `Package/Identity/Name`
-   - **Publisher ID**: Partner Center の `Package/Identity/Publisher`
-   - **Publisher Display Name**: Partner Center の `PublisherDisplayName`
-   - **App Version**: `1.0.0.0`
-   - **Host Version**: `1.0.0.0`
-4. ダウンロードした ZIP を展開し、`.msixbundle` を取り出す。
+1. GitHub Actions の **Build Windows MSIX** を実行する（`app_version` は前回より大きい `x.y.z.0`）。
+2. ワークフローが Windows 上で **インストール・起動・ファイル関連付け** を確認する。失敗したパッケージは提出しない。
+3. 成果物 `zen-editor-msix` から `ZenEditor.msixbundle` を取り出す。
+
+#### 1.0.1.0 で起きた不具合（再発防止）
+
+| 症状 | 原因 |
+| --- | --- |
+| Store からのインストールが必ず `0x80073D2F` で失敗する | `runFullTrust` が未宣言（Edge をホストにするアプリでは必須） |
+| インストールできても起動しない | 起動引数が Edge の期待する形と違う（`--app-id` と `--ip-edge-aumid` がない、`--app-fallback-url` ではなく `--app-url` を指定） |
+
+`--app-id` は `manifest.json` の `id` から決まる。`id` や公開 URL を変えたら計算し直すこと（計算方法はワークフロー内のコメントを参照）。
 
 ### Step 3: Partner Center で申請を作成・提出
 
@@ -53,58 +56,174 @@ Zen Editor を PWA として Microsoft Store へ公開するための手順書�
    - 質問票に回答（ユーザー間通信なし / 課金なし / 個人情報収集なし → 全年齢対象 3+）。
    - 発行された `iarc_rating_id` は、必要に応じて `public/manifest.json` にも追記可能。
 4. **パッケージ**: Step 2 の `.msixbundle` をアップロード。
-5. **ストア登録情報**: 下のテンプレート（日本語 / 英語）とスクリーンショット（`public/screenshot-wide.png`, `public/screenshot-narrow.png`）を登録。
-6. **認定用のメモ（Notes for certification）**: 下記テキストを貼り付けて **申請を提出**。
+5. **ストア登録情報**: 下のテンプレート（日本語 / 英語）と画像（`docs/release/store-assets/`）を登録。
+6. **申請オプション**: `runFullTrust` の理由欄に、下の「制限付き機能の理由」を入力する。
+7. **認定用のメモ（Notes for certification）**: 下記テキストを貼り付けて **申請を提出**。
 
 ---
 
-## 3. ストア掲載文テンプレート（コピー用）
+## 3. ストア掲載文（1.1.0）
 
 ### 日本語（ja-JP）
 
-- **アプリ名**: `Zen Editor`
-- **短い説明**:
-  > 軽量・高速で集中できるテキスト＆コードエディタ。分割表示・正規表現検索・12種のテーマに対応し、オフラインでも安全に動作します。
-- **説明**:
-  > Zen Editor は、余計な装飾を省いた高速・ミニマルなテキスト＆コードエディタです。
-  >
-  > Monaco Editor をベースに、日々のメモ書きからソースコードの編集まで軽快にこなせます。編集中のデータはすべて端末のローカルストレージのみに保存され、外部サーバーへ送信されることはありません。
-  >
-  > 【主な機能】
-  > ・シンタックスハイライト対応の高速エディタ（Monaco Editor ベース）
-  > ・縦／横の分割ビューとドラッグ可能なスプリッター
-  > ・複数タブ管理（ドラッグ並び替え・複製・リネーム・一括クローズ）
-  > ・インデントルーラーと全角スペース（U+3000）の可視化
-  > ・リアルタイム検索・置換（正規表現／大文字小文字区別／単語単位／履歴対応）
-  > ・コマンドパレット（Ctrl+P）によるキーボード中心の操作
-  > ・ライト／ダーク／システム連動＋12種類のカスタムカラーテーマ
-  > ・ローカルファイル関連付け対応（エクスプローラーから直接開くことが可能）
-  > ・ログイン不要・完全オフライン対応のプライバシーファースト設計
-- **検索キーワード**: `テキストエディタ`, `コードエディタ`, `メモ帳`, `Markdown`, `正規表現`, `オフライン`, `開発者ツール`
+**短い説明**
+
+```text
+メモから Markdown、コードまで軽快に書ける無料のテキストエディタ。Shift JIS の自動判別、リアルタイムプレビュー、差分表示に対応。AI も広告も登録もなし、オフラインで使えます。
+```
+
+**説明**
+
+```text
+Zen Editor は、メモからコードまで軽快に書ける、無料のテキストエディタです。AI 機能も広告もアカウント登録もありません。
+
+■ メモ帳の代わりに
+・開いたファイルをそのまま上書き保存
+・複数のファイルをタブで切り替え
+・閉じても、次に開いたときに続きから再開
+・Shift JIS、EUC-JP、UTF-8、UTF-16 を自動判別。改行コードもそのまま保持
+
+■ Markdown に
+・編集しながらプレビューを横に表示
+・表やチェックリストに対応
+・HTML への書き出しと印刷
+
+■ コードや設定ファイルに
+・80 以上の言語を色分け表示
+・保存前の変更点や、2 つのファイルの違いを並べて比較
+・正規表現での検索と置換
+・縦横の画面分割、コマンドパレット、12 種類のカラーテーマ
+
+■ 日本語の文章に
+・全角スペースを見えるように表示
+・文字数と選択範囲の文字数を表示
+
+■ 安心して使えるように
+・書いた内容が外部に送信されることはありません
+・一度起動すれば、オフラインでも使えます
+```
+
+**製品の機能**
+
+```text
+開いたファイルをそのまま上書き保存
+Markdown のリアルタイムプレビュー
+変更点・2 ファイルの差分を並べて表示
+Shift JIS・EUC-JP・UTF-8・UTF-16 を自動判別
+80 以上の言語のシンタックスハイライト
+正規表現に対応した検索と置換
+縦横の画面分割とタブ
+文字数カウントと全角スペースの表示
+HTML 書き出しと印刷
+12 種類のカラーテーマとダークモード
+オフライン対応・広告なし・登録不要
+```
+
+**このバージョンの最新情報（1.1.0）**
+
+```text
+・Store からインストールできない、起動しない不具合を修正しました
+・開いたファイルをそのまま上書き保存できるようになりました
+・Markdown のリアルタイムプレビューを追加しました
+・保存前の変更点やファイル同士の差分を表示できるようになりました
+・Shift JIS、EUC-JP、UTF-16 の自動判別と保存に対応しました
+・HTML への書き出し、印刷、ファイルのドラッグ＆ドロップに対応しました
+```
+
+**検索キーワード**
+
+```text
+テキストエディタ
+メモ帳
+Markdown エディタ
+コードエディタ
+Shift JIS
+差分 比較
+文字数カウント
+```
 
 ### English (en-US)
 
-- **App Name**: `Zen Editor`
-- **Short Description**:
-  > Fast, distraction-free text and code editor with split panes, regex find & replace, 12 themes, and full offline support.
-- **Description**:
-  > Zen Editor is a fast, minimal text and code editor designed for focused writing and coding.
-  >
-  > Powered by Monaco Editor, it handles everything from quick notes to source code with zero clutter. All files and preferences stay strictly on your device—nothing is ever uploaded to external servers.
-  >
-  > Key Features:
-  >
-  > - Syntax highlighting and smooth editing powered by Monaco Editor
-  > - Vertical and horizontal split panes with draggable splitters
-  > - Multi-tab management with drag-to-reorder and context actions
-  > - Indent ruler and full-width space visibility
-  > - Real-time Find & Replace with Regex, Match Case, Whole Word, and search history
-  > - Keyboard-first Command Palette (Ctrl+P)
-  > - Light, Dark, System, and 12 curated color themes
-  > - Native file association support and offline-ready PWA architecture
-  > - Privacy-first: no account, no tracking, 100% local storage
-- **Search Terms**: `text editor`, `code editor`, `notepad`, `markdown`, `regex`, `offline`, `developer tools`
+**短い説明**
+
+```text
+A free, fast text editor for notes, Markdown and code. Live preview, side-by-side diff and automatic encoding detection. No AI, no ads, no account, and it works offline.
+```
+
+**説明**
+
+```text
+Zen Editor is a free, fast text editor for notes, Markdown and code. No AI, no ads, no account.
+
+A better Notepad
+- Open a file, edit it, and save it in place
+- Keep several files open in tabs
+- Pick up where you left off the next time you open the app
+- Detects UTF-8, UTF-16, Windows-1252, Shift JIS and EUC-JP, and keeps line endings as they were
+
+Made for Markdown
+- Live preview next to the editor
+- Tables and task lists
+- Export to HTML and print
+
+Ready for code and config files
+- Syntax highlighting for 80+ languages
+- Compare unsaved changes, or any two open files, side by side
+- Find and replace with regular expressions
+- Split view, command palette and 12 color themes
+
+Private by design
+- What you write never leaves your device
+- Works offline after the first launch
+```
+
+**製品の機能**
+
+```text
+Save files in place
+Live Markdown preview
+Side-by-side diff for unsaved changes or two files
+Detects UTF-8, UTF-16, Windows-1252, Shift JIS and EUC-JP
+Syntax highlighting for 80+ languages
+Find and replace with regular expressions
+Tabs and split view
+Character count and visible full-width spaces
+HTML export and printing
+12 color themes and dark mode
+Works offline, no ads, no account
+```
+
+**このバージョンの最新情報（1.1.0）**
+
+```text
+- Fixed an issue that prevented the app from installing and starting
+- Save files in place instead of downloading a copy
+- New live Markdown preview
+- New side-by-side diff for unsaved changes and open files
+- Detects and saves Shift JIS, EUC-JP, UTF-16 and Windows-1252
+- HTML export, printing and drag-and-drop to open files
+```
+
+**検索キーワード**
+
+```text
+text editor
+notepad
+markdown editor
+code editor
+diff compare
+regex replace
+distraction free
+```
+
+### 制限付き機能の理由（runFullTrust）
+
+```text
+This app is a Progressive Web App packaged with the Hosted App model (the same model PWABuilder uses). Windows requires runFullTrust for packages whose host runtime is Microsoft Edge (Microsoft.MicrosoftEdge.Stable). The package contains no executable code of its own.
+```
 
 ### 認定用のメモ（Notes for certification）
 
-> Zen Editor is a client-side text and code editor PWA. No login or account is required. All files and settings are stored locally on the user's device via localStorage and never transmitted to external servers. You can immediately create, edit, search, split-view, and save local text/code files upon launch.
+```text
+Version 1.0.1.0 could not be installed because the package did not declare runFullTrust (error 0x80073D2F). This version fixes that. Zen Editor is a text and code editor PWA hosted by Microsoft Edge. No login is required. Files are read and written only when the user opens or saves them, and content is never sent to a server. To test: launch the app, type text, press Ctrl+S to save, and press Alt+P to preview Markdown.
+```

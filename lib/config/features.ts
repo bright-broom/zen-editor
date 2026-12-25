@@ -11,13 +11,15 @@ export const FEATURES = {
   FULLWIDTH_SPACE_HIGHLIGHT: true,
   PWA: true,
   COMMAND_PALETTE: true,
+  FILE_SYSTEM_ACCESS: true,
+  MARKDOWN_PREVIEW: true,
+  DIFF_VIEW: true,
 
   // 開発中・無効な機能
   COLLABORATIVE_EDITING: false,
   AI_SUGGESTIONS: false,
   VIM_MODE: false,
   GIT_INTEGRATION: false,
-  FILE_SYSTEM_ACCESS: false,
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

@@ -4,6 +4,8 @@ import { useCallback } from 'react';
 import { useFileStore } from '@/lib/store/file-store';
 import { useEditorInstanceStore } from '@/lib/store/editor-instance-store';
 import { useSplitViewStore } from '@/lib/store/split-view-store';
+import { useCloseFiles } from '@/hooks/editor/use-close-files';
+import { useViewStore } from '@/lib/store/view-store';
 import { useFileOperations } from '@/hooks/editor/use-file-operations';
 import { useGlobalKeydown } from '@/hooks/core/use-global-keydown';
 import { getNextIndex, getPrevIndex } from '@/lib/utils';
@@ -14,17 +16,20 @@ interface UseKeyboardShortcutsOptions {
 }
 
 export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) {
-  const { removeFile, files, activeFileId, setActiveFileId } = useFileStore();
+  const { files, activeFileId, setActiveFileId } = useFileStore();
+  const closeFiles = useCloseFiles();
+  const togglePreview = useViewStore((state) => state.togglePreview);
+  const toggleDiff = useViewStore((state) => state.toggleDiff);
   const { getEditorInstance } = useEditorInstanceStore();
   const { splitActive, reset, isSplit } = useSplitViewStore();
-  const { handleNewFile, handleSave, handleOpen } = useFileOperations();
+  const { handleNewFile, handleSave, handleSaveAs, handleOpen } = useFileOperations();
 
   const handleCloseTab = useCallback(() => {
     if (!activeFileId) return;
     if (files.length <= 1) return;
 
-    removeFile(activeFileId);
-  }, [activeFileId, files.length, removeFile]);
+    closeFiles([activeFileId]);
+  }, [activeFileId, files.length, closeFiles]);
 
   const handleNextTab = useCallback(() => {
     if (files.length <= 1) return;
@@ -71,9 +76,25 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
         return;
       }
 
-      if (isMod && e.key === 's') {
+      if (e.altKey && !isMod && !e.shiftKey && e.code === 'KeyP') {
         e.preventDefault();
-        handleSave();
+        togglePreview();
+        return;
+      }
+
+      if (e.altKey && !isMod && !e.shiftKey && e.code === 'KeyD') {
+        e.preventDefault();
+        toggleDiff();
+        return;
+      }
+
+      if (isMod && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleSaveAs();
+        } else {
+          handleSave();
+        }
         return;
       }
 
@@ -140,6 +161,9 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
     [
       handleNewFile,
       handleSave,
+      handleSaveAs,
+      togglePreview,
+      toggleDiff,
       handleOpen,
       handleCloseTab,
       handleNextTab,
@@ -156,6 +180,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
   return {
     handleNewFile,
     handleSave,
+    handleSaveAs,
     handleOpen,
     handleCloseTab,
     handleNextTab,

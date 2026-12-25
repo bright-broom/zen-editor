@@ -30,6 +30,11 @@ export const ja = {
       newFile: '新規ファイル',
       openFile: 'ファイルを開く',
       saveFile: 'ファイルを保存',
+      saveFileAs: '名前を付けて保存',
+      exportHtml: 'HTML として書き出す',
+      print: '印刷',
+      togglePreview: 'Markdown プレビュー',
+      toggleDiff: '差分を表示',
       closeTab: 'タブを閉じる',
       undo: '元に戻す',
       redo: 'やり直し',
@@ -47,11 +52,36 @@ export const ja = {
   error: {
     fileError: 'ファイルエラー',
     fileReadFailed: 'ファイルの読み込みに失敗しました',
-    fileTooLarge: 'ファイルサイズが大きすぎます',
+    fileTooLarge: 'ファイルサイズが大きすぎます（最大 10MB）',
+    binaryFile: 'テキストファイルではないため開けません',
     invalidFileType: 'サポートされていないファイル形式です',
     searchQueryTooLong: '検索文字列が長すぎます',
     invalidRegex: '無効な正規表現です',
     complexRegex: '複雑すぎる正規表現パターンです',
+  },
+  file: {
+    saved: '保存しました',
+    downloaded: 'ダウンロードしました',
+    saveFailed: '保存できませんでした。「名前を付けて保存」をお試しください',
+    permissionDenied: 'ファイルへの書き込みが許可されていません',
+    changedOnDisk:
+      '「{{name}}」は、開いたあとに別のアプリで変更されています。上書きしてもよろしいですか？',
+    unencodable: '{{encoding}} では保存できない文字があります: {{chars}}\n\nUTF-8 で保存しますか？',
+    closeUnsaved: '「{{name}}」には保存していない変更があります。閉じてもよろしいですか？',
+    closeUnsavedMany:
+      '{{total}} 個のファイルに保存していない変更があります。閉じてもよろしいですか？',
+    dropToOpen: 'ドロップしてファイルを開く',
+    choose: 'ファイルを選択',
+  },
+  preview: {
+    title: 'Markdown プレビュー',
+    empty: 'プレビューする内容がありません',
+  },
+  diff: {
+    compareWith: '比較元',
+    savedVersion: '保存済みの内容',
+    identical: '差分はありません',
+    close: '差分表示を閉じる',
   },
   editor: {
     title: 'テキストエディタ',
@@ -118,17 +148,13 @@ export const ja = {
       autoSave: {
         title: '自動保存',
         enable: '自動保存を有効にする',
+        description: '一度保存したファイルを、一定間隔で上書き保存します',
         interval: '保存間隔',
         unit: '秒',
       },
-      backup: {
-        title: 'バックアップ',
-        enable: 'バックアップを作成',
-        description: '編集前のファイルを自動でバックアップ',
-      },
       encoding: {
-        title: 'エンコーディング',
-        label: 'デフォルト',
+        title: '文字コード',
+        label: '新規ファイルの既定値',
         options: {
           'utf-8': { label: 'UTF-8', description: '推奨 - 国際標準' },
           'utf-8-bom': { label: 'UTF-8 (BOM)', description: 'Windows互換' },
@@ -138,7 +164,7 @@ export const ja = {
       },
       lineEnding: {
         title: '改行コード',
-        label: 'デフォルト',
+        label: '新規ファイルの既定値',
         options: {
           lf: { label: 'LF', description: 'Unix / macOS / Linux' },
           crlf: { label: 'CRLF', description: 'Windows' },
@@ -162,6 +188,12 @@ export const ja = {
         installed: 'インストール済み',
         installButton: 'インストール',
         showInstructions: '手順を表示',
+      },
+      store: {
+        title: 'Microsoft Store',
+        get: 'Windows 版を入手',
+        review: '評価を書く',
+        feedback: '要望・不具合を送る',
       },
     },
   },
@@ -221,6 +253,8 @@ export const ja = {
     splitVertical: '縦分割',
     splitHorizontal: '横分割',
     closeSplit: '分割を閉じる',
+    preview: 'Markdown プレビュー',
+    diff: '差分を表示',
     settings: '設定',
     fullscreen: 'フォーカスモード',
     exitFocus: 'タップで戻る',
@@ -242,7 +276,9 @@ export const ja = {
     light: 'ライトモード',
     position: '{{line}}行, {{col}}列',
     document: '{{lines}}行 / {{chars}}文字',
-    encoding: 'UTF-8',
+    selection: '{{selected}} / {{chars}}文字',
+    lineEnding: '改行コード',
+    saveEncoding: '文字コード',
   },
   app: {
     title: 'Zen Editor',

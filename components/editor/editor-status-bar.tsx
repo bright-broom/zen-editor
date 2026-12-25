@@ -3,7 +3,8 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Command, Moon, Sun } from 'lucide-react';
-import { getDisplayFileName } from '@/lib/utils';
+import { formatShortcut, getDisplayFileName } from '@/lib/utils';
+import { FileFormatMenus } from '@/components/editor/file-format-menu';
 
 interface EditorStatusBarProps {
   activeFile?: { name?: string; isDirty?: boolean };
@@ -11,8 +12,9 @@ interface EditorStatusBarProps {
     cursorLine: number;
     cursorColumn: number;
     language: string;
-    eol: string;
     lineCount: number;
+    charCount: number;
+    selectedCount: number;
   };
   resolvedTheme?: string;
   mounted: boolean;
@@ -37,7 +39,7 @@ export const EditorStatusBar = memo(function EditorStatusBar({
           type="button"
           onClick={onOpenCommandPalette}
           className="mochi-statusbar-item mochi-statusbar-item-clickable gap-1.5"
-          title={`${t('commandPalette.actions.openSettings')} (⌘P)`}
+          title={`${t('accessibility.openCommandPalette')} (${formatShortcut('Mod+P')})`}
           aria-label={t('accessibility.openCommandPalette')}
         >
           <Command className="h-icon-xs w-icon-xs" strokeWidth={1.6} />
@@ -53,13 +55,7 @@ export const EditorStatusBar = memo(function EditorStatusBar({
           <span className="mochi-statusbar-badge">{statusInfo.language}</span>
         </div>
 
-        <div className="mochi-statusbar-item">
-          <span className="text-[11px]">{statusInfo.eol}</span>
-        </div>
-
-        <div className="mochi-statusbar-item">
-          <span className="text-[11px]">{t('status.encoding')}</span>
-        </div>
+        <FileFormatMenus />
       </div>
 
       <div className="flex items-center gap-1">
@@ -72,7 +68,17 @@ export const EditorStatusBar = memo(function EditorStatusBar({
         <div className="h-3 w-px bg-border mx-1" />
 
         <div className="mochi-statusbar-item text-[11px] font-mono tabular-nums">
-          <span>{statusInfo.lineCount}</span>
+          <span>
+            {statusInfo.selectedCount > 0
+              ? t('status.selection', {
+                  selected: statusInfo.selectedCount.toLocaleString(),
+                  chars: statusInfo.charCount.toLocaleString(),
+                })
+              : t('status.document', {
+                  lines: statusInfo.lineCount.toLocaleString(),
+                  chars: statusInfo.charCount.toLocaleString(),
+                })}
+          </span>
         </div>
 
         <div className="h-3 w-px bg-border mx-1" />

@@ -2,7 +2,7 @@
 
 import { lazy, Suspense } from 'react';
 import {
-  Download,
+  Save,
   FolderOpen,
   Plus,
   Settings,
@@ -15,14 +15,17 @@ import {
   TextCursorInput,
   AlignLeft,
   Scaling,
+  BookOpen,
+  FileDiff,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSearchStore } from '@/lib/store/search-store';
 import { useSplitViewStore, useIsSplit } from '@/lib/store/split-view-store';
 import { useFileStore } from '@/lib/store/file-store';
+import { useViewStore } from '@/lib/store/view-store';
 import { useIndentStore } from '@/lib/store/indent-store';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { cn, formatShortcut } from '@/lib/utils';
 import { useMobileDetection } from '@/hooks/platform/use-mobile-detection';
 import { useFileOperations } from '@/hooks/editor/use-file-operations';
 import { useEditorActions } from '@/hooks/editor/use-editor-actions';
@@ -67,7 +70,7 @@ const ToolbarButton = ({
       </TooltipTrigger>
       <TooltipContent side="bottom" className="mochi-tooltip">
         <span>{label}</span>
-        {shortcut && <kbd className="mochi-kbd">{shortcut}</kbd>}
+        {shortcut && <kbd className="mochi-kbd">{formatShortcut(shortcut)}</kbd>}
       </TooltipContent>
     </Tooltip>
   );
@@ -84,8 +87,12 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
   const isSplit = useIsSplit();
   const rulerVisible = useIndentStore((state) => state.rulerVisible);
   const setRulerVisible = useIndentStore((state) => state.setRulerVisible);
+  const previewOpen = useViewStore((state) => state.previewOpen);
+  const togglePreview = useViewStore((state) => state.togglePreview);
+  const diffOpen = useViewStore((state) => state.diffOpen);
+  const toggleDiff = useViewStore((state) => state.toggleDiff);
   const { isMobile, mounted } = useMobileDetection();
-  const { handleNewFile, handleSave, handleOpen } = useFileOperations({ showToast: false });
+  const { handleNewFile, handleSave, handleOpen } = useFileOperations();
   const { handleUndo, handleRedo, handleIndent, handleOutdent } = useEditorActions();
 
   const handleSplit = (direction: 'vertical' | 'horizontal') => {
@@ -94,7 +101,7 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
 
     const sourceFile = activeFile || { name: 'untitled.txt', content: '' };
     const newFileId = state.addFile({
-      name: `${sourceFile.name} (copy)`,
+      name: `${sourceFile.name} ${t('common.copySuffix')}`,
       content: sourceFile.content,
       path: '',
       lastModified: Date.now(),
@@ -135,7 +142,7 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
           </TooltipTrigger>
           <TooltipContent side="bottom" className="mochi-tooltip">
             <span>{t('toolbar.settings')}</span>
-            <kbd className="mochi-kbd">⌘,</kbd>
+            <kbd className="mochi-kbd">{formatShortcut('Mod+,')}</kbd>
           </TooltipContent>
         </Tooltip>
 
@@ -145,19 +152,19 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
           <ToolbarButton
             icon={Plus}
             label={t('toolbar.newFile')}
-            shortcut="⌘N"
+            shortcut="Mod+N"
             onClick={handleNewFile}
           />
           <ToolbarButton
-            icon={Download}
+            icon={Save}
             label={t('toolbar.save')}
-            shortcut="⌘S"
+            shortcut="Mod+S"
             onClick={handleSave}
           />
           <ToolbarButton
             icon={FolderOpen}
             label={t('toolbar.load')}
-            shortcut="⌘O"
+            shortcut="Mod+O"
             onClick={handleOpen}
           />
         </div>
@@ -168,13 +175,13 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
           <ToolbarButton
             icon={RotateCcw}
             label={t('toolbar.undo')}
-            shortcut="⌘Z"
+            shortcut="Mod+Z"
             onClick={handleUndo}
           />
           <ToolbarButton
             icon={RotateCw}
             label={t('toolbar.redo')}
-            shortcut="⌘Y"
+            shortcut="Mod+Y"
             onClick={handleRedo}
           />
         </div>
@@ -185,7 +192,7 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
           <ToolbarButton
             icon={Search}
             label={t('toolbar.search')}
-            shortcut="⌘F"
+            shortcut="Mod+F"
             onClick={() => setSearchOpen(true)}
           />
         </div>
@@ -196,7 +203,7 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
           <ToolbarButton
             icon={AlignLeft}
             label={t('toolbar.outdent')}
-            shortcut="⇧Tab"
+            shortcut="Shift+Tab"
             onClick={handleOutdent}
           />
           <ToolbarButton
@@ -219,7 +226,7 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
           <ToolbarButton
             icon={Columns2}
             label={t('toolbar.splitVertical')}
-            shortcut="⌘\\"
+            shortcut="Mod+\"
             onClick={() => handleSplit('vertical')}
           />
           <ToolbarButton
@@ -228,6 +235,25 @@ export function EditorToolbar({ onOpenSettings }: EditorToolbarProps) {
             onClick={() => handleSplit('horizontal')}
           />
           {isSplit && <ToolbarButton icon={X} label={t('toolbar.closeSplit')} onClick={reset} />}
+        </div>
+
+        <div className="mochi-toolbar-separator" />
+
+        <div className="mochi-toolbar-group">
+          <ToolbarButton
+            icon={BookOpen}
+            label={t('toolbar.preview')}
+            shortcut="Alt+P"
+            onClick={togglePreview}
+            active={previewOpen}
+          />
+          <ToolbarButton
+            icon={FileDiff}
+            label={t('toolbar.diff')}
+            shortcut="Alt+D"
+            onClick={toggleDiff}
+            active={diffOpen}
+          />
         </div>
       </div>
 

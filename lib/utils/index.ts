@@ -8,6 +8,9 @@ export { cn, getDisplayFileName } from './cn';
 // ストレージ
 export { safeLocalStorageGet, safeLocalStorageSet } from './storage';
 
+// プラットフォーム
+export { formatShortcut, getShortcutKeys, getPlatformLineEnding } from './platform';
+
 // セキュリティ
 export {
   FILE_SECURITY,

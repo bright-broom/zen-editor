@@ -125,9 +125,10 @@ export function usePWAManager() {
             console.warn('[PWA] Service Worker registration failed:', e);
           });
 
+        const hadController = !!navigator.serviceWorker.controller;
         let refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (refreshing) return;
+          if (refreshing || !hadController) return;
           refreshing = true;
           window.location.reload();
         });

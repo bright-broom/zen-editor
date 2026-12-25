@@ -64,7 +64,7 @@
   <body>
     <main>
       <h1>Zen Editor プライバシーポリシー / Privacy Policy</h1>
-      <p class="meta">最終更新日 / Last updated: 2026-12-07</p>
+      <p class="meta">最終更新日 / Last updated: 2026-12-25</p>
 
       <h2>日本語</h2>
       <p>
@@ -73,16 +73,20 @@
       <ul>
         <li>
           <strong>データの収集・外部送信なし</strong>:
-          本アプリで作成・編集したファイル内容、検索履歴、エディタ設定はすべてご利用端末のブラウザストレージ（localStorage）にのみ保存され、開発者または第三者のサーバーへ送信されることはありません。
+          本アプリで作成・編集したファイル内容、検索履歴、エディタ設定はすべてご利用端末のブラウザストレージ（localStorage / IndexedDB）にのみ保存され、開発者または第三者のサーバーへ送信されることはありません。
         </li>
         <li>
           <strong>アカウント・トラッキングなし</strong>:
           ログイン、個人情報の入力、広告トラッキングは一切行っていません。
         </li>
         <li>
-          <strong>外部リソースの読み込み</strong>:
-          エディタエンジン（Monaco Editor）の静的スクリプト読み込みに jsDelivr CDN
-          を使用する場合があります。編集中のテキスト内容が外部へ送信されることはありません。
+          <strong>外部リソースの読み込みなし</strong>:
+          アプリの動作に必要なファイルはすべて本アプリの配信元から読み込み、第三者の CDN
+          は使用しません。
+        </li>
+        <li>
+          <strong>ファイルへのアクセス</strong>:
+          利用者が開いた、または保存先に選んだファイルだけを読み書きします。次回も上書き保存できるよう、ファイルへの参照を端末内（IndexedDB）に保存します。
         </li>
         <li>
           <strong>お問い合わせ</strong>:
@@ -104,7 +108,7 @@
       <ul>
         <li>
           <strong>No Data Collection</strong>: All documents, search history, and editor preferences
-          are stored exclusively in your device's local browser storage (localStorage). Nothing is
+          are stored exclusively in your device's local browser storage (localStorage / IndexedDB). Nothing is
           transmitted to our servers or third parties.
         </li>
         <li>
@@ -112,8 +116,13 @@
           collect personal information, or include advertising trackers.
         </li>
         <li>
-          <strong>Static Assets</strong>: Static editor engine assets (Monaco Editor) may be loaded
-          from jsDelivr CDN; your document contents never leave your device.
+          <strong>No Third-Party Resources</strong>: Everything the app needs is served from its own
+          origin. No third-party CDN is used.
+        </li>
+        <li>
+          <strong>File Access</strong>: The app only reads and writes files you open or choose as a
+          save location. References to those files are kept on your device (IndexedDB) so you can
+          save to them again later.
         </li>
         <li>
           <strong>Contact</strong>: For privacy inquiries or support, please open an issue at

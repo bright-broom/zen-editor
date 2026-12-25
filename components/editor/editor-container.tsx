@@ -26,9 +26,19 @@ import { useVirtualKeyboard } from '@/hooks/platform/use-virtual-keyboard';
 import { TabContextMenu } from '@/components/editor/tab-context-menu';
 import { useTabActions } from '@/hooks/editor/use-tab-actions';
 import { useEditorCommands } from '@/hooks/editor/use-editor-commands';
+import { useFileDrop } from '@/hooks/editor/use-file-drop';
+import { useViewStore } from '@/lib/store/view-store';
 
 const CommandPalette = lazy(() =>
   import('@/components/editor/command-palette').then((mod) => ({ default: mod.CommandPalette }))
+);
+
+const MarkdownPreview = lazy(() =>
+  import('@/components/editor/markdown-preview').then((mod) => ({ default: mod.MarkdownPreview }))
+);
+
+const DiffView = lazy(() =>
+  import('@/components/editor/diff-view').then((mod) => ({ default: mod.DiffView }))
 );
 
 const SettingsDialog = lazy(() =>
@@ -45,6 +55,9 @@ export const EditorContainer = memo(function EditorContainer() {
   const { root, setRatio, setPaneFile } = useSplitViewStore();
   const { setIsOpen: setSearchOpen } = useSearchStore();
   const rulerVisible = useIndentStore((state) => state.rulerVisible);
+  const previewOpen = useViewStore((state) => state.previewOpen);
+  const diffOpen = useViewStore((state) => state.diffOpen);
+  const { isDropTarget, dropHandlers } = useFileDrop();
   const { t } = useTranslation();
 
   const [showSettings, setShowSettings] = useState(false);
@@ -124,7 +137,13 @@ export const EditorContainer = memo(function EditorContainer() {
       className={`mochi-editor-container flex flex-col h-full w-full max-w-full overflow-hidden ${showMobileUI && focusMode ? 'mochi-focus-mode' : ''}`}
       role="application"
       aria-label={t('editor.title')}
+      {...dropHandlers}
     >
+      {isDropTarget && (
+        <div className="pointer-events-none absolute inset-2 z-40 flex items-center justify-center rounded-md border-2 border-dashed border-foreground/40 bg-background/80 text-sm">
+          {t('file.dropToOpen')}
+        </div>
+      )}
       <a href="#main-editor" className="skip-link sr-only-focusable">
         {t('accessibility.skipToContent')}
       </a>
@@ -164,7 +183,23 @@ export const EditorContainer = memo(function EditorContainer() {
         aria-label={t('accessibility.mainEditor')}
         {...(showMobileUI && files.length > 1 ? swipeHandlers : {})}
       >
-        <SplitPane node={root} onRatioChange={setRatio} />
+        <div className={`flex h-full w-full ${showMobileUI ? 'flex-col' : 'flex-row'}`}>
+          <div className="min-h-0 min-w-0 flex-1">
+            <SplitPane node={root} onRatioChange={setRatio} />
+          </div>
+          {previewOpen && (
+            <div className="min-h-0 min-w-0 flex-1">
+              <Suspense fallback={null}>
+                <MarkdownPreview />
+              </Suspense>
+            </div>
+          )}
+        </div>
+        {diffOpen && (
+          <Suspense fallback={null}>
+            <DiffView />
+          </Suspense>
+        )}
       </main>
 
       {showMobileUI && focusMode && (
