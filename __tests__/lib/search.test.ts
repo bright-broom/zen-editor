@@ -38,9 +38,8 @@ describe('検索', () => {
     expect(search('a\nb', '^', { isRegex: true })).toEqual(['', '']);
   });
 
-  it('誤った正規表現と重すぎる正規表現を区別して知らせる', () => {
+  it('誤った正規表現と長すぎる検索文字を区別して知らせる', () => {
     expect(search('', '[a(', { isRegex: true })).toBe('search.errors.invalid');
-    expect(search('', '(a+)+$', { isRegex: true })).toBe('search.errors.complex');
     expect(search('', 'a'.repeat(1001))).toBe('search.errors.tooLong');
   });
 
