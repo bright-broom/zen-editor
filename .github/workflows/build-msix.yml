@@ -122,7 +122,7 @@ jobs:
               <Application
                 Id="App"
                 uap10:HostId="PWA"
-                uap10:Parameters="--app-id=aconhekppnhlicmhkpaapagonklafkjb --app-url=https://zen-editor.brightbroom.dpdns.org/ --windows-store-app">
+                uap10:Parameters="--app-id=aconhekppnhlicmhkpaapagonklafkjb --app-fallback-url=https://zen-editor.brightbroom.dpdns.org/ --display-mode=standalone --windows-store-app">
                 <uap:VisualElements
                   DisplayName="Zen Editor"
                   Description="Fast, distraction-free text and code editor"
