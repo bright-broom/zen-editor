@@ -317,6 +317,20 @@ describe('FileStore', () => {
       expect(useFileStore.getState().files[0]).toMatchObject({ content: 'ab', isDirty: true });
     });
 
+    it('ディスクの内容で読み直すと保存済みになる', () => {
+      const id = add('a.txt');
+      add('b.txt');
+      useFileStore.getState().updateFile(id, 'local');
+      useFileStore.getState().reloadFile(id, { content: 'disk', encoding: 'euc-jp' });
+      vi.runAllTimers();
+      expect(useFileStore.getState().files[0]).toMatchObject({
+        content: 'disk',
+        originalContent: 'disk',
+        savedEncoding: 'euc-jp',
+        isDirty: false,
+      });
+    });
+
     it('アクティブなタブを閉じると隣のタブに移る', () => {
       const first = add('a.txt');
       const second = add('b.txt');
