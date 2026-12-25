@@ -155,6 +155,9 @@ export const DEFAULT_EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions
   smoothScrolling: false,
   revealHorizontalRightPadding: 30,
 
+  // 全角の括弧や記号が警告枠で囲まれるのを防ぐ
+  unicodeHighlight: { ambiguousCharacters: false, invisibleCharacters: false },
+
   // レンダリング最適化（不要な機能を無効化）
   renderLineHighlight: 'none',
   roundedSelection: false,

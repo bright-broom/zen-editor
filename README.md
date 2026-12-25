@@ -1,6 +1,6 @@
 # Zen Editor
 
-インストール不要でブラウザから即座に利用できるテキストエディタ。React 18、TypeScript、Tailwind CSS、Monaco Editor、および VoidZero ツールチェーン（Vite 8 / Rolldown / Vitest / Oxlint / Oxfmt）で構築されています。
+ブラウザと Windows（[Microsoft Store](https://apps.microsoft.com/detail/9PLMJK1G39N2)）で使えるテキストエディタ。React 18、TypeScript、Tailwind CSS、Monaco Editor、および VoidZero ツールチェーン（Vite 8 / Rolldown / Vitest / Oxlint / Oxfmt）で構築されています。
 
 ## 目次
 
@@ -112,6 +112,15 @@ sequenceDiagram
 
 ## 主な機能
 
+### ファイル
+
+- **上書き保存** - File System Access API による「開く・上書き保存・名前を付けて保存」（非対応ブラウザではダウンロード）
+- **文字コード・改行コード** - UTF-8 / UTF-8 BOM / UTF-16 / Shift JIS / EUC-JP / Windows-1252 を自動判別し、そのまま保存
+- **Markdown プレビュー** - 編集画面と並べて表示、スクロール連動、HTML 書き出し、印刷
+- **差分表示** - 保存済みの内容、または別のタブと並べて比較
+- **安全策** - 未保存タブを閉じる前の確認、外部で変更されたファイルの上書き確認
+- ドラッグ＆ドロップ、Windows のファイル関連付け
+
 ### エディタ
 
 - **Monaco Editor** ベースのシンタックスハイライト・編集体験
@@ -136,7 +145,7 @@ sequenceDiagram
   - ダーク: Midnight Aurora, Synthwave '84, Tokyo Night, Nord Deep, GitHub Dark, Dracula Pro
   - ライト: Cherry Blossom, Ocean Breeze, GitHub Light, Mint Fresh, Sunset Glow, Lavender Dream
 - **エディタ設定**: フォント名・サイズ（プレビュー付き）、行番号、ルーラー、折り返し、半角/全角スペース表示
-- **ファイル設定**: 自動保存・保存間隔、バックアップ、エンコーディング、改行コード
+- **ファイル設定**: 自動保存・保存間隔、新規ファイルの文字コードと改行コード
 - **一般設定**: 日本語 / 英語 UI 切り替え（`i18next`）、PWA インストール
 - ドラッグ移動・リサイズ対応の設定ダイアログ
 
@@ -244,6 +253,9 @@ zen-editor/
 | `Ctrl+N` / `⌘N`             | 新規ファイル                   |
 | `Ctrl+O` / `⌘O`             | ファイルを開く                 |
 | `Ctrl+S` / `⌘S`             | ファイルを保存                 |
+| `Ctrl+Shift+S` / `⌘⇧S`      | 名前を付けて保存               |
+| `Alt+P`                     | Markdown プレビュー            |
+| `Alt+D`                     | 差分を表示                     |
 | `Ctrl+\` / `⌘\`             | 縦分割                         |
 | `Enter` / `Shift+Enter`     | 次 / 前の検索結果へ移動        |
 | `Tab` / `Shift+Tab`         | 検索 ↔ 置換ボックス間移動      |

@@ -9,6 +9,7 @@ export const useCloseFiles = () => {
 
   return useCallback(
     (fileIds: string[]): boolean => {
+      useFileStore.getState().flushUpdates();
       const { files, removeFile } = useFileStore.getState();
       const unsaved = files.filter((file) => fileIds.includes(file.id) && file.isDirty);
       if (unsaved.length > 0) {

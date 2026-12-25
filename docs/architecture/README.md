@@ -233,7 +233,7 @@ const handleChange = useCallback(
 
 ### 2. 遅延読み込み
 
-Monaco Editor は動的インポートで読み込み。
+Monaco Editor は CDN を使わず `lib/monaco/setup.ts` でアプリに同梱し、動的インポートで読み込む。Service Worker はビルド時に生成した一覧で全アセットをキャッシュするため、初回起動後はオフラインで動作する。
 
 ```typescript
 import dynamic from 'next/dynamic';

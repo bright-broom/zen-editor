@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { DEFAULT_EDITOR_SETTINGS } from '@/lib/types/editor';
 import { en } from './translations/en';
 import { ja } from './translations/ja';
 
@@ -8,7 +9,7 @@ const config = {
     en: { translation: en },
     ja: { translation: ja },
   },
-  lng: 'en',
+  lng: DEFAULT_EDITOR_SETTINGS.language,
   fallbackLng: 'en',
   interpolation: {
     escapeValue: false,

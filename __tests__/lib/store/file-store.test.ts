@@ -310,6 +310,13 @@ describe('FileStore', () => {
       expect(useFileStore.getState().files[0]).toMatchObject({ name: 'b.txt', isDirty: true });
     });
 
+    it('描画を待たずに保留中の編集を反映できる', () => {
+      const id = add('a.txt');
+      useFileStore.getState().updateFile(id, 'ab');
+      useFileStore.getState().flushUpdates();
+      expect(useFileStore.getState().files[0]).toMatchObject({ content: 'ab', isDirty: true });
+    });
+
     it('アクティブなタブを閉じると隣のタブに移る', () => {
       const first = add('a.txt');
       const second = add('b.txt');

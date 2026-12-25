@@ -37,6 +37,7 @@ interface FileStore {
   _hasHydrated: boolean;
   addFile: (file: Omit<FileData, 'id'>) => string;
   updateFile: (id: string, content: string) => void;
+  flushUpdates: () => void;
   removeFile: (id: string) => void;
   setActiveFileId: (id: string | null) => void;
   getActiveFile: () => FileData | undefined;
@@ -86,22 +87,25 @@ export const useFileStore = create<FileStore>()(
 
         if (updateRafId !== null) return;
 
-        updateRafId = requestAnimationFrame(() => {
-          const updates = pendingUpdates;
-          pendingUpdates = new Map();
-          updateRafId = null;
+        updateRafId = requestAnimationFrame(() => get().flushUpdates());
+      },
 
-          set((state) => ({
-            files: state.files.map((file) => {
-              const newContent = updates.get(file.id);
-              if (newContent === undefined) return file;
-              if (newContent === file.content) return file;
+      flushUpdates: () => {
+        if (updateRafId !== null) cancelAnimationFrame(updateRafId);
+        updateRafId = null;
+        if (pendingUpdates.size === 0) return;
+        const updates = pendingUpdates;
+        pendingUpdates = new Map();
 
-              const updated = { ...file, content: newContent, lastModified: Date.now() };
-              return { ...updated, isDirty: isFileDirty(updated) };
-            }),
-          }));
-        });
+        set((state) => ({
+          files: state.files.map((file) => {
+            const newContent = updates.get(file.id);
+            if (newContent === undefined || newContent === file.content) return file;
+
+            const updated = { ...file, content: newContent, lastModified: Date.now() };
+            return { ...updated, isDirty: isFileDirty(updated) };
+          }),
+        }));
       },
 
       removeFile: (id) => {

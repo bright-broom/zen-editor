@@ -149,6 +149,7 @@ export const useFileOperations = () => {
 
   const save = useCallback(
     async (saveAs: boolean) => {
+      useFileStore.getState().flushUpdates();
       const store = useFileStore.getState();
       const file = store.getActiveFile();
       if (!file) return;

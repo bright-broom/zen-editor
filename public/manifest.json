@@ -102,7 +102,7 @@
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Zen Editor - デスクトップ分割エディタ画面"
+      "label": "Zen Editor - Markdown の編集とプレビュー"
     },
     {
       "src": "/screenshot-narrow.png",
