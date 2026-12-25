@@ -1,80 +1,88 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EditorContainer } from '@/components/editor/editor-container';
-import { SeoContent } from '@/components/seo/seo-content';
-import { RootProvider } from '@/components/providers';
+import { Workspace } from '@/components/editor/workspace';
 import { ErrorBoundary } from '@/components/layout/error-boundary';
+import { RootProvider } from '@/components/providers/root-provider';
+import { SeoContent } from '@/components/seo/seo-content';
 import { ToastAction } from '@/components/ui/toast';
-import { useToast } from '@/components/ui/use-toast';
+import { toast } from '@/components/ui/use-toast';
 import { useAutoSave } from '@/hooks/editor/use-auto-save';
 import { useFileOperations } from '@/hooks/editor/use-file-operations';
 import { useFileStore } from '@/lib/store/file-store';
+import { startSession } from '@/lib/store/session';
 import type { EditorFileHandle } from '@/lib/utils/editor/file-handles';
-
-const TOASTER_READY_DELAY_MS = 300;
-
-interface LaunchParams {
-  files?: EditorFileHandle[];
-}
 
 interface LaunchQueueWindow extends Window {
   launchQueue?: {
-    setConsumer: (consumer: (launchParams: LaunchParams) => void | Promise<void>) => void;
+    setConsumer: (consumer: (params: { files?: EditorFileHandle[] }) => void) => void;
   };
 }
 
-const EditorWorkspace = () => {
+const EditorApp = () => {
   const { t } = useTranslation();
-  const { toast } = useToast();
   const isEmpty = useFileStore((state) => state.files.length === 0);
-  const hasHydrated = useFileStore((state) => state._hasHydrated);
+  const isHydrated = useFileStore((state) => state.isHydrated);
   const { handleNewFile, handleOpen, openHandles } = useFileOperations();
   useAutoSave();
 
   useEffect(() => {
-    if (hasHydrated && isEmpty) handleNewFile();
-  }, [hasHydrated, isEmpty, handleNewFile]);
+    void startSession({
+      onSaveError: () =>
+        toast({
+          title: t('session.saveFailed'),
+          description: t('session.saveFailedDescription'),
+          variant: 'destructive',
+          duration: Infinity,
+        }),
+      onSecondaryWindow: () =>
+        toast({
+          title: t('session.secondaryWindow'),
+          description: t('session.secondaryWindowDescription'),
+          duration: 8000,
+        }),
+    });
+  }, [t]);
 
   useEffect(() => {
-    if (!hasHydrated) return;
+    if (isHydrated && isEmpty) handleNewFile();
+  }, [isHydrated, isEmpty, handleNewFile]);
 
+  useEffect(() => {
+    if (!isHydrated) return;
     const action = new URLSearchParams(window.location.search).get('action');
     if (action) window.history.replaceState({}, '', '/');
     if (action === 'new' && useFileStore.getState().getActiveFile()?.content) handleNewFile();
     if (action !== 'open') return;
-    setTimeout(
-      () =>
-        toast({
-          title: t('commandPalette.actions.openFile'),
-          action: (
-            <ToastAction altText={t('file.choose')} onClick={handleOpen}>
-              {t('file.choose')}
-            </ToastAction>
-          ),
-        }),
-      TOASTER_READY_DELAY_MS
-    );
-  }, [hasHydrated, handleNewFile, handleOpen, t, toast]);
+    toast({
+      title: t('commands.openFile'),
+      duration: Infinity,
+      action: (
+        <ToastAction altText={t('file.choose')} onClick={() => void handleOpen()}>
+          {t('file.choose')}
+        </ToastAction>
+      ),
+    });
+  }, [isHydrated, handleNewFile, handleOpen, t]);
 
   useEffect(() => {
-    if (!hasHydrated) return;
-    (window as LaunchQueueWindow).launchQueue?.setConsumer(async ({ files }) => {
-      if (files && files.length > 0) await openHandles(files);
+    if (!isHydrated) return;
+    (window as LaunchQueueWindow).launchQueue?.setConsumer(({ files }) => {
+      if (files?.length) void openHandles(files);
     });
-  }, [hasHydrated, openHandles]);
+  }, [isHydrated, openHandles]);
 
   return (
-    <main id="main-content" className="h-full w-full max-w-full flex flex-col overflow-hidden">
-      <EditorContainer />
+    <>
+      <Workspace />
       <SeoContent />
-    </main>
+    </>
   );
 };
 
 export const App = () => (
   <ErrorBoundary>
     <RootProvider>
-      <EditorWorkspace />
+      <EditorApp />
     </RootProvider>
   </ErrorBoundary>
 );

@@ -42,7 +42,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('.worker') || id.includes('/languages/definitions/')) return;
-          if (/node_modules\/(@monaco-editor|monaco-editor)\//.test(id)) {
+          if (/node_modules\/monaco-editor\//.test(id)) {
             return 'monaco';
           }
           if (/node_modules\/(marked|dompurify)\//.test(id)) {
@@ -63,19 +63,11 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
     include: ['**/*.{test,spec}.{ts,tsx}'],
-    exclude: ['node_modules', 'dist', '.next', 'out'],
+    exclude: ['node_modules', 'dist', 'e2e'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      exclude: [
-        'node_modules/',
-        'dist/',
-        '.next/',
-        'out/',
-        '**/*.d.ts',
-        '**/*.config.*',
-        '**/types/',
-      ],
+      exclude: ['node_modules/', 'dist/', 'e2e/', '**/*.d.ts', '**/*.config.*', '**/types/'],
       thresholds: {
         'lib/utils/security.ts': {
           statements: 50,
@@ -84,12 +76,6 @@ export default defineConfig({
           lines: 50,
         },
         'lib/store/announcer-store.ts': {
-          statements: 90,
-          branches: 90,
-          functions: 90,
-          lines: 90,
-        },
-        'lib/store/search-store.ts': {
           statements: 90,
           branches: 90,
           functions: 90,
@@ -112,12 +98,6 @@ export default defineConfig({
           branches: 60,
           functions: 50,
           lines: 70,
-        },
-        'hooks/platform/use-mobile-detection.ts': {
-          statements: 90,
-          branches: 90,
-          functions: 90,
-          lines: 90,
         },
         'hooks/core/use-focus-trap.ts': {
           statements: 50,

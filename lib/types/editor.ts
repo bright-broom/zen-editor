@@ -1,9 +1,9 @@
 import type { FileEncoding, LineEnding } from '@/lib/utils/editor/encoding';
+import { SYSTEM_FONT } from '@/lib/editor/fonts';
 import { getPlatformLineEnding } from '@/lib/utils/platform';
 
-/**
- * Configuration settings for the editor.
- */
+export type WhitespaceMode = 'none' | 'boundary' | 'selection' | 'trailing' | 'all';
+
 export interface EditorSettings {
   fontSize: number;
   fontFamily: string;
@@ -16,9 +16,9 @@ export interface EditorSettings {
   wordWrap: boolean;
   showLineNumbers: boolean;
   showRuler: boolean;
-  showWhitespace: 'none' | 'boundary' | 'selection' | 'trailing' | 'all';
-  showFullWidthSpace: 'none' | 'boundary' | 'selection' | 'trailing' | 'all';
-  theme: 'system' | 'light' | 'dark' | string;
+  showWhitespace: WhitespaceMode;
+  showFullWidthSpace: WhitespaceMode;
+  theme: string;
   language: 'en' | 'ja';
 }
 
@@ -27,13 +27,10 @@ const getPreferredLanguage = (): 'en' | 'ja' =>
     ? 'ja'
     : 'en';
 
-/**
- * Default editor settings
- */
 export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
-  fontSize: 14,
-  fontFamily: 'monospace',
-  lineHeight: 1.5,
+  fontSize: 15,
+  fontFamily: SYSTEM_FONT,
+  lineHeight: 1.7,
   tabSize: 2,
   autoSaveToDisk: false,
   autoSaveInterval: 30,
@@ -41,8 +38,8 @@ export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
   defaultLineEnding: getPlatformLineEnding(),
   wordWrap: true,
   showLineNumbers: true,
-  showRuler: true,
-  showWhitespace: 'all',
+  showRuler: false,
+  showWhitespace: 'boundary',
   showFullWidthSpace: 'all',
   theme: 'system',
   language: getPreferredLanguage(),

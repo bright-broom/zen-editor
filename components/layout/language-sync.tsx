@@ -1,18 +1,14 @@
-'use client';
-
 import { useEffect } from 'react';
-import { useEditorStore } from '@/lib/store';
 import i18n from '@/lib/i18n';
+import { useEditorStore } from '@/lib/store/editor-settings-store';
 
-export function LanguageSync() {
-  const lang = useEditorStore((state) => state.settings.language ?? 'en');
+export const LanguageSync = () => {
+  const language = useEditorStore((state) => state.settings.language);
 
   useEffect(() => {
-    i18n.changeLanguage(lang);
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = lang;
-    }
-  }, [lang]);
+    void i18n.changeLanguage(language);
+    document.documentElement.lang = language;
+  }, [language]);
 
   return null;
-}
+};

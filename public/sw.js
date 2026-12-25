@@ -3,6 +3,8 @@ const PRECACHE = ['/', '/manifest.json', '/icon.svg', '/icons/icon-192.png'].con
   self.__PRECACHE_ASSETS__ || []
 );
 
+const MATCH_OPTIONS = { ignoreVary: true };
+
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)));
 });
@@ -39,13 +41,13 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
+        .catch(() => caches.match(request, MATCH_OPTIONS).then((cached) => cached || caches.match('/')))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, MATCH_OPTIONS).then((cached) => {
       const networkFetch = fetch(request)
         .then((response) => {
           if (response && response.ok) {

@@ -1,261 +1,151 @@
-'use client';
-
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cn, getShortcutKeys } from '@/lib/utils';
-import { useMobileDetection } from '@/hooks/platform/use-mobile-detection';
-import { Command } from 'lucide-react';
-import { useGlobalKeydown } from '@/hooks/core/use-global-keydown';
+import { Sheet } from '@/components/ui/sheet';
+import { COMMAND_CATEGORIES, type AppCommand, type CommandMap } from '@/hooks/editor/use-commands';
+import { useDevice } from '@/hooks/platform/use-device';
+import { getActiveEditor } from '@/lib/store/editor-instance-store';
+import { useViewStore } from '@/lib/store/view-store';
+import { cn, formatShortcut, wrapIndex } from '@/lib/utils';
 
-interface CommandItem {
-  id: string;
-  label: string;
-  description?: string;
-  shortcut?: string;
-  icon: React.ElementType;
-  action: () => void;
-  category: 'file' | 'edit' | 'view' | 'search' | 'settings';
-}
+const HIDDEN_IDS = new Set(['openCommands']);
 
-interface CommandPaletteProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  commands: CommandItem[];
-}
+const normalize = (value: string): string => value.normalize('NFKC').toLowerCase();
 
-const categoryOrder = ['file', 'edit', 'view', 'search', 'settings'] as const;
+const findCommands = (commands: CommandMap, query: string): AppCommand[] => {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  return COMMAND_CATEGORIES.flatMap((category) =>
+    Object.values(commands).filter((command) => {
+      if (command.category !== category || HIDDEN_IDS.has(command.id)) return false;
+      const target = normalize(`${command.label} ${command.id}`);
+      return words.every((word) => target.includes(word));
+    })
+  );
+};
 
-export function CommandPalette({ open, onOpenChange, commands }: CommandPaletteProps) {
+export const CommandPalette = ({ commands }: { commands: CommandMap }) => {
   const { t } = useTranslation();
-  const [query, setQuery] = useState('');
+  const { isPhone } = useDevice();
+  const closePanel = useViewStore((state) => state.closePanel);
+  const [query, setQuery] = useState(() => useViewStore.getState().commandQuery);
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const { isMobile } = useMobileDetection();
-
-  const filteredCommands = useMemo(() => {
-    if (!query.trim()) return commands;
-
-    const lowerQuery = query.toLowerCase();
-    return commands.filter(
-      (cmd) =>
-        cmd.label.toLowerCase().includes(lowerQuery) ||
-        cmd.description?.toLowerCase().includes(lowerQuery) ||
-        cmd.category.toLowerCase().includes(lowerQuery)
-    );
-  }, [commands, query]);
-
-  const groupedCommands = useMemo(() => {
-    const groups: Record<string, CommandItem[]> = {};
-    filteredCommands.forEach((cmd) => {
-      if (!groups[cmd.category]) groups[cmd.category] = [];
-      groups[cmd.category].push(cmd);
-    });
-    return categoryOrder
-      .filter((cat) => groups[cat]?.length > 0)
-      .map((cat) => ({ category: cat, commands: groups[cat] }));
-  }, [filteredCommands]);
-
-  const flatCommands = useMemo(() => groupedCommands.flatMap((g) => g.commands), [groupedCommands]);
-
-  const executeCommand = useCallback(
-    (cmd: CommandItem) => {
-      onOpenChange(false);
-      setQuery('');
-      requestAnimationFrame(() => {
-        cmd.action();
-      });
-    },
-    [onOpenChange]
+  const lineMatch = /^[:：]\s*(\d*)$/.exec(query.normalize('NFKC'));
+  const line = lineMatch?.[1] ? Number(lineMatch[1]) : null;
+  const results = useMemo(
+    () => (lineMatch ? [] : findCommands(commands, query)),
+    [commands, lineMatch, query]
   );
 
   useEffect(() => {
-    if (open) {
-      setQuery('');
-      setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
-
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      switch (e.key) {
-        case 'ArrowDown':
-          e.preventDefault();
-          setSelectedIndex((i) => Math.min(i + 1, flatCommands.length - 1));
-          break;
-        case 'ArrowUp':
-          e.preventDefault();
-          setSelectedIndex((i) => Math.max(i - 1, 0));
-          break;
-        case 'Enter':
-          e.preventDefault();
-          if (flatCommands[selectedIndex]) {
-            executeCommand(flatCommands[selectedIndex]);
-          }
-          break;
-        case 'Escape':
-          e.preventDefault();
-          onOpenChange(false);
-          break;
-      }
-    },
-    [flatCommands, selectedIndex, executeCommand, onOpenChange]
-  );
-
-  useGlobalKeydown({ enabled: open, handler: handleKeyDown });
-
-  useEffect(() => {
-    if (!listRef.current) return;
-    const selected = listRef.current.querySelector('[data-selected="true"]');
-    selected?.scrollIntoView({ block: 'nearest' });
+    listRef.current?.querySelector('[data-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [selectedIndex]);
 
-  if (!open) return null;
+  const execute = (run: () => void) => {
+    closePanel();
+    requestAnimationFrame(run);
+  };
 
-  let itemIndex = -1;
+  const submit = () => {
+    if (line !== null) execute(() => getActiveEditor()?.goToLine(line));
+    else if (results[selectedIndex]) execute(results[selectedIndex].run);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === 'Enter') submit();
+    else if (event.key === 'ArrowDown') {
+      setSelectedIndex(wrapIndex(selectedIndex + 1, results.length));
+    } else if (event.key === 'ArrowUp') {
+      setSelectedIndex(wrapIndex(selectedIndex - 1, results.length));
+    } else return;
+    event.preventDefault();
+  };
+
+  const isNumberEntry = lineMatch !== null;
 
   return (
-    <>
-      <div
-        className="fixed inset-0 bg-black/40 z-50 animate-in fade-in duration-150"
-        onClick={() => onOpenChange(false)}
-      />
-
-      <div
-        className={cn(
-          'fixed z-50 animate-in fade-in duration-150',
-          isMobile
-            ? 'inset-x-0 bottom-0 top-auto'
-            : 'left-1/2 top-[15%] -translate-x-1/2 w-full max-w-lg'
-        )}
-      >
-        <div
-          className={cn(
-            'bg-popover border shadow-lg overflow-hidden',
-            isMobile ? 'rounded-t-xl' : 'rounded-md mx-4'
-          )}
-        >
-          {isMobile && (
-            <div className="flex justify-center pt-2">
-              <div className="w-8 h-1 bg-muted-foreground/20 rounded-full" />
-            </div>
-          )}
-
-          <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b">
-            <Command className="h-4 w-4 text-muted-foreground shrink-0" strokeWidth={1.6} />
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('commandPalette.placeholder')}
-              className="flex-1 bg-transparent outline-none text-sm placeholder:text-muted-foreground"
-              autoComplete="off"
-              spellCheck={false}
-            />
-            <kbd className="hidden sm:inline-flex h-5 items-center rounded-sm border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
-              ESC
-            </kbd>
-          </div>
-
-          <div
-            ref={listRef}
-            className={cn('overflow-y-auto p-1.5', isMobile ? 'max-h-[50vh]' : 'max-h-[60vh]')}
-          >
-            {flatCommands.length === 0 ? (
-              <div className="py-8 text-center text-sm text-muted-foreground">
-                {t('commandPalette.noResults')}
-              </div>
-            ) : (
-              groupedCommands.map(({ category, commands: cmds }) => (
-                <div key={category} className="mb-1.5 last:mb-0">
-                  <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">
-                    {t(`commandPalette.categories.${category}`)}
-                  </div>
-                  {cmds.map((cmd) => {
-                    itemIndex++;
-                    const isSelected = itemIndex === selectedIndex;
-                    const Icon = cmd.icon;
-
-                    return (
-                      <button
-                        key={cmd.id}
-                        data-selected={isSelected}
-                        onClick={() => executeCommand(cmd)}
-                        className={cn(
-                          'w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-left transition-colors',
-                          'hover:bg-accent focus:bg-accent focus:outline-none',
-                          isSelected && 'bg-accent text-accent-foreground'
-                        )}
-                      >
-                        <Icon
-                          className={cn(
-                            'h-4 w-4 shrink-0',
-                            isSelected ? 'text-foreground' : 'text-muted-foreground'
-                          )}
-                          strokeWidth={1.6}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="text-[13px] font-medium truncate">{cmd.label}</div>
-                          {cmd.description && (
-                            <div className="text-xs text-muted-foreground truncate">
-                              {cmd.description}
-                            </div>
-                          )}
-                        </div>
-                        {cmd.shortcut && !isMobile && (
-                          <div className="flex items-center gap-1 shrink-0">
-                            {getShortcutKeys(cmd.shortcut).map((key, i) => (
-                              <kbd
-                                key={i}
-                                className="h-5 min-w-[20px] inline-flex items-center justify-center rounded-sm border bg-muted px-1 font-mono text-[10px] text-muted-foreground"
-                              >
-                                {key}
-                              </kbd>
-                            ))}
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))
-            )}
-          </div>
-
-          <div className="flex items-center justify-between px-3.5 py-2 border-t bg-muted/30 text-[11px] text-muted-foreground">
-            <div className="hidden sm:flex items-center gap-3">
-              <span className="flex items-center gap-1">
-                <kbd className="px-1 py-0.5 rounded-sm bg-background border text-[10px] font-mono">
-                  ↑
-                </kbd>
-                <kbd className="px-1 py-0.5 rounded-sm bg-background border text-[10px] font-mono">
-                  ↓
-                </kbd>
-                {t('commandPalette.navigate')}
-              </span>
-              <span className="flex items-center gap-1">
-                <kbd className="px-1 py-0.5 rounded-sm bg-background border text-[10px] font-mono">
-                  ↵
-                </kbd>
-                {t('commandPalette.select')}
-              </span>
-            </div>
-            <span className="tabular-nums">
-              {flatCommands.length} {t('commandPalette.commands')}
-            </span>
-          </div>
-
-          {isMobile && <div className="h-safe-area-inset-bottom" />}
-        </div>
+    <Sheet
+      title={t(isNumberEntry ? 'commands.goToLine' : 'palette.title')}
+      placement="center"
+      hideTitle
+      onClose={closePanel}
+    >
+      <div className="sticky top-0 z-10 border-b bg-popover px-4 py-2.5">
+        <input
+          value={query}
+          data-autofocus={!isPhone || isNumberEntry || undefined}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setSelectedIndex(0);
+          }}
+          onKeyDown={handleKeyDown}
+          inputMode={isNumberEntry ? 'numeric' : undefined}
+          enterKeyHint="go"
+          placeholder={t('palette.placeholder')}
+          aria-label={t('palette.placeholder')}
+          autoComplete="off"
+          spellCheck={false}
+          className="h-8 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
+        />
       </div>
-    </>
+      {isNumberEntry ? (
+        <button
+          type="button"
+          disabled={line === null}
+          onClick={submit}
+          className="hover-tint w-full px-4 py-4 text-left text-sm disabled:text-muted-foreground"
+        >
+          {line === null ? t('palette.enterLine') : t('palette.goToLine', { line })}
+        </button>
+      ) : (
+        <div ref={listRef} className="p-2">
+          {results.length === 0 && (
+            <p className="px-3 py-6 text-sm text-muted-foreground">{t('palette.empty')}</p>
+          )}
+          {results.map((command, index) => {
+            const startsGroup = command.category !== results[index - 1]?.category;
+            return (
+              <div key={command.id}>
+                {startsGroup && (
+                  <p className="px-3 pb-1 pt-3 text-xs text-muted-foreground">
+                    {t(`palette.categories.${command.category}`)}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  aria-pressed={command.isActive}
+                  data-selected={index === selectedIndex}
+                  onClick={() => execute(command.run)}
+                  onPointerMove={() => setSelectedIndex(index)}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-md px-3 text-left text-sm',
+                    isPhone ? 'h-12 active:bg-accent' : 'h-9',
+                    !isPhone && index === selectedIndex && 'bg-accent'
+                  )}
+                >
+                  <command.icon
+                    className={cn(
+                      'h-4 w-4 shrink-0 text-muted-foreground',
+                      command.isActive && 'text-primary'
+                    )}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1 truncate">{command.label}</span>
+                  {command.isActive && (
+                    <span className="text-xs text-primary">{t('palette.on')}</span>
+                  )}
+                  {!isPhone && command.shortcut && (
+                    <kbd className="font-sans text-xs text-muted-foreground">
+                      {formatShortcut(command.shortcut)}
+                    </kbd>
+                  )}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </Sheet>
   );
-}
-
-export { type CommandItem };
+};

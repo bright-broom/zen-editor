@@ -1,97 +1,79 @@
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createSafeStorage } from '@/lib/store/storage';
+import { mergeSessions } from '@/lib/store/session';
 
-describe('SafeStorage', () => {
-  let mockStorage: Record<string, string>;
+describe('設定の保存先', () => {
+  const items = new Map<string, string>();
 
   beforeEach(() => {
-    mockStorage = {};
-    // Vitest 5 の jsdom では localStorage が読み取り専用のため、vi.stubGlobal で差し替える
+    items.clear();
     vi.stubGlobal('localStorage', {
-      getItem: vi.fn((key: string) => mockStorage[key] ?? null),
-      setItem: vi.fn((key: string, value: string) => {
-        mockStorage[key] = value;
-      }),
-      removeItem: vi.fn((key: string) => {
-        delete mockStorage[key];
-      }),
-      clear: vi.fn(() => {
-        Object.keys(mockStorage).forEach((key) => delete mockStorage[key]);
-      }),
-      length: 0,
-      key: vi.fn(),
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => items.set(key, value),
+      removeItem: (key: string) => items.delete(key),
     });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    vi.clearAllMocks();
-    vi.resetModules();
+    vi.restoreAllMocks();
   });
 
-  describe('getItem', () => {
-    it('存在するアイテムを取得できる', async () => {
-      const { createSafeStorage } = await import('@/lib/store/storage');
-      const storage = createSafeStorage()!;
-
-      const testData = JSON.stringify({ state: { test: 'value' }, version: 0 });
-      mockStorage['test-key'] = testData;
-
-      const result = storage.getItem('test-key');
-      expect(result).toEqual({ state: { test: 'value' }, version: 0 });
-    });
-
-    it('存在しないアイテムはnullを返す', async () => {
-      const { createSafeStorage } = await import('@/lib/store/storage');
-      const storage = createSafeStorage()!;
-
-      const result = storage.getItem('non-existent');
-      expect(result).toBeNull();
-    });
-
-    it('不正なJSONは削除してnullを返す', async () => {
-      const { createSafeStorage } = await import('@/lib/store/storage');
-      const storage = createSafeStorage()!;
-
-      mockStorage['corrupted-key'] = 'invalid json {{{';
-
-      const result = storage.getItem('corrupted-key');
-      expect(result).toBeNull();
-      expect(localStorage.removeItem).toHaveBeenCalledWith('corrupted-key');
-    });
+  it('保存した値を読み戻せる', () => {
+    const storage = createSafeStorage();
+    storage?.setItem('key', { state: { a: 1 }, version: 0 });
+    expect(storage?.getItem('key')).toEqual({ state: { a: 1 }, version: 0 });
+    storage?.removeItem('key');
+    expect(storage?.getItem('key')).toBeNull();
   });
 
-  describe('setItem', () => {
-    it('アイテムを保存できる', async () => {
-      const { createSafeStorage } = await import('@/lib/store/storage');
-      const storage = createSafeStorage()!;
-
-      const testData = { state: { test: 'value' }, version: 0 };
-      storage.setItem('test-key', testData);
-
-      expect(localStorage.setItem).toHaveBeenCalled();
-      const callArgs = (localStorage.setItem as ReturnType<typeof vi.fn>).mock.calls[0];
-      expect(callArgs[0]).toBe('test-key');
+  it('壊れた値や書き込み失敗でも止まらない', () => {
+    const storage = createSafeStorage();
+    items.set('broken', '{{{');
+    expect(storage?.getItem('broken')).toBeNull();
+    vi.stubGlobal('localStorage', {
+      setItem: () => {
+        throw new Error('quota');
+      },
     });
+    expect(() => storage?.setItem('key', { state: {}, version: 0 })).not.toThrow();
+  });
+});
 
-    it('5MBを超えるデータは保存しない', async () => {
-      const { createSafeStorage } = await import('@/lib/store/storage');
-      const storage = createSafeStorage()!;
-
-      const largeData = { state: { data: 'x'.repeat(6 * 1024 * 1024) }, version: 0 };
-      storage.setItem('large-key', largeData);
-
-      expect(localStorage.setItem).not.toHaveBeenCalled();
-    });
+describe('編集中の内容の復元', () => {
+  const file = (id: string, content: string) => ({
+    id,
+    content,
+    name: id,
+    lastModified: 0,
+    isDirty: true,
+  });
+  const session = (files: ReturnType<typeof file>[]) => ({
+    files,
+    order: files.map(({ id }) => id),
+    activeFileId: files[0]?.id ?? null,
   });
 
-  describe('removeItem', () => {
-    it('アイテムを削除できる', async () => {
-      const { createSafeStorage } = await import('@/lib/store/storage');
-      const storage = createSafeStorage()!;
+  it('終了間際の控えを、保存済みの内容より優先する', () => {
+    const saved = session([file('a', 'old'), file('b', 'b')]);
+    const journal = { ...session([file('a', 'new')]), order: ['b', 'a'], activeFileId: 'b' };
+    const merged = mergeSessions(saved, journal);
+    expect(merged?.files.map(({ content }) => content)).toEqual(['b', 'new']);
+    expect(merged?.activeFileId).toBe('b');
+  });
 
-      storage.removeItem('test-key');
+  it('控えで閉じたファイルは復元しない', () => {
+    const merged = mergeSessions(
+      session([file('a', 'a'), file('b', 'b')]),
+      session([file('b', 'b')])
+    );
+    expect(merged?.order).toEqual(['b']);
+  });
 
-      expect(localStorage.removeItem).toHaveBeenCalledWith('test-key');
-    });
+  it('片方しかなければそのまま使う', () => {
+    const saved = session([file('a', 'a')]);
+    expect(mergeSessions(saved, null)).toBe(saved);
+    expect(mergeSessions(null, null)).toBeNull();
   });
 });

@@ -1,7 +1,3 @@
-/**
- * ダークテーマ定義
- */
-
 import type { EditorTheme } from './types';
 
 export const DARK_THEMES: EditorTheme[] = [
@@ -10,7 +6,6 @@ export const DARK_THEMES: EditorTheme[] = [
     name: 'Midnight Aurora',
     nameJa: 'ミッドナイトオーロラ',
     type: 'dark',
-    monacoTheme: 'vs-dark',
     preview: {
       bg: '#0f0f23',
       accent: '#64ffda',
@@ -51,7 +46,6 @@ export const DARK_THEMES: EditorTheme[] = [
     name: "Synthwave '84",
     nameJa: "シンセウェーブ '84",
     type: 'dark',
-    monacoTheme: 'vs-dark',
     preview: {
       bg: '#262335',
       accent: '#ff7edb',
@@ -92,7 +86,6 @@ export const DARK_THEMES: EditorTheme[] = [
     name: 'Tokyo Night',
     nameJa: 'トーキョーナイト',
     type: 'dark',
-    monacoTheme: 'vs-dark',
     preview: {
       bg: '#1a1b26',
       accent: '#7aa2f7',
@@ -133,7 +126,6 @@ export const DARK_THEMES: EditorTheme[] = [
     name: 'Nord Deep',
     nameJa: 'ノルドディープ',
     type: 'dark',
-    monacoTheme: 'vs-dark',
     preview: {
       bg: '#242933',
       accent: '#88c0d0',
@@ -174,7 +166,6 @@ export const DARK_THEMES: EditorTheme[] = [
     name: 'GitHub Dark',
     nameJa: 'GitHub ダーク',
     type: 'dark',
-    monacoTheme: 'vs-dark',
     preview: {
       bg: '#0d1117',
       accent: '#58a6ff',
@@ -215,7 +206,6 @@ export const DARK_THEMES: EditorTheme[] = [
     name: 'Dracula Pro',
     nameJa: 'ドラキュラプロ',
     type: 'dark',
-    monacoTheme: 'vs-dark',
     preview: {
       bg: '#22212c',
       accent: '#ff80bf',

@@ -1,10 +1,8 @@
-'use client';
-
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useEditorStore } from '@/lib/store';
+import { useEditorStore } from '@/lib/store/editor-settings-store';
 import { useFileStore } from '@/lib/store/file-store';
-import { useToast } from '@/components/ui/use-toast';
+import { toast } from '@/components/ui/use-toast';
 import { validateFile, downloadAsFile } from '@/lib/utils';
 import {
   BinaryFileError,
@@ -31,8 +29,16 @@ export interface OpenSource {
   handle?: EditorFileHandle;
 }
 
-const UNTITLED_NAME = 'untitled.txt';
+const UNTITLED_PATTERN = /^untitled(?:-\d+)?\.txt$/;
 const MAX_LISTED_CHARS = 10;
+
+const getUntitledName = (): string => {
+  const names = new Set(useFileStore.getState().files.map((file) => file.name));
+  for (let index = 1; ; index++) {
+    const name = index === 1 ? 'untitled.txt' : `untitled-${index}.txt`;
+    if (!names.has(name)) return name;
+  }
+};
 
 const isMissingFileError = (error: unknown): boolean =>
   error instanceof DOMException && error.name === 'NotFoundError';
@@ -49,20 +55,24 @@ const pickFilesWithInput = (): Promise<File[]> =>
 
 export const useFileOperations = () => {
   const { t } = useTranslation();
-  const { toast } = useToast();
 
   const showError = useCallback(
     (description: string) =>
       toast({ title: t('error.fileError'), description, variant: 'destructive' }),
-    [toast, t]
+    [t]
+  );
+
+  const showSaveError = useCallback(
+    (description: string) =>
+      toast({ title: t('error.saveError'), description, variant: 'destructive' }),
+    [t]
   );
 
   const handleNewFile = useCallback(() => {
     const { defaultEncoding, defaultLineEnding } = useEditorStore.getState().settings;
     useFileStore.getState().addFile({
-      name: UNTITLED_NAME,
+      name: getUntitledName(),
       content: '',
-      path: '',
       lastModified: Date.now(),
       encoding: defaultEncoding,
       lineEnding: defaultLineEnding,
@@ -73,7 +83,7 @@ export const useFileOperations = () => {
     async ({ file, handle }: OpenSource) => {
       const validation = validateFile(file);
       if (!validation.valid) {
-        showError(`${file.name}: ${t(validation.errorKey ?? 'error.fileReadFailed')}`);
+        showError(`${file.name}: ${t(validation.errorKey)}`);
         return;
       }
 
@@ -83,7 +93,6 @@ export const useFileOperations = () => {
         const loaded = {
           name: validation.sanitizedName,
           content: decoded.content,
-          path: '',
           lastModified: file.lastModified,
           diskModified: file.lastModified,
           encoding: decoded.encoding,
@@ -93,14 +102,16 @@ export const useFileOperations = () => {
         const existingId = handle ? await findFileIdByHandle(handle) : undefined;
         const existing = store.files.find((candidate) => candidate.id === existingId);
         if (existing) {
-          if (!existing.isDirty) store.reloadFile(existing.id, loaded);
+          if (!existing.isDirty && existing.content !== loaded.content) {
+            store.reloadFile(existing.id, loaded);
+          }
           store.setActiveFileId(existing.id);
           return;
         }
 
         const blank = store.files.find(
           (candidate) =>
-            candidate.name === UNTITLED_NAME && candidate.content === '' && !candidate.isDirty
+            UNTITLED_PATTERN.test(candidate.name) && candidate.content === '' && !candidate.isDirty
         );
         const blankHandle = blank ? await getFileHandle(blank.id) : undefined;
 
@@ -199,7 +210,7 @@ export const useFileOperations = () => {
 
         if (handle) {
           if (!(await hasWritePermission(handle, true))) {
-            showError(t('file.permissionDenied'));
+            showSaveError(t('file.permissionDenied'));
             return;
           }
           try {
@@ -232,10 +243,10 @@ export const useFileOperations = () => {
         store.markAsSaved(file.id, { content: model.content });
         toast({ title: t('file.downloaded'), description: file.name, duration: 2000 });
       } catch {
-        showError(t('file.saveFailed'));
+        showSaveError(t('file.saveFailed'));
       }
     },
-    [showError, t, toast]
+    [showSaveError, t]
   );
 
   const handleSave = useCallback(() => save(false), [save]);

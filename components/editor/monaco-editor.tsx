@@ -1,252 +1,146 @@
-'use client';
-
-import { useEffect, useRef, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
-import '@/lib/monaco/setup';
-import { Editor } from '@monaco-editor/react';
-import type { OnMount } from '@monaco-editor/react';
-import { useFileStore } from '@/lib/store/file-store';
-import { useEditorInstanceStore } from '@/lib/store/editor-instance-store';
-import { useViewStore } from '@/lib/store/view-store';
-import { useSearchStore } from '@/lib/store/search-store';
+import { useEffect, useRef, useState } from 'react';
 import type { editor } from 'monaco-editor';
-import { getLanguageFromFilename, resolveFontFamily } from '@/lib/config';
-import { useEditorOptions } from '@/hooks/editor/use-editor-options';
-import { useMonacoTheme } from '@/hooks/editor/use-monaco-theme';
-import { useFullWidthSpace } from '@/hooks/editor/use-fullwidth-space';
-import { getModelPath } from '@/lib/monaco/model-path';
-
-type Monaco = typeof import('monaco-editor');
+import { useTranslation } from 'react-i18next';
+import { useTheme } from '@/components/providers/theme-provider';
+import { ColumnRuler } from '@/components/editor/column-ruler';
+import { createMonacoAdapter } from '@/lib/monaco/adapter';
+import { highlightFullWidthSpaces } from '@/lib/monaco/fullwidth-spaces';
+import { getFileModel, getModelFileId } from '@/lib/monaco/models';
+import { getEditorOptions } from '@/lib/monaco/options';
+import { monaco } from '@/lib/monaco/setup';
+import { getMonacoThemeName } from '@/lib/monaco/themes';
+import { getLanguage } from '@/lib/editor/language';
+import { useEditorInstanceStore } from '@/lib/store/editor-instance-store';
+import { useEditorStore } from '@/lib/store/editor-settings-store';
+import { useFileStore } from '@/lib/store/file-store';
+import { focusPane } from '@/lib/store/workspace';
+import { shouldFocusEditor } from '@/lib/editor/focus';
 
 interface MonacoEditorProps {
-  fileId?: string | null;
-  isSecondary?: boolean;
+  paneId: string;
+  fileId: string;
+  isActive: boolean;
 }
 
-export function MonacoEditor({ fileId, isSecondary = false }: MonacoEditorProps) {
-  const { t } = useTranslation();
-  // 単一セレクタで必要なファイルのみを取得（不要な再レンダーを防止）
-  const activeFile = useFileStore(
-    useCallback(
-      (state) => {
-        const targetId = fileId || state.activeFileId;
-        return state.files.find((f) => f.id === targetId);
-      },
-      [fileId]
-    )
+const viewStates = new Map<string, editor.ICodeEditorViewState | null>();
+
+const readStatus = (instance: editor.IStandaloneCodeEditor) => {
+  const model = instance.getModel();
+  const position = instance.getPosition();
+  if (!model || !position) return null;
+  const lineCount = model.getLineCount();
+  return {
+    line: position.lineNumber,
+    column: position.column,
+    lineCount,
+    charCount: model.getValueLength() - (lineCount - 1),
+    selectedCount: (instance.getSelections() ?? []).reduce(
+      (total, selection) => total + model.getValueInRange(selection).replace(/\n/g, '').length,
+      0
+    ),
+  };
+};
+
+export const MonacoEditor = ({ paneId, fileId, isActive }: MonacoEditorProps) => {
+  const { i18n, t } = useTranslation();
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [instance, setInstance] = useState<editor.IStandaloneCodeEditor | null>(null);
+  const settings = useEditorStore((state) => state.settings);
+  const { resolvedTheme } = useTheme();
+  const fileName = useFileStore((state) => state.files.find((file) => file.id === fileId)?.name);
+  const revision = useFileStore(
+    (state) => state.files.find((file) => file.id === fileId)?.revision ?? 0
   );
-
-  const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
-  const monacoRef = useRef<Monaco | null>(null);
-  const currentFileIdRef = useRef<string | null>(null);
-  const disposablesRef = useRef<{ dispose: () => void }[]>([]);
-
-  const { editorOptions, settings } = useEditorOptions();
-  const {
-    mounted,
-    resolvedTheme,
-    monacoThemeName,
-    isDarkTheme,
-    handleBeforeMount,
-    applyEditorTheme,
-  } = useMonacoTheme();
-  const { updateDecorations, cleanup: cleanupFullWidthSpace } = useFullWidthSpace({
-    editorRef,
-    monacoRef,
-  });
-
-  if (activeFile) {
-    currentFileIdRef.current = activeFile.id;
-  } else {
-    currentFileIdRef.current = null;
-  }
-
-  const languageMode = getLanguageFromFilename(activeFile?.name || null);
+  const settingsRef = useRef(settings);
 
   useEffect(() => {
+    if (!hostRef.current) return;
+    const created = monaco.editor.create(hostRef.current, {
+      ...getEditorOptions(settingsRef.current),
+      model: null,
+    });
+    const unregister = useEditorInstanceStore
+      .getState()
+      .registerEditor(paneId, createMonacoAdapter(monaco, created));
+    created.onDidFocusEditorText(() => focusPane(paneId));
+    created.onDidChangeModelContent(() => {
+      const model = created.getModel();
+      if (model) useFileStore.getState().updateFile(getModelFileId(model), model.getValue());
+    });
+    setInstance(created);
     return () => {
-      disposablesRef.current.forEach((d) => d.dispose());
-      disposablesRef.current = [];
-      cleanupFullWidthSpace();
-
-      const { setEditorInstance, setSecondaryEditorInstance } = useEditorInstanceStore.getState();
-      if (isSecondary) {
-        setSecondaryEditorInstance(null);
-      } else {
-        setEditorInstance(null);
-      }
-
-      editorRef.current = null;
-      monacoRef.current = null;
+      const model = created.getModel();
+      if (model) viewStates.set(`${paneId}:${getModelFileId(model)}`, created.saveViewState());
+      unregister();
+      created.dispose();
     };
-  }, [isSecondary, cleanupFullWidthSpace]);
-
-  const handleChange = useCallback((value: string | undefined) => {
-    const id = currentFileIdRef.current;
-    if (id && value !== undefined) {
-      useFileStore.getState().updateFile(id, value);
-    }
-  }, []);
-
-  const handleEditorDidMount: OnMount = useCallback(
-    (editor, monaco) => {
-      editorRef.current = editor;
-      monacoRef.current = monaco as Monaco;
-
-      const { setEditorInstance, setSecondaryEditorInstance, updateStatusInfo } =
-        useEditorInstanceStore.getState();
-
-      if (isSecondary) {
-        setSecondaryEditorInstance(editor);
-      } else {
-        setEditorInstance(editor);
-      }
-
-      applyEditorTheme(monaco as Monaco, editor, settings.theme, isDarkTheme);
-
-      const updateModelInfo = () => {
-        const model = editor.getModel();
-        if (!model) return;
-        const lineCount = model.getLineCount();
-        useEditorInstanceStore.getState().updateStatusInfo({
-          lineCount,
-          charCount: model.getValueLength() - (lineCount - 1) * model.getEOL().length,
-          language: model.getLanguageId(),
-        });
-      };
-
-      const selectionDisposable = editor.onDidChangeCursorSelection(() => {
-        const model = editor.getModel();
-        if (!model) return;
-        const selectedCount = (editor.getSelections() ?? []).reduce(
-          (total, selection) =>
-            total + model.getValueInRange(selection).replace(/\r?\n/g, '').length,
-          0
-        );
-        useEditorInstanceStore.getState().updateStatusInfo({ selectedCount });
-      });
-
-      const cursorDisposable = editor.onDidChangeCursorPosition(() => {
-        const position = editor.getPosition();
-        if (position) {
-          useEditorInstanceStore.getState().updateStatusInfo({
-            cursorLine: position.lineNumber,
-            cursorColumn: position.column,
-          });
-        }
-      });
-
-      const contentDisposable = editor.onDidChangeModelContent(() => {
-        updateModelInfo();
-        updateDecorations();
-      });
-
-      const modelDisposable = editor.onDidChangeModel(() => {
-        updateModelInfo();
-        updateDecorations();
-      });
-
-      const languageDisposable = editor.onDidChangeModelLanguage(updateModelInfo);
-
-      disposablesRef.current = [
-        cursorDisposable,
-        selectionDisposable,
-        contentDisposable,
-        modelDisposable,
-        languageDisposable,
-      ];
-
-      const position = editor.getPosition();
-      if (position) {
-        updateStatusInfo({ cursorLine: position.lineNumber, cursorColumn: position.column });
-      }
-      updateModelInfo();
-
-      if (monaco.KeyMod && monaco.KeyCode) {
-        editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.KeyP, () =>
-          useViewStore.getState().togglePreview()
-        );
-        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyF, () => {
-          const { setIsOpen, setSearchTerm } = useSearchStore.getState();
-          setIsOpen(true);
-          const selection = editor.getSelection();
-          if (selection && !selection.isEmpty()) {
-            const selectedText = editor.getModel()?.getValueInRange(selection);
-            if (selectedText) {
-              setSearchTerm(selectedText);
-            }
-          }
-        });
-      }
-
-      updateDecorations();
-    },
-    [settings.theme, isDarkTheme, isSecondary, updateDecorations, applyEditorTheme]
-  );
+  }, [paneId]);
 
   useEffect(() => {
-    if (!editorRef.current || !monacoRef.current) return;
-    applyEditorTheme(monacoRef.current, editorRef.current, settings.theme, isDarkTheme);
-  }, [settings.theme, resolvedTheme, applyEditorTheme, isDarkTheme]);
+    instance?.updateOptions(getEditorOptions(settings));
+  }, [instance, settings]);
 
   useEffect(() => {
-    if (editorRef.current) {
-      editorRef.current.updateOptions({
-        fontSize: settings.fontSize,
-        fontFamily: resolveFontFamily(settings.fontFamily),
-        lineHeight: settings.lineHeight,
-        tabSize: settings.tabSize,
-        wordWrap: settings.wordWrap ? 'on' : 'off',
-        lineNumbers: settings.showLineNumbers ? 'on' : 'off',
-        renderWhitespace: settings.showWhitespace,
+    monaco.editor.setTheme(getMonacoThemeName(settings.theme, resolvedTheme));
+  }, [settings.theme, resolvedTheme]);
+
+  useEffect(() => {
+    if (!instance) return;
+    useFileStore.getState().flushUpdates();
+    const file = useFileStore.getState().files.find((candidate) => candidate.id === fileId);
+    if (!file) return;
+    const key = `${paneId}:${fileId}`;
+    instance.setModel(getFileModel(monaco, file));
+    instance.restoreViewState(viewStates.get(key) ?? null);
+    return () => {
+      if (instance.getModel()) viewStates.set(key, instance.saveViewState());
+    };
+  }, [instance, paneId, fileId, revision]);
+
+  useEffect(() => {
+    if (instance && isActive && shouldFocusEditor()) instance.focus();
+  }, [instance, isActive, fileId]);
+
+  useEffect(() => {
+    const model = instance?.getModel();
+    if (model) monaco.editor.setModelLanguage(model, getLanguage(fileName));
+  }, [instance, fileId, fileName]);
+
+  useEffect(() => {
+    if (!instance || !isActive) return;
+    let frame = 0;
+    const report = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const status = readStatus(instance);
+        if (status) useEditorInstanceStore.getState().setStatus(status);
       });
-      updateDecorations();
-    }
-  }, [
-    settings.fontSize,
-    settings.fontFamily,
-    settings.lineHeight,
-    settings.tabSize,
-    settings.wordWrap,
-    settings.showLineNumbers,
-    settings.showWhitespace,
-    settings.showFullWidthSpace,
-    updateDecorations,
-  ]);
+    };
+    report();
+    const subscriptions = [
+      instance.onDidChangeCursorSelection(report),
+      instance.onDidChangeModelContent(report),
+      instance.onDidChangeModel(report),
+    ];
+    return () => {
+      cancelAnimationFrame(frame);
+      subscriptions.forEach((subscription) => subscription.dispose());
+    };
+  }, [instance, isActive]);
 
   useEffect(() => {
-    if (editorRef.current && activeFile && monacoRef.current) {
-      const model = editorRef.current.getModel();
-      if (model && monacoRef.current.editor) {
-        monacoRef.current.editor.setModelLanguage(model, getLanguageFromFilename(activeFile.name));
-      }
-    }
-  }, [activeFile]);
-
-  if (!mounted) {
-    return (
-      <div className="relative h-full w-full overflow-hidden flex items-center justify-center bg-background">
-        <div className="text-center p-4 text-muted-foreground">{t('editor.loading')}</div>
-      </div>
+    if (!instance) return;
+    return highlightFullWidthSpaces(
+      instance,
+      settings.showFullWidthSpace,
+      t('editor.fullWidthSpace')
     );
-  }
+  }, [instance, settings.showFullWidthSpace, t, i18n.language]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      <Editor
-        height="100%"
-        width="100%"
-        path={getModelPath(activeFile?.id ?? 'empty')}
-        defaultLanguage={languageMode}
-        language={languageMode}
-        value={activeFile?.content || ''}
-        onChange={handleChange}
-        beforeMount={handleBeforeMount}
-        onMount={handleEditorDidMount}
-        theme={monacoThemeName}
-        options={editorOptions}
-        loading={<div className="text-center p-4">{t('editor.loading')}</div>}
-      />
+    <div className="flex h-full flex-col bg-background">
+      {settings.showRuler && instance && <ColumnRuler instance={instance} />}
+      <div ref={hostRef} className="min-h-0 flex-1" />
     </div>
   );
-}
+};

@@ -24,6 +24,8 @@
     "hooks",
     "lib",
     "__tests__",
+    "e2e",
+    "playwright.config.ts",
     "vite.config.ts",
     "vitest.setup.ts"
   ],

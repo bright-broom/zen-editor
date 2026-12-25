@@ -1,483 +1,67 @@
-/* ============================================
-   Monaco Editor カスタマイズ
-   ============================================ */
-
-/* エディタコンテナ */
-.mochi-editor-container {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  width: 100%;
-  max-width: 100%;
-  position: relative;
-  background-color: hsl(var(--background));
-  overflow: hidden;
-}
-
-/* Monaco Editorのコンテナサイズを確実に制御 */
 .monaco-editor {
-  width: 100% !important;
-  max-width: 100% !important;
-}
-
-.monaco-editor .overflow-guard {
-  width: 100% !important;
-}
-
-/* エディタテーマ - テキスト色 */
-.dark-editor .monaco-editor .view-line span {
-  color: hsl(var(--editor-text-dark)) !important;
-}
-.light-editor .monaco-editor .view-line span {
-  color: hsl(var(--editor-text-light)) !important;
-}
-
-/* エディタテーマ - カーソル色 */
-.dark-editor .monaco-editor .cursors-layer .cursor {
-  background-color: hsl(var(--editor-cursor-dark)) !important;
-  border-color: hsl(var(--editor-cursor-dark)) !important;
-}
-
-.light-editor .monaco-editor .cursors-layer .cursor {
-  background-color: hsl(var(--editor-cursor-light)) !important;
-  border-color: hsl(var(--editor-cursor-light)) !important;
-}
-
-/* 検索ハイライト */
-.monaco-editor .search-match-highlight {
-  background-color: rgba(255, 182, 193, 0.35);
-  border-radius: 2px;
-}
-
-.monaco-editor .search-match-active {
-  background-color: rgba(255, 140, 0, 0.35);
-  outline: 1px solid hsla(var(--primary), 0.6);
-  border-radius: 2px;
-}
-
-/* 空白文字の色 */
-.dark-editor .monaco-editor .vs-whitespace,
-.light-editor .monaco-editor .vs-whitespace {
-  color: hsl(var(--muted-foreground)) !important;
-}
-
-/* mochi シンタックステーマ */
-.monaco-editor .mochi-bracket {
-  color: hsl(var(--mochi-blue)) !important;
-}
-
-.monaco-editor .mochi-keyword {
-  color: hsl(var(--mochi-blue)) !important;
-  font-weight: bold;
-}
-
-.monaco-editor .mochi-string {
-  color: hsl(var(--mochi-green)) !important;
-}
-
-.monaco-editor .mochi-comment {
-  color: hsl(var(--mochi-pink)) !important;
-  font-style: italic;
-}
-
-.monaco-editor .mochi-function {
-  color: hsl(var(--mochi-yellow)) !important;
-}
-
-/* 全角スペースのハイライト */
-.monaco-editor .full-width-space-highlight {
-  background-color: rgba(180, 180, 180, 0.15);
-  border-left: 1px solid rgba(150, 150, 150, 0.4);
-  border-right: 1px solid rgba(150, 150, 150, 0.4);
-  min-width: 1em;
-}
-
-.dark .monaco-editor .full-width-space-highlight,
-.dark-editor .full-width-space-highlight {
-  background-color: rgba(200, 200, 200, 0.12);
-  border-left-color: rgba(180, 180, 180, 0.3);
-  border-right-color: rgba(180, 180, 180, 0.3);
-}
-
-/* Markdown プレビュー */
-.mochi-markdown {
-  max-width: 46rem;
-  margin: 0 auto;
-  font-size: 15px;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
-  color: hsl(var(--foreground));
-}
-.mochi-markdown > :first-child {
-  margin-top: 0;
-}
-.mochi-markdown h1,
-.mochi-markdown h2,
-.mochi-markdown h3,
-.mochi-markdown h4 {
-  margin: 1.6em 0 0.6em;
-  font-weight: 600;
-  line-height: 1.35;
-}
-.mochi-markdown h1 {
-  font-size: 1.7em;
-}
-.mochi-markdown h2 {
-  font-size: 1.35em;
-}
-.mochi-markdown h1,
-.mochi-markdown h2 {
-  padding-bottom: 0.25em;
-  border-bottom: 1px solid hsl(var(--border));
-}
-.mochi-markdown h3 {
-  font-size: 1.12em;
-}
-.mochi-markdown p,
-.mochi-markdown ul,
-.mochi-markdown ol,
-.mochi-markdown table,
-.mochi-markdown pre,
-.mochi-markdown blockquote {
-  margin: 0.9em 0;
-}
-.mochi-markdown ul {
-  padding-left: 1.5em;
-  list-style: disc;
-}
-.mochi-markdown ol {
-  padding-left: 1.5em;
-  list-style: decimal;
-}
-.mochi-markdown li:has(> input[type='checkbox']) {
-  list-style: none;
-  margin-left: -1.3em;
-}
-.mochi-markdown a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.mochi-markdown code {
-  padding: 0.1em 0.35em;
-  border-radius: 3px;
-  background: hsl(var(--muted));
-  font-family: 'Cascadia Mono', Consolas, Menlo, 'BIZ UDGothic', monospace;
-  font-size: 0.9em;
-}
-.mochi-markdown pre {
-  padding: 0.9em 1em;
-  overflow-x: auto;
-  border-radius: 6px;
-  background: hsl(var(--muted));
-}
-.mochi-markdown pre code {
-  padding: 0;
-  background: none;
-}
-.mochi-markdown blockquote {
-  padding-left: 1em;
-  border-left: 3px solid hsl(var(--border));
-  color: hsl(var(--muted-foreground));
-}
-.mochi-markdown table {
-  border-collapse: collapse;
-}
-.mochi-markdown th,
-.mochi-markdown td {
-  padding: 0.35em 0.75em;
-  border: 1px solid hsl(var(--border));
-}
-.mochi-markdown hr {
-  margin: 1.6em 0;
-  border-top: 1px solid hsl(var(--border));
-}
-.mochi-markdown img {
-  max-width: 100%;
-}
-
-/* 行番号エリア */
-.monaco-editor .margin {
-  background: transparent !important;
-}
-
-.monaco-editor .line-numbers {
-  padding-right: 4px !important;
-  color: hsl(var(--muted-foreground) / 0.5) !important;
-  font-feature-settings: 'tnum' 1;
-}
-
-.monaco-editor .current-line ~ .line-numbers {
-  color: hsl(var(--muted-foreground)) !important;
-}
-
-/* 行番号とコンテンツの間のセパレーター */
-.monaco-editor .margin-view-overlays {
-  border-right: 1px solid hsl(var(--border) / 0.3);
-}
-
-/* エディタコンテンツエリア */
-.monaco-editor .view-lines {
-  padding-left: 2px;
-}
-
-/* カーソル行のハイライト */
-.monaco-editor .view-overlays .current-line {
-  background: hsl(var(--muted) / 0.15) !important;
-  border: none !important;
-}
-
-/* 選択範囲 */
-.monaco-editor .selected-text {
-  background: hsl(var(--primary) / 0.2) !important;
-}
-
-/* スクロールバー */
-.monaco-editor .scrollbar {
-  background: transparent !important;
+  touch-action: pan-x pan-y;
 }
 
 .monaco-editor .scrollbar > .slider {
-  background: hsl(var(--muted-foreground) / 0.2) !important;
-  border-radius: 4px !important;
+  background: hsl(var(--foreground) / 0.18) !important;
+  border-radius: 9999px;
 }
 
-.monaco-editor .scrollbar > .slider:hover {
-  background: hsl(var(--muted-foreground) / 0.4) !important;
-}
-
-/* タッチデバイス対応 */
-.monaco-editor {
-  touch-action: pan-x pan-y !important;
-}
-.monaco-editor .overflow-guard {
-  touch-action: pan-x pan-y !important;
-}
-.monaco-editor .monaco-scrollable-element {
-  touch-action: pan-x pan-y !important;
-}
-.monaco-editor .lines-content {
-  touch-action: pan-x pan-y !important;
-}
-.monaco-editor .view-lines {
-  touch-action: pan-x pan-y !important;
-}
-
-/* モバイル行番号 */
-@media (max-width: 640px) {
-  .monaco-editor .margin {
-    min-width: 40px !important;
-  }
-  .monaco-editor .inputarea {
-    font-size: 16px !important;
-  }
-  .monaco-editor .lines-content {
-    min-width: 100% !important;
-  }
-  .monaco-editor .monaco-scrollable-element {
-    overflow-x: auto !important;
-  }
-
-  .monaco-editor {
-    -webkit-user-select: text;
-    user-select: text;
-  }
-
-  .monaco-editor .selected-text {
-    background-color: hsl(var(--primary) / 0.3) !important;
-  }
-}
-
-/* iOS/Android自動ズーム防止 */
-@supports (-webkit-touch-callout: none) {
-  .monaco-editor .inputarea {
-    font-size: 16px !important;
-  }
-}
-
-/* フルスクリーン時のエディタ拡張 */
-@media (max-width: 480px) {
-  .mochi-editor-fullscreen {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 20;
-  }
-
-  .mochi-editor-fullscreen .monaco-editor {
-    padding-top: env(safe-area-inset-top) !important;
-    padding-bottom: calc(env(safe-area-inset-bottom) + 40px) !important;
-  }
-
-  .mochi-editor-container {
-    height: 100%;
-    height: 100dvh;
-    overscroll-behavior: none;
-  }
-}
-
-/* ============================================
-   インデントルーラー - Microsoft Word風
-   ============================================ */
-
-.indent-ruler {
-  @apply relative w-full select-none;
-  height: 18px;
-  background: hsl(var(--muted) / 0.4);
-  border-bottom: 1px solid hsl(var(--border));
-  overflow: hidden;
-  cursor: default;
-}
-
-.dark .indent-ruler {
-  background: hsl(var(--muted) / 0.35);
-}
-
-.indent-ruler-dragging {
-  cursor: ew-resize;
-}
-
-.indent-ruler-margin-area {
-  @apply absolute left-0 top-0 h-full;
-  background: hsl(var(--muted) / 0.5);
-  border-right: 1px solid hsl(var(--border) / 0.3);
-}
-
-.indent-ruler-content {
-  @apply relative h-full;
-}
-
-.indent-ruler-text-area {
-  @apply absolute top-0 h-full;
-  background: hsl(var(--background) / 0.3);
-  pointer-events: none;
-}
-
-/* ルーラー目盛り */
-.indent-ruler-tick {
-  @apply absolute bottom-0;
-  width: 1px;
-  background: hsl(var(--muted-foreground) / 0.4);
-}
-
-.indent-ruler-tick-major {
-  height: 8px;
-  background: hsl(var(--muted-foreground) / 0.6);
-}
-
-.indent-ruler-tick-half {
-  height: 5px;
-}
-.indent-ruler-tick-minor {
-  height: 3px;
-}
-
-.indent-ruler-tick-label {
-  @apply absolute text-[8px] font-medium;
-  bottom: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: hsl(var(--muted-foreground));
-  pointer-events: none;
-}
-
-/* インデントハンドル */
-.indent-handle {
-  @apply absolute cursor-pointer z-10;
-  color: hsl(var(--foreground) / 0.7);
-  transition:
-    color 0.15s ease,
-    transform 0.1s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.indent-handle:hover {
-  color: hsl(var(--foreground));
-}
-
-.indent-handle:active {
-  color: hsl(var(--foreground));
-}
-
-.indent-handle:focus-visible {
-  outline: 2px solid hsl(var(--primary) / 0.5);
-  outline-offset: 1px;
+.search-match {
   border-radius: 2px;
+  background: hsl(var(--ring) / 0.22);
 }
 
-.indent-handle-first-line {
-  top: 0;
-}
-.indent-handle-hanging {
-  bottom: 6px;
-}
-.indent-handle-left-margin {
-  bottom: 0;
-}
-.indent-handle-right-margin {
-  bottom: 6px;
+.search-match-active {
+  border-radius: 2px;
+  background: hsl(var(--ring) / 0.5);
+  box-shadow: 0 0 0 1px hsl(var(--ring));
 }
 
-.indent-handle-tab-stop {
-  bottom: 2px;
-  color: hsl(var(--muted-foreground) / 0.8);
+.fullwidth-space {
+  background: hsl(var(--foreground) / 0.06);
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.16);
 }
 
-.indent-handle-tab-stop:hover {
-  color: hsl(var(--destructive));
+.native-editor {
+  display: grid;
+  min-height: 100%;
+  min-width: 100%;
 }
 
-/* ドラッグガイドライン */
-.indent-ruler-drag-guide {
-  @apply absolute top-0 bottom-0 w-px pointer-events-none;
-  background: hsl(var(--foreground) / 0.45);
+.native-editor > * {
+  grid-area: 1 / 1;
+  margin: 0;
+  border: 0;
+  padding: 1rem 1rem 40vh;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: inherit;
 }
 
-/* モバイル対応 */
-@media (max-width: 480px) {
-  .indent-ruler {
-    height: 44px;
-  }
-
-  .indent-handle {
-    min-width: 44px;
-    min-height: 44px;
-    @apply flex items-center justify-center;
-  }
-
-  .indent-handle svg {
-    width: 16px;
-    height: 16px;
-  }
-  .indent-ruler-tick-label {
-    font-size: 9px;
-    bottom: 20px;
-  }
+.native-editor[data-wrap='false'] > * {
+  white-space: pre;
+  overflow-wrap: normal;
 }
 
-/* アクセシビリティ: 軽減動作 */
-@media (prefers-reduced-motion: reduce) {
-  .indent-handle {
-    transition: none;
-  }
-  .indent-handle:hover,
-  .indent-handle:active {
-    transform: none;
-  }
+.native-editor > textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  color: inherit;
+  caret-color: hsl(var(--primary));
 }
 
-/* 高コントラストモード */
-@media (prefers-contrast: high) {
-  .indent-ruler {
-    background: hsl(var(--background));
-    border-bottom: 2px solid hsl(var(--border));
-  }
+.native-editor > div {
+  pointer-events: none;
+  color: transparent;
+}
 
-  .indent-handle {
-    color: hsl(var(--foreground));
-  }
-  .indent-ruler-tick {
-    background: hsl(var(--foreground) / 0.6);
-  }
-  .indent-ruler-tick-major {
-    background: hsl(var(--foreground));
-  }
+.native-editor mark {
+  color: transparent;
 }

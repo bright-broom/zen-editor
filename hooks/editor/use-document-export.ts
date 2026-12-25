@@ -1,42 +1,70 @@
-'use client';
-
-import { useCallback } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useFileStore } from '@/lib/store/file-store';
+import { useFileStore, type FileData } from '@/lib/store/file-store';
 import { downloadAsFile } from '@/lib/utils';
 
-const loadBuilder = () => import('@/lib/utils/editor/markdown');
+const getCurrentFile = (): FileData | undefined => {
+  useFileStore.getState().flushUpdates();
+  return useFileStore.getState().getActiveFile();
+};
+
+const buildDocument = async (file: FileData, language: string): Promise<string> => {
+  const { buildHtmlDocument } = await import('@/lib/utils/editor/markdown');
+  return buildHtmlDocument(file.name, file.content, language);
+};
+
+const createShareData = (file: Pick<FileData, 'name' | 'content'>): ShareData => ({
+  files: [new File([file.content], file.name, { type: 'text/plain' })],
+});
+
+const canShareFiles = (): boolean =>
+  typeof navigator !== 'undefined' &&
+  !!navigator.canShare?.(createShareData({ name: 'memo.txt', content: 'memo' }));
 
 export const useDocumentExport = () => {
   const { i18n } = useTranslation();
+  const { language } = i18n;
 
-  const handleExportHtml = useCallback(async () => {
-    const file = useFileStore.getState().getActiveFile();
-    if (!file) return;
-    const { buildHtmlDocument } = await loadBuilder();
-    downloadAsFile(
-      buildHtmlDocument(file.name, file.content, i18n.language),
-      `${file.name.replace(/\.[^.]+$/, '')}.html`,
-      'text/html'
-    );
-  }, [i18n.language]);
+  return useMemo(
+    () => ({
+      canShare: canShareFiles(),
 
-  const handlePrint = useCallback(async () => {
-    const file = useFileStore.getState().getActiveFile();
-    if (!file) return;
-    const { buildHtmlDocument } = await loadBuilder();
-    const frame = document.createElement('iframe');
-    frame.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
-    frame.srcdoc = buildHtmlDocument(file.name, file.content, i18n.language);
-    frame.onload = () => {
-      const target = frame.contentWindow;
-      if (!target) return;
-      target.onafterprint = () => frame.remove();
-      target.focus();
-      target.print();
-    };
-    document.body.append(frame);
-  }, [i18n.language]);
+      handleShare: async () => {
+        const file = getCurrentFile();
+        if (!file) return;
+        const data = createShareData(file);
+        const isShareable = navigator.canShare(data);
+        await navigator
+          .share(isShareable ? data : { title: file.name, text: file.content })
+          .catch(() => {});
+      },
 
-  return { handleExportHtml, handlePrint };
+      handleExportHtml: async () => {
+        const file = getCurrentFile();
+        if (!file) return;
+        downloadAsFile(
+          await buildDocument(file, language),
+          `${file.name.replace(/\.[^.]+$/, '')}.html`,
+          'text/html'
+        );
+      },
+
+      handlePrint: async () => {
+        const file = getCurrentFile();
+        if (!file) return;
+        const frame = document.createElement('iframe');
+        frame.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
+        frame.srcdoc = await buildDocument(file, language);
+        frame.onload = () => {
+          const target = frame.contentWindow;
+          if (!target) return;
+          target.onafterprint = () => frame.remove();
+          target.focus();
+          target.print();
+        };
+        document.body.append(frame);
+      },
+    }),
+    [language]
+  );
 };

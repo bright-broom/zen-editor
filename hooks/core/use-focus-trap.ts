@@ -1,10 +1,6 @@
-'use client';
+import { useEffect, useRef } from 'react';
 
-import { useEffect, useRef, useCallback } from 'react';
-import { useGlobalKeydown } from '@/hooks/core/use-global-keydown';
-import { browserDocument } from '@/lib/utils';
-
-const FOCUSABLE_SELECTORS = [
+const FOCUSABLE = [
   'button:not([disabled])',
   'input:not([disabled])',
   'select:not([disabled])',
@@ -13,77 +9,41 @@ const FOCUSABLE_SELECTORS = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
-interface UseFocusTrapOptions {
-  enabled?: boolean;
-  initialFocusRef?: React.RefObject<HTMLElement>;
-  returnFocusOnDeactivate?: boolean;
-}
-
-export const useFocusTrap = <T extends HTMLElement>(options: UseFocusTrapOptions = {}) => {
-  const { enabled = true, initialFocusRef, returnFocusOnDeactivate = true } = options;
+export const useFocusTrap = <T extends HTMLElement>() => {
   const containerRef = useRef<T>(null);
-  const previousActiveElementRef = useRef<HTMLElement | null>(null);
-
-  const getFocusableElements = useCallback(() => {
-    if (!containerRef.current) return [];
-    return Array.from(
-      containerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS)
-    ).filter((el) => el.offsetParent !== null);
-  }, []);
-
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (!enabled || event.key !== 'Tab') return;
-
-      const focusableElements = getFocusableElements();
-      if (focusableElements.length === 0) return;
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey) {
-        if (document.activeElement === firstElement) {
-          event.preventDefault();
-          lastElement.focus();
-        }
-      } else {
-        if (document.activeElement === lastElement) {
-          event.preventDefault();
-          firstElement.focus();
-        }
-      }
-    },
-    [enabled, getFocusableElements]
-  );
 
   useEffect(() => {
-    if (!enabled) return;
+    const container = containerRef.current;
+    if (!container) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const target = container.querySelector<HTMLElement>('[data-autofocus]') ?? container;
+    target.focus();
+    if (target instanceof HTMLInputElement) {
+      target.setSelectionRange(target.value.length, target.value.length);
+    }
 
-    previousActiveElementRef.current = document.activeElement as HTMLElement;
-
-    const focusInitial = () => {
-      if (initialFocusRef?.current) {
-        initialFocusRef.current.focus();
-      } else {
-        const focusableElements = getFocusableElements();
-        if (focusableElements.length > 0) {
-          focusableElements[0].focus();
-        }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const focusable = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      const isAtStart = document.activeElement === first || document.activeElement === container;
+      if (event.shiftKey && isAtStart) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
-    const timeoutId = setTimeout(focusInitial, 0);
-
+    container.addEventListener('keydown', handleKeyDown);
     return () => {
-      clearTimeout(timeoutId);
-
-      if (returnFocusOnDeactivate && previousActiveElementRef.current) {
-        previousActiveElementRef.current.focus();
-      }
+      container.removeEventListener('keydown', handleKeyDown);
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
-  }, [enabled, initialFocusRef, returnFocusOnDeactivate, getFocusableElements]);
-
-  useGlobalKeydown({ enabled, target: browserDocument, handler: handleKeyDown });
+  }, []);
 
   return containerRef;
 };

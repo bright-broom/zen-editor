@@ -1,201 +1,133 @@
-'use client';
-
-import { useEffect, useState, useCallback } from 'react';
-import { isProduction } from '@/lib/config/env';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-type Platform = 'ios' | 'android' | 'windows' | 'macos' | 'linux' | 'unknown';
-type Browser = 'safari' | 'chrome' | 'edge' | 'firefox' | 'unknown';
-
-const detectPlatform = (): Platform => {
-  if (typeof window === 'undefined') return 'unknown';
-  const ua = navigator.userAgent.toLowerCase();
-  if (/iphone|ipad|ipod/.test(ua)) return 'ios';
-  if (/android/.test(ua)) return 'android';
-  if (/win/.test(ua)) return 'windows';
-  if (/mac/.test(ua)) return 'macos';
-  if (/linux/.test(ua)) return 'linux';
-  return 'unknown';
-};
-
-const detectBrowser = (): Browser => {
-  if (typeof window === 'undefined') return 'unknown';
-  const ua = navigator.userAgent.toLowerCase();
-  if (/edg/.test(ua)) return 'edge';
-  if (/chrome/.test(ua) && !/edg/.test(ua)) return 'chrome';
-  if (/safari/.test(ua) && !/chrome/.test(ua)) return 'safari';
-  if (/firefox/.test(ua)) return 'firefox';
-  return 'unknown';
-};
-
-let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
-const promptListeners = new Set<(prompt: BeforeInstallPromptEvent | null) => void>();
-
-if (typeof window !== 'undefined') {
-  window.addEventListener('beforeinstallprompt', (e: Event) => {
-    e.preventDefault();
-    globalDeferredPrompt = e as BeforeInstallPromptEvent;
-    promptListeners.forEach((listener) => listener(globalDeferredPrompt));
-  });
-
-  window.addEventListener('appinstalled', () => {
-    globalDeferredPrompt = null;
-    promptListeners.forEach((listener) => listener(null));
-  });
+interface StandaloneNavigator extends Navigator {
+  standalone?: boolean;
 }
 
-export function usePWAManager() {
-  const [isInstalled, setIsInstalled] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
-  const [hasUpdate, setHasUpdate] = useState(false);
-  const [registration, setRegistration] = useState<ServiceWorkerRegistration | null>(null);
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
-    globalDeferredPrompt
-  );
-  const [platform, setPlatform] = useState<Platform>('unknown');
-  const [browser, setBrowser] = useState<Browser>('unknown');
+type Platform = 'ios' | 'android' | 'windows' | 'macos' | 'other';
+type ManualGuide = 'iosSteps' | 'macSteps';
+
+const PLATFORM_PATTERNS: Array<[Platform, RegExp]> = [
+  ['ios', /iphone|ipad|ipod/i],
+  ['android', /android/i],
+  ['windows', /windows/i],
+  ['macos', /macintosh/i],
+];
+
+const platform =
+  PLATFORM_PATTERNS.find(([, pattern]) => pattern.test(navigator.userAgent))?.[0] ?? 'other';
+
+const isSafari =
+  /safari/i.test(navigator.userAgent) && !/chrome|chromium|android/i.test(navigator.userAgent);
+
+const getManualGuide = (): ManualGuide | null => {
+  if (platform === 'ios') return 'iosSteps';
+  return platform === 'macos' && isSafari ? 'macSteps' : null;
+};
+
+const isRunningInstalled = (): boolean =>
+  window.matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)')
+    .matches || (navigator as StandaloneNavigator).standalone === true;
+
+let installPrompt: BeforeInstallPromptEvent | null = null;
+let notifyPromptChange: () => void = () => {};
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPrompt = event as BeforeInstallPromptEvent;
+  notifyPromptChange();
+});
+
+export const usePWAManager = () => {
+  const [isInstalled, setIsInstalled] = useState(isRunningInstalled);
+  const [canPrompt, setCanPrompt] = useState(installPrompt !== null);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    setPlatform(detectPlatform());
-    setBrowser(detectBrowser());
-
-    setIsOnline(navigator.onLine);
-
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
-    if (window.matchMedia('(display-mode: standalone)').matches) {
+    notifyPromptChange = () => setCanPrompt(installPrompt !== null);
+    notifyPromptChange();
+    const handleInstalled = () => {
+      installPrompt = null;
+      setCanPrompt(false);
       setIsInstalled(true);
-    }
-    if (window.navigator.standalone === true) {
-      setIsInstalled(true);
-    }
-
-    const handlePromptChange = (prompt: BeforeInstallPromptEvent | null) => {
-      setDeferredPrompt(prompt);
-      if (prompt === null) {
-        setIsInstalled(true);
-      }
     };
-    promptListeners.add(handlePromptChange);
-
-    if (globalDeferredPrompt) {
-      setDeferredPrompt(globalDeferredPrompt);
-    }
-
-    if (!isProduction) {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then((regs) => {
-          if (regs.length === 0) return;
-          Promise.all(regs.map((reg) => reg.unregister())).then(() => {
-            if (navigator.serviceWorker.controller) {
-              window.location.reload();
-            }
-          });
-        });
-      }
-    } else {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker
-          .register('/sw.js', { scope: '/' })
-          .then((reg) => {
-            setRegistration(reg);
-
-            reg.addEventListener('updatefound', () => {
-              const newWorker = reg.installing;
-              if (!newWorker) return;
-
-              newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  setHasUpdate(true);
-                }
-              });
-            });
-          })
-          .catch((e) => {
-            console.warn('[PWA] Service Worker registration failed:', e);
-          });
-
-        const hadController = !!navigator.serviceWorker.controller;
-        let refreshing = false;
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (refreshing || !hadController) return;
-          refreshing = true;
-          window.location.reload();
-        });
-      }
-    }
-
+    const updateOnline = () => setIsOnline(navigator.onLine);
+    window.addEventListener('appinstalled', handleInstalled);
+    window.addEventListener('online', updateOnline);
+    window.addEventListener('offline', updateOnline);
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-      promptListeners.delete(handlePromptChange);
+      notifyPromptChange = () => {};
+      window.removeEventListener('appinstalled', handleInstalled);
+      window.removeEventListener('online', updateOnline);
+      window.removeEventListener('offline', updateOnline);
     };
   }, []);
 
-  const applyUpdate = useCallback(() => {
-    if (registration?.waiting) {
-      registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-    }
-  }, [registration]);
+  useEffect(() => {
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+    const { serviceWorker } = navigator;
+    const hadController = serviceWorker.controller !== null;
+    let isReloading = false;
 
-  const triggerInstall = useCallback(async (): Promise<
-    'accepted' | 'dismissed' | 'unavailable'
-  > => {
-    if (!deferredPrompt) {
-      return 'unavailable';
-    }
+    const handleControllerChange = () => {
+      if (isReloading || !hadController) return;
+      isReloading = true;
+      window.location.reload();
+    };
 
-    try {
-      await deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        setIsInstalled(true);
-      }
-      globalDeferredPrompt = null;
-      setDeferredPrompt(null);
-      return outcome;
-    } catch {
-      return 'unavailable';
-    }
-  }, [deferredPrompt]);
+    serviceWorker.addEventListener('controllerchange', handleControllerChange);
+    serviceWorker
+      .register('/sw.js', { scope: '/' })
+      .then((registration) => {
+        if (registration.waiting && hadController) setWaitingWorker(registration.waiting);
+        registration.addEventListener('updatefound', () => {
+          const worker = registration.installing;
+          if (!serviceWorker.controller) return;
+          worker?.addEventListener('statechange', () => {
+            if (worker.state === 'installed') setWaitingWorker(worker);
+          });
+        });
+      })
+      .catch((error) => console.warn('[PWA] Service worker registration failed:', error));
+    return () => serviceWorker.removeEventListener('controllerchange', handleControllerChange);
+  }, []);
 
-  const isIOS = platform === 'ios';
-  const isMacSafari = platform === 'macos' && browser === 'safari';
-  const canInstall = !isInstalled && (!!deferredPrompt || isIOS || isMacSafari);
-  const needsManualInstall = isIOS || isMacSafari;
+  const applyUpdate = useCallback(
+    () => waitingWorker?.postMessage({ type: 'SKIP_WAITING' }),
+    [waitingWorker]
+  );
+
+  const triggerInstall = useCallback(async () => {
+    const prompt = installPrompt;
+    if (!prompt) return;
+    installPrompt = null;
+    setCanPrompt(false);
+    await prompt.prompt();
+    if ((await prompt.userChoice).outcome === 'accepted') setIsInstalled(true);
+  }, []);
 
   return {
     isInstalled,
     isOnline,
-    hasUpdate,
+    hasUpdate: waitingWorker !== null,
     applyUpdate,
-    registration,
-    canInstall,
-    needsManualInstall,
+    canPrompt: canPrompt && !isInstalled,
+    manualGuide: getManualGuide(),
     triggerInstall,
     platform,
-    browser,
   };
-}
+};
 
-type PWAContextType = ReturnType<typeof usePWAManager>;
-import { createContext, useContext } from 'react';
-export const PWAContext = createContext<PWAContextType | null>(null);
+export const PWAContext = createContext<ReturnType<typeof usePWAManager> | null>(null);
 
 export const usePWA = () => {
   const context = useContext(PWAContext);
-  if (!context) {
-    throw new Error('usePWA must be used within a PWAProvider');
-  }
+  if (!context) throw new Error('usePWA must be used within a PWAProvider');
   return context;
 };

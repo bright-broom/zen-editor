@@ -1,0 +1,112 @@
+.markdown {
+  max-width: 44rem;
+  margin: 0 auto;
+  font-size: 1rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown :is(h1, h2, h3, h4) {
+  margin: 1.8em 0 0.6em;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.markdown h1 {
+  font-size: 1.65em;
+}
+
+.markdown h2 {
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid hsl(var(--border));
+  font-size: 1.3em;
+}
+
+.markdown h3 {
+  font-size: 1.1em;
+}
+
+.markdown :is(p, ul, ol, table, pre, blockquote) {
+  margin: 0.9em 0;
+}
+
+.markdown :is(ul, ol) {
+  padding-left: 1.6em;
+}
+
+.markdown ul {
+  list-style: disc;
+}
+
+.markdown ol {
+  list-style: decimal;
+}
+
+.markdown li :is(ul, ol) {
+  margin: 0.2em 0;
+}
+
+.markdown li:has(> input[type='checkbox']) {
+  margin-left: -1.4em;
+  list-style: none;
+}
+
+.markdown a {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.markdown :is(code, pre) {
+  font-family: 'Cascadia Mono', Consolas, Menlo, 'BIZ UDGothic', monospace;
+  font-size: 0.9em;
+}
+
+.markdown code {
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  background: hsl(var(--foreground) / 0.07);
+}
+
+.markdown pre {
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: hsl(var(--foreground) / 0.05);
+}
+
+.markdown pre code {
+  padding: 0;
+  background: none;
+  font-size: 1em;
+}
+
+.markdown blockquote {
+  padding-left: 1em;
+  border-left: 3px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+
+.markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown :is(th, td) {
+  padding: 0.35em 0.75em;
+  border: 1px solid hsl(var(--border));
+}
+
+.markdown hr {
+  margin: 1.8em 0;
+}
+
+.markdown img {
+  max-width: 100%;
+}

@@ -27,7 +27,7 @@ table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.4em .75em}im
 .plain{white-space:pre-wrap;overflow-wrap:anywhere;font-family:"Cascadia Mono",Consolas,Menlo,"BIZ UDGothic",monospace;font-size:13px}
 `;
 
-export const isMarkdownFile = (name: string | undefined): boolean =>
+const isMarkdownFile = (name: string | undefined): boolean =>
   /\.(md|markdown|mdx)$/i.test(name ?? '');
 
 export const buildHtmlDocument = (name: string, content: string, lang: string): string => {

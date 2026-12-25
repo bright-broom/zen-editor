@@ -1,7 +1,3 @@
-/**
- * ライトテーマ定義
- */
-
 import type { EditorTheme } from './types';
 
 export const LIGHT_THEMES: EditorTheme[] = [
@@ -10,7 +6,6 @@ export const LIGHT_THEMES: EditorTheme[] = [
     name: 'Cherry Blossom',
     nameJa: 'チェリーブロッサム',
     type: 'light',
-    monacoTheme: 'vs',
     preview: {
       bg: '#fef7f9',
       accent: '#e85d8c',
@@ -51,7 +46,6 @@ export const LIGHT_THEMES: EditorTheme[] = [
     name: 'Ocean Breeze',
     nameJa: 'オーシャンブリーズ',
     type: 'light',
-    monacoTheme: 'vs',
     preview: {
       bg: '#f5fafc',
       accent: '#0891b2',
@@ -92,7 +86,6 @@ export const LIGHT_THEMES: EditorTheme[] = [
     name: 'GitHub Light',
     nameJa: 'GitHub ライト',
     type: 'light',
-    monacoTheme: 'vs',
     preview: {
       bg: '#ffffff',
       accent: '#0969da',
@@ -133,7 +126,6 @@ export const LIGHT_THEMES: EditorTheme[] = [
     name: 'Mint Fresh',
     nameJa: 'ミントフレッシュ',
     type: 'light',
-    monacoTheme: 'vs',
     preview: {
       bg: '#f5fdf8',
       accent: '#10b981',
@@ -174,7 +166,6 @@ export const LIGHT_THEMES: EditorTheme[] = [
     name: 'Sunset Glow',
     nameJa: 'サンセットグロウ',
     type: 'light',
-    monacoTheme: 'vs',
     preview: {
       bg: '#fffbf5',
       accent: '#f97316',
@@ -215,7 +206,6 @@ export const LIGHT_THEMES: EditorTheme[] = [
     name: 'Lavender Dream',
     nameJa: 'ラベンダードリーム',
     type: 'light',
-    monacoTheme: 'vs',
     preview: {
       bg: '#faf8ff',
       accent: '#8b5cf6',

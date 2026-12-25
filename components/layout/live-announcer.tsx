@@ -1,5 +1,3 @@
-'use client';
-
 import { useAnnouncerStore } from '@/lib/store/announcer-store';
 
 /**

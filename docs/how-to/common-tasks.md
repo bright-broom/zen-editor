@@ -14,7 +14,7 @@
 
 1. `lib/types/editor.ts` の `EditorSettings` に型を追加
 2. `lib/types/editor.ts` の `DEFAULT_EDITOR_SETTINGS` にデフォルト値を追加
-3. `components/settings/tabs/` に UI を追加
+3. `components/settings/settings-panel.tsx` に UI を追加
 4. 追加した UI ラベルを `ja.ts` / `en.ts` の両方に追加
 
 ## 新しいストアを追加する（Zustand）
@@ -49,12 +49,9 @@ describe('機能名', () => {
 ## カスタムフックを追加する
 
 1. `hooks/` に `use-[name].ts` を作成
-2. `'use client';` ディレクティブを先頭に追加
-3. フック名は `use` で始める
+2. フック名は `use` で始める
 
 ```typescript
-'use client';
-
 import { useState, useCallback } from 'react';
 
 export const useMyHook = () => {
@@ -87,8 +84,8 @@ announce('エラーが発生しました', 'assertive'); // 緊急通知
 ```typescript
 import { useFocusTrap } from '@/hooks/core/use-focus-trap';
 
-const MyDialog = ({ isOpen }: { isOpen: boolean }) => {
-  const dialogRef = useFocusTrap<HTMLDivElement>({ isActive: isOpen });
+const MyDialog = () => {
+  const dialogRef = useFocusTrap<HTMLDivElement>();
 
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true">
@@ -106,13 +103,15 @@ const MyDialog = ({ isOpen }: { isOpen: boolean }) => {
 npm run test:run      # テスト
 npm run typecheck     # 型チェック
 npm run build         # ビルド
+npm run test:e2e      # 操作テスト
 ```
 
 ## CI/CD パイプライン
 
 GitHub にプッシュすると以下が自動実行されます：
 
-1. **lint** - ESLint チェック
+1. **lint** - Oxlint チェック
 2. **typecheck** - TypeScript 型チェック
 3. **test** - Vitest テスト実行
 4. **build** - プロダクションビルド
+5. **e2e** - Playwright 操作テスト

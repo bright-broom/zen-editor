@@ -15,7 +15,7 @@ See [docs/ai/README.md](docs/ai/README.md) for full guide.
 - Absolute imports (@/)
 - Arrow functions
 - Use safeLocalStorageGet / safeLocalStorageSet instead of direct localStorage
-- Use custom hooks (useMounted, useGlobalKeydown) over standard APIs
+- Use the custom hook (useGlobalKeydown) over standard APIs for shortcuts
 - No unnecessary comments
 
 ## Validation
