@@ -2,15 +2,23 @@
   "id": "/",
   "name": "Zen Editor",
   "short_name": "Zen Editor",
-  "description": "無料で使える高速・ミニマルなテキスト＆コードエディタ。オフライン動作・プライバシーファースト設計。",
+  "description": "保存も Markdown プレビューも差分表示も、これひとつ。Shift JIS にも対応した、AI なし・広告なしの軽快なテキストエディタ。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#09090b",
   "theme_color": "#09090b",
   "orientation": "any",
-  "categories": ["productivity", "utilities", "developer tools"],
+  "categories": [
+    "productivity",
+    "utilities",
+    "developer tools"
+  ],
   "lang": "ja",
   "dir": "ltr",
   "prefer_related_applications": false,
@@ -110,47 +118,140 @@
       "short_name": "新規",
       "description": "新しいファイルを作成",
       "url": "/?action=new",
-      "icons": [{ "src": "/icons/icon-new-file.png", "sizes": "96x96", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/icons/icon-new-file.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "ファイルを開く",
       "short_name": "開く",
       "description": "ローカルファイルを開く",
       "url": "/?action=open",
-      "icons": [{ "src": "/icons/icon-open-file.png", "sizes": "96x96", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/icons/icon-open-file.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "file_handlers": [
     {
       "action": "/",
       "accept": {
-        "text/plain": [".txt", ".text", ".log"],
-        "text/html": [".html", ".htm"],
-        "text/css": [".css", ".scss", ".less"],
-        "text/javascript": [".js", ".mjs", ".jsx"],
-        "application/json": [".json"],
-        "text/markdown": [".md", ".markdown"],
-        "text/xml": [".xml"],
-        "text/yaml": [".yaml", ".yml"],
-        "application/x-typescript": [".ts", ".tsx"],
-        "text/x-python": [".py"],
-        "text/x-java-source": [".java"],
-        "text/x-c": [".c", ".h"],
-        "text/x-c++src": [".cpp", ".hpp", ".cc"],
-        "text/x-ruby": [".rb"],
-        "text/x-go": [".go"],
-        "text/x-rust": [".rs"],
-        "text/x-php": [".php"],
-        "text/x-sql": [".sql"],
-        "text/x-shellscript": [".sh", ".bash", ".zsh"]
-      }
+        "text/plain": [
+          ".txt",
+          ".text",
+          ".log",
+          ".ini",
+          ".conf",
+          ".cfg",
+          ".toml",
+          ".env"
+        ],
+        "text/html": [
+          ".html",
+          ".htm"
+        ],
+        "text/css": [
+          ".css",
+          ".scss",
+          ".less"
+        ],
+        "text/javascript": [
+          ".js",
+          ".mjs",
+          ".jsx"
+        ],
+        "application/json": [
+          ".json"
+        ],
+        "text/markdown": [
+          ".md",
+          ".markdown"
+        ],
+        "text/xml": [
+          ".xml"
+        ],
+        "text/yaml": [
+          ".yaml",
+          ".yml"
+        ],
+        "application/x-typescript": [
+          ".ts",
+          ".tsx"
+        ],
+        "text/x-python": [
+          ".py"
+        ],
+        "text/x-java-source": [
+          ".java"
+        ],
+        "text/x-c": [
+          ".c",
+          ".h"
+        ],
+        "text/x-c++src": [
+          ".cpp",
+          ".hpp",
+          ".cc"
+        ],
+        "text/x-ruby": [
+          ".rb"
+        ],
+        "text/x-go": [
+          ".go"
+        ],
+        "text/x-rust": [
+          ".rs"
+        ],
+        "text/x-php": [
+          ".php"
+        ],
+        "text/x-sql": [
+          ".sql"
+        ],
+        "text/x-shellscript": [
+          ".sh",
+          ".bash",
+          ".zsh"
+        ],
+        "text/csv": [
+          ".csv"
+        ],
+        "text/tab-separated-values": [
+          ".tsv"
+        ],
+        "text/x-csharp": [
+          ".cs"
+        ],
+        "text/x-powershell": [
+          ".ps1"
+        ]
+      },
+      "launch_type": "single-client"
     }
   ],
   "launch_handler": {
-    "client_mode": ["navigate-existing", "auto"]
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
   },
   "handle_links": "preferred",
   "edge_side_panel": {
     "preferred_width": 480
-  }
+  },
+  "related_applications": [
+    {
+      "platform": "windows",
+      "url": "https://apps.microsoft.com/detail/9PLMJK1G39N2",
+      "id": "9PLMJK1G39N2"
+    }
+  ]
 }

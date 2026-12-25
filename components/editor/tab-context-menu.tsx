@@ -4,7 +4,7 @@ import { memo, useEffect, useRef, useCallback, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Copy, Pencil, XCircle, ChevronsLeft, ChevronsRight, Trash2 } from 'lucide-react';
 import { useGlobalKeydown } from '@/hooks/core/use-global-keydown';
-import { constrainToViewport, browserDocument } from '@/lib/utils';
+import { constrainToViewport, browserDocument, formatShortcut } from '@/lib/utils';
 
 interface TabContextMenuProps {
   isOpen: boolean;
@@ -94,7 +94,7 @@ export const TabContextMenu = memo(function TabContextMenu({
         icon: X,
         label: t('tabMenu.close'),
         action: onCloseTab,
-        shortcut: 'Cmd+W',
+        shortcut: 'Mod+W',
         kind: 'destructive' as const,
       },
       {
@@ -126,8 +126,8 @@ export const TabContextMenu = memo(function TabContextMenu({
         kind: 'destructive' as const,
       },
       { type: 'divider' as const },
-      { icon: Copy, label: t('tabMenu.duplicate'), action: onDuplicate, shortcut: 'Alt+Drag' },
-      { icon: Pencil, label: t('tabMenu.rename'), action: onRename, shortcut: 'F2' },
+      { icon: Copy, label: t('tabMenu.duplicate'), action: onDuplicate },
+      { icon: Pencil, label: t('tabMenu.rename'), action: onRename },
     ],
     [
       t,
@@ -292,7 +292,7 @@ export const TabContextMenu = memo(function TabContextMenu({
               <span className="flex-1">{item.label}</span>
               {'shortcut' in item && item.shortcut && (
                 <span className="text-[10px] font-mono text-muted-foreground ml-3">
-                  {item.shortcut}
+                  {formatShortcut(item.shortcut)}
                 </span>
               )}
             </button>

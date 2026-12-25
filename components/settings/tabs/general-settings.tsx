@@ -2,11 +2,15 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Globe, Download, CheckCircle2 } from 'lucide-react';
+import { Globe, Download, CheckCircle2, Store } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { EditorSettings } from '@/lib/types/editor';
 import { SettingsSection } from '@/components/settings/settings-section';
+import { FEEDBACK_URL, STORE_REVIEW_URL, STORE_URL } from '@/lib/config';
 import { usePWA } from '@/hooks/platform/use-pwa';
+
+const LINK_CLASS =
+  'rounded-md border border-border px-3 py-2 text-xs font-medium transition-colors hover:bg-muted/60';
 
 interface GeneralSettingsProps {
   settings: EditorSettings;
@@ -43,7 +47,7 @@ const LanguageButton = ({
 
 export function GeneralSettings({ settings, onSettingsChange }: GeneralSettingsProps) {
   const { t, i18n } = useTranslation();
-  const { isInstalled, canInstall, needsManualInstall, triggerInstall } = usePWA();
+  const { isInstalled, canInstall, needsManualInstall, triggerInstall, platform } = usePWA();
   const [showInstructions, setShowInstructions] = useState(false);
 
   const handleLanguageChange = (value: 'en' | 'ja') => {
@@ -117,6 +121,24 @@ export function GeneralSettings({ settings, onSettingsChange }: GeneralSettingsP
               </ol>
             </div>
           )}
+        </div>
+      </SettingsSection>
+
+      <SettingsSection icon={Store} title={t('settings.general.store.title')}>
+        <div className="flex flex-wrap gap-2">
+          {!isInstalled && (
+            <a href={STORE_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+              {t('settings.general.store.get')}
+            </a>
+          )}
+          {platform === 'windows' && (
+            <a href={STORE_REVIEW_URL} className={LINK_CLASS}>
+              {t('settings.general.store.review')}
+            </a>
+          )}
+          <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+            {t('settings.general.store.feedback')}
+          </a>
         </div>
       </SettingsSection>
     </div>

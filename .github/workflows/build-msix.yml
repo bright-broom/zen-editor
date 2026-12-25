@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       app_version:
-        description: "App version (x.x.x.0, revision must be 0 for Store)"
+        description: 'App version (x.x.x.0, revision must be 0 for Store)'
         required: true
-        default: "1.0.1.0"
+        default: '1.1.0.0'
 
 permissions:
   contents: read
@@ -89,8 +89,10 @@ jobs:
           <Package
             xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
             xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+            xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
             xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
-            IgnorableNamespaces="uap uap10">
+            xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+            IgnorableNamespaces="uap uap3 uap10 rescap">
             <Identity
               Name="ToshikiSakuta.ZenEditor"
               Publisher="CN=A2C8EE59-F86B-483E-A0CB-F6473D21C690"
@@ -114,6 +116,7 @@ jobs:
             </Dependencies>
             <Capabilities>
               <Capability Name="internetClient" />
+              <rescap:Capability Name="runFullTrust" />
             </Capabilities>
             <Applications>
               <Application
@@ -139,6 +142,47 @@ jobs:
                   </uap:DefaultTile>
                   <uap:SplashScreen Image="Images\SplashScreen.png" BackgroundColor="#09090b" />
                 </uap:VisualElements>
+                <Extensions>
+                  <uap3:Extension Category="windows.fileTypeAssociation">
+                    <uap3:FileTypeAssociation Name="zeneditor">
+                      <uap:SupportedFileTypes>
+                        <uap:FileType>.txt</uap:FileType>
+                        <uap:FileType>.text</uap:FileType>
+                        <uap:FileType>.log</uap:FileType>
+                        <uap:FileType>.ini</uap:FileType>
+                        <uap:FileType>.conf</uap:FileType>
+                        <uap:FileType>.cfg</uap:FileType>
+                        <uap:FileType>.toml</uap:FileType>
+                        <uap:FileType>.css</uap:FileType>
+                        <uap:FileType>.scss</uap:FileType>
+                        <uap:FileType>.less</uap:FileType>
+                        <uap:FileType>.jsx</uap:FileType>
+                        <uap:FileType>.json</uap:FileType>
+                        <uap:FileType>.md</uap:FileType>
+                        <uap:FileType>.markdown</uap:FileType>
+                        <uap:FileType>.xml</uap:FileType>
+                        <uap:FileType>.yaml</uap:FileType>
+                        <uap:FileType>.yml</uap:FileType>
+                        <uap:FileType>.ts</uap:FileType>
+                        <uap:FileType>.tsx</uap:FileType>
+                        <uap:FileType>.java</uap:FileType>
+                        <uap:FileType>.c</uap:FileType>
+                        <uap:FileType>.h</uap:FileType>
+                        <uap:FileType>.cpp</uap:FileType>
+                        <uap:FileType>.hpp</uap:FileType>
+                        <uap:FileType>.cc</uap:FileType>
+                        <uap:FileType>.rb</uap:FileType>
+                        <uap:FileType>.go</uap:FileType>
+                        <uap:FileType>.rs</uap:FileType>
+                        <uap:FileType>.php</uap:FileType>
+                        <uap:FileType>.sql</uap:FileType>
+                        <uap:FileType>.csv</uap:FileType>
+                        <uap:FileType>.tsv</uap:FileType>
+                        <uap:FileType>.cs</uap:FileType>
+                      </uap:SupportedFileTypes>
+                    </uap3:FileTypeAssociation>
+                  </uap3:Extension>
+                </Extensions>
               </Application>
             </Applications>
           </Package>
@@ -197,6 +241,40 @@ jobs:
           powershell -NoProfile -Command "Get-ComputerInfo OsName,OsBuildNumber | Format-List; Get-AppxPackage *MicrosoftEdge* | Format-Table Name,Version,Architecture -AutoSize"
           powershell -NoProfile -Command "try { Add-AppxPackage -Path '$testDir/ZenEditor.msixbundle' -ErrorAction Stop; Get-AppxPackage ToshikiSakuta.ZenEditor | Format-List Name,Version,Architecture,Status; if (-not (Get-AppxPackage ToshikiSakuta.ZenEditor)) { exit 1 } } catch { Write-Host 'INSTALL FAILED'; Write-Host (`$_ | Out-String); Get-AppxLastError | Format-List *; Get-AppxLog | Select-Object -First 40 | Format-Table -Wrap; exit 1 }"
           if ($LASTEXITCODE -ne 0) { throw "The package could not be installed" }
+
+      - name: Smoke test - launch the app and open a file with it
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $shots = "$PWD/msix-smoke/shots"
+          New-Item -ItemType Directory -Force -Path $shots | Out-Null
+          function Save-Screen($name) {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save("$shots/$name.png")
+          }
+          $family = powershell -NoProfile -Command "(Get-AppxPackage ToshikiSakuta.ZenEditor).PackageFamilyName"
+          Start-Process "shell:AppsFolder\$family!App"
+          Start-Sleep -Seconds 25
+          Save-Screen "launch"
+          $sample = "$PWD/msix-smoke/smoke-test.markdown"
+          "# Opened from Explorer" | Set-Content $sample
+          Start-Process $sample
+          Start-Sleep -Seconds 15
+          Save-Screen "open-file"
+          Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -notmatch '--type=' } | ForEach-Object { $_.CommandLine }
+          Get-Process msedge -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { "WINDOW: $($_.MainWindowTitle)" }
+
+      - name: Upload smoke test screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: smoke-test-screenshots
+          path: msix-smoke/shots/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload MSIX release artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

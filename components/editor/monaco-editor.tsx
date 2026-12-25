@@ -2,16 +2,19 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/monaco/setup';
 import { Editor } from '@monaco-editor/react';
 import type { OnMount } from '@monaco-editor/react';
 import { useFileStore } from '@/lib/store/file-store';
 import { useEditorInstanceStore } from '@/lib/store/editor-instance-store';
+import { useViewStore } from '@/lib/store/view-store';
 import { useSearchStore } from '@/lib/store/search-store';
 import type { editor } from 'monaco-editor';
-import { getLanguageFromFilename, getEolLabel } from '@/lib/config';
+import { getLanguageFromFilename, resolveFontFamily } from '@/lib/config';
 import { useEditorOptions } from '@/hooks/editor/use-editor-options';
 import { useMonacoTheme } from '@/hooks/editor/use-monaco-theme';
 import { useFullWidthSpace } from '@/hooks/editor/use-fullwidth-space';
+import { getModelPath } from '@/lib/monaco/model-path';
 
 type Monaco = typeof import('monaco-editor');
 
@@ -101,6 +104,28 @@ export function MonacoEditor({ fileId, isSecondary = false }: MonacoEditorProps)
 
       applyEditorTheme(monaco as Monaco, editor, settings.theme, isDarkTheme);
 
+      const updateModelInfo = () => {
+        const model = editor.getModel();
+        if (!model) return;
+        const lineCount = model.getLineCount();
+        useEditorInstanceStore.getState().updateStatusInfo({
+          lineCount,
+          charCount: model.getValueLength() - (lineCount - 1) * model.getEOL().length,
+          language: model.getLanguageId(),
+        });
+      };
+
+      const selectionDisposable = editor.onDidChangeCursorSelection(() => {
+        const model = editor.getModel();
+        if (!model) return;
+        const selectedCount = (editor.getSelections() ?? []).reduce(
+          (total, selection) =>
+            total + model.getValueInRange(selection).replace(/\r?\n/g, '').length,
+          0
+        );
+        useEditorInstanceStore.getState().updateStatusInfo({ selectedCount });
+      });
+
       const cursorDisposable = editor.onDidChangeCursorPosition(() => {
         const position = editor.getPosition();
         if (position) {
@@ -112,33 +137,35 @@ export function MonacoEditor({ fileId, isSecondary = false }: MonacoEditorProps)
       });
 
       const contentDisposable = editor.onDidChangeModelContent(() => {
-        const model = editor.getModel();
-        if (model) {
-          useEditorInstanceStore.getState().updateStatusInfo({
-            lineCount: model.getLineCount(),
-            charCount: model.getValueLength(),
-          });
-        }
+        updateModelInfo();
         updateDecorations();
       });
 
-      disposablesRef.current = [cursorDisposable, contentDisposable];
+      const modelDisposable = editor.onDidChangeModel(() => {
+        updateModelInfo();
+        updateDecorations();
+      });
 
-      const model = editor.getModel();
+      const languageDisposable = editor.onDidChangeModelLanguage(updateModelInfo);
+
+      disposablesRef.current = [
+        cursorDisposable,
+        selectionDisposable,
+        contentDisposable,
+        modelDisposable,
+        languageDisposable,
+      ];
+
       const position = editor.getPosition();
-      if (model && position) {
-        const eol = model.getEOL();
-        updateStatusInfo({
-          cursorLine: position.lineNumber,
-          cursorColumn: position.column,
-          lineCount: model.getLineCount(),
-          charCount: model.getValueLength(),
-          language: model.getLanguageId(),
-          eol: getEolLabel(eol),
-        });
+      if (position) {
+        updateStatusInfo({ cursorLine: position.lineNumber, cursorColumn: position.column });
       }
+      updateModelInfo();
 
       if (monaco.KeyMod && monaco.KeyCode) {
+        editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.KeyP, () =>
+          useViewStore.getState().togglePreview()
+        );
         editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyF, () => {
           const { setIsOpen, setSearchTerm } = useSearchStore.getState();
           setIsOpen(true);
@@ -166,7 +193,7 @@ export function MonacoEditor({ fileId, isSecondary = false }: MonacoEditorProps)
     if (editorRef.current) {
       editorRef.current.updateOptions({
         fontSize: settings.fontSize,
-        fontFamily: settings.fontFamily,
+        fontFamily: resolveFontFamily(settings.fontFamily),
         lineHeight: settings.lineHeight,
         tabSize: settings.tabSize,
         wordWrap: settings.wordWrap ? 'on' : 'off',
@@ -209,6 +236,7 @@ export function MonacoEditor({ fileId, isSecondary = false }: MonacoEditorProps)
       <Editor
         height="100%"
         width="100%"
+        path={getModelPath(activeFile?.id ?? 'empty')}
         defaultLanguage={languageMode}
         language={languageMode}
         value={activeFile?.content || ''}

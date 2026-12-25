@@ -1,40 +1,5 @@
-import { getFileExtensionWithDot } from './file-types';
-
 export const FILE_SECURITY = {
   MAX_FILE_SIZE: 10 * 1024 * 1024,
-  ALLOWED_EXTENSIONS: [
-    '.txt',
-    '.md',
-    '.js',
-    '.ts',
-    '.jsx',
-    '.tsx',
-    '.json',
-    '.html',
-    '.css',
-    '.xml',
-    '.yaml',
-    '.yml',
-    '.toml',
-    '.ini',
-    '.conf',
-    '.sh',
-    '.bash',
-    '.zsh',
-    '.py',
-    '.rb',
-    '.go',
-    '.rs',
-    '.java',
-    '.c',
-    '.cpp',
-    '.h',
-    '.hpp',
-    '.sql',
-    '.graphql',
-    '.vue',
-    '.svelte',
-  ],
   // oxlint-disable-next-line no-control-regex
   FORBIDDEN_FILENAME_CHARS: /[<>:"/\\|?*\x00-\x1f]/g,
 } as const;
@@ -47,43 +12,21 @@ export const SEARCH_SECURITY = {
 
 export const validateFile = (
   file: File
-): { valid: boolean; error?: string; sanitizedName: string } => {
-  if (file.size > FILE_SECURITY.MAX_FILE_SIZE) {
-    const maxMB = FILE_SECURITY.MAX_FILE_SIZE / 1024 / 1024;
-    return {
-      valid: false,
-      error: `ファイルサイズが大きすぎます（最大${maxMB}MB）`,
-      sanitizedName: file.name,
-    };
-  }
-
-  const ext = getFileExtensionWithDot(file.name);
-
-  if (ext && !(FILE_SECURITY.ALLOWED_EXTENSIONS as readonly string[]).includes(ext)) {
-    return {
-      valid: false,
-      error: `このファイル形式は対応していません: ${ext}`,
-      sanitizedName: file.name,
-    };
-  }
-
+): { valid: boolean; errorKey?: string; sanitizedName: string } => {
   const sanitizedName = file.name
     .replace(FILE_SECURITY.FORBIDDEN_FILENAME_CHARS, '_')
     .replace(/\.{2,}/g, '.')
     .trim();
 
-  if (!sanitizedName || sanitizedName === '.' || sanitizedName === '..') {
-    return {
-      valid: false,
-      error: '無効なファイル名です',
-      sanitizedName: 'untitled',
-    };
+  if (file.size > FILE_SECURITY.MAX_FILE_SIZE) {
+    return { valid: false, errorKey: 'error.fileTooLarge', sanitizedName };
   }
 
-  return {
-    valid: true,
-    sanitizedName,
-  };
+  if (!sanitizedName || sanitizedName === '.') {
+    return { valid: false, errorKey: 'error.fileReadFailed', sanitizedName: 'untitled' };
+  }
+
+  return { valid: true, sanitizedName };
 };
 
 export const validateSearchQuery = (

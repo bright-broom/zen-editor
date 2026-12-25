@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import type { editor } from 'monaco-editor';
 import { useEditorStore } from '@/lib/store';
-import { DEFAULT_EDITOR_OPTIONS } from '@/lib/config';
+import { DEFAULT_EDITOR_OPTIONS, resolveFontFamily } from '@/lib/config';
 
 /**
  * エディタオプションを生成するフック
@@ -15,7 +15,7 @@ export const useEditorOptions = () => {
     return {
       ...DEFAULT_EDITOR_OPTIONS,
       fontSize: settings.fontSize,
-      fontFamily: settings.fontFamily,
+      fontFamily: resolveFontFamily(settings.fontFamily),
       lineHeight: settings.lineHeight,
       tabSize: settings.tabSize,
       wordWrap: settings.wordWrap ? 'on' : 'off',

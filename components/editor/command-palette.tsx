@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/lib/utils';
+import { cn, getShortcutKeys } from '@/lib/utils';
 import { useMobileDetection } from '@/hooks/platform/use-mobile-detection';
 import { Command } from 'lucide-react';
 import { useGlobalKeydown } from '@/hooks/core/use-global-keydown';
@@ -210,7 +210,7 @@ export function CommandPalette({ open, onOpenChange, commands }: CommandPaletteP
                         </div>
                         {cmd.shortcut && !isMobile && (
                           <div className="flex items-center gap-1 shrink-0">
-                            {cmd.shortcut.split('+').map((key, i) => (
+                            {getShortcutKeys(cmd.shortcut).map((key, i) => (
                               <kbd
                                 key={i}
                                 className="h-5 min-w-[20px] inline-flex items-center justify-center rounded-sm border bg-muted px-1 font-mono text-[10px] text-muted-foreground"

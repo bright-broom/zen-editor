@@ -6,8 +6,8 @@ interface StatusInfo {
   cursorColumn: number;
   lineCount: number;
   charCount: number;
+  selectedCount: number;
   language: string;
-  eol: string;
 }
 
 interface EditorInstanceStore {
@@ -26,8 +26,8 @@ const defaultStatusInfo: StatusInfo = {
   cursorColumn: 1,
   lineCount: 0,
   charCount: 0,
+  selectedCount: 0,
   language: 'plaintext',
-  eol: 'LF',
 };
 
 let pendingUpdate: Partial<StatusInfo> | null = null;

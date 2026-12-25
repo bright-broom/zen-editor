@@ -1,3 +1,6 @@
+import type { FileEncoding, LineEnding } from '@/lib/utils/editor/encoding';
+import { getPlatformLineEnding } from '@/lib/utils/platform';
+
 /**
  * Configuration settings for the editor.
  */
@@ -6,9 +9,10 @@ export interface EditorSettings {
   fontFamily: string;
   lineHeight: number;
   tabSize: number;
-  autoSave: boolean;
+  autoSaveToDisk: boolean;
   autoSaveInterval: number;
-  createBackup: boolean;
+  defaultEncoding: FileEncoding;
+  defaultLineEnding: LineEnding;
   wordWrap: boolean;
   showLineNumbers: boolean;
   showRuler: boolean;
@@ -18,6 +22,11 @@ export interface EditorSettings {
   language: 'en' | 'ja';
 }
 
+const getPreferredLanguage = (): 'en' | 'ja' =>
+  typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('ja')
+    ? 'ja'
+    : 'en';
+
 /**
  * Default editor settings
  */
@@ -26,14 +35,15 @@ export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
   fontFamily: 'monospace',
   lineHeight: 1.5,
   tabSize: 2,
-  autoSave: true,
+  autoSaveToDisk: false,
   autoSaveInterval: 30,
-  createBackup: true,
+  defaultEncoding: 'utf-8',
+  defaultLineEnding: getPlatformLineEnding(),
   wordWrap: true,
   showLineNumbers: true,
   showRuler: true,
   showWhitespace: 'all',
   showFullWidthSpace: 'all',
   theme: 'system',
-  language: 'en',
+  language: getPreferredLanguage(),
 };

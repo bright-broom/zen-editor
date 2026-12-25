@@ -99,6 +99,102 @@
   border-right-color: rgba(180, 180, 180, 0.3);
 }
 
+/* Markdown プレビュー */
+.mochi-markdown {
+  max-width: 46rem;
+  margin: 0 auto;
+  font-size: 15px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  color: hsl(var(--foreground));
+}
+.mochi-markdown > :first-child {
+  margin-top: 0;
+}
+.mochi-markdown h1,
+.mochi-markdown h2,
+.mochi-markdown h3,
+.mochi-markdown h4 {
+  margin: 1.6em 0 0.6em;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.mochi-markdown h1 {
+  font-size: 1.7em;
+}
+.mochi-markdown h2 {
+  font-size: 1.35em;
+}
+.mochi-markdown h1,
+.mochi-markdown h2 {
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.mochi-markdown h3 {
+  font-size: 1.12em;
+}
+.mochi-markdown p,
+.mochi-markdown ul,
+.mochi-markdown ol,
+.mochi-markdown table,
+.mochi-markdown pre,
+.mochi-markdown blockquote {
+  margin: 0.9em 0;
+}
+.mochi-markdown ul {
+  padding-left: 1.5em;
+  list-style: disc;
+}
+.mochi-markdown ol {
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+.mochi-markdown li:has(> input[type='checkbox']) {
+  list-style: none;
+  margin-left: -1.3em;
+}
+.mochi-markdown a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mochi-markdown code {
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  background: hsl(var(--muted));
+  font-family: 'Cascadia Mono', Consolas, Menlo, 'BIZ UDGothic', monospace;
+  font-size: 0.9em;
+}
+.mochi-markdown pre {
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: hsl(var(--muted));
+}
+.mochi-markdown pre code {
+  padding: 0;
+  background: none;
+}
+.mochi-markdown blockquote {
+  padding-left: 1em;
+  border-left: 3px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+.mochi-markdown table {
+  border-collapse: collapse;
+}
+.mochi-markdown th,
+.mochi-markdown td {
+  padding: 0.35em 0.75em;
+  border: 1px solid hsl(var(--border));
+}
+.mochi-markdown hr {
+  margin: 1.6em 0;
+  border-top: 1px solid hsl(var(--border));
+}
+.mochi-markdown img {
+  max-width: 100%;
+}
+
 /* 行番号エリア */
 .monaco-editor .margin {
   background: transparent !important;

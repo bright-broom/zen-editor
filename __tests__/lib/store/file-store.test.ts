@@ -282,4 +282,39 @@ describe('FileStore', () => {
       expect(useFileStore.getState()._hasHydrated).toBe(true);
     });
   });
+
+  describe('保存と形式', () => {
+    const add = (name: string) =>
+      useFileStore.getState().addFile({
+        name,
+        content: 'a',
+        path: '',
+        lastModified: 0,
+        encoding: 'utf-8',
+        lineEnding: 'lf',
+      });
+
+    it('文字コードを変えると未保存になり、保存で戻る', () => {
+      const id = add('a.txt');
+      useFileStore.getState().setFileFormat(id, { encoding: 'shift-jis' });
+      expect(useFileStore.getState().files[0].isDirty).toBe(true);
+      useFileStore.getState().markAsSaved(id);
+      expect(useFileStore.getState().files[0].isDirty).toBe(false);
+    });
+
+    it('保存中に編集した内容は未保存のまま残る', () => {
+      const id = add('a.txt');
+      useFileStore.getState().updateFile(id, 'ab');
+      vi.runAllTimers();
+      useFileStore.getState().markAsSaved(id, { content: 'a', name: 'b.txt' });
+      expect(useFileStore.getState().files[0]).toMatchObject({ name: 'b.txt', isDirty: true });
+    });
+
+    it('アクティブなタブを閉じると隣のタブに移る', () => {
+      const first = add('a.txt');
+      const second = add('b.txt');
+      useFileStore.getState().removeFile(second);
+      expect(useFileStore.getState().activeFileId).toBe(first);
+    });
+  });
 });
