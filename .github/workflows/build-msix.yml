@@ -19,14 +19,50 @@ jobs:
       - name: Checkout zen-editor
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Inspect PWABuilder
+      - name: Official package
         shell: pwsh
         run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/pwa-builder/PWABuilder.git pb
-          Set-Location pb; git sparse-checkout set apps/pwabuilder-microsoft-store
-          Get-ChildItem -Recurse apps/pwabuilder-microsoft-store -File | Where-Object { $_.Extension -notin ".png" } | ForEach-Object { "FILE $($_.FullName.Substring($PWD.Path.Length)) $($_.Length)" }
-          Get-ChildItem -Recurse apps/pwabuilder-microsoft-store -Include *.cs,*.xml,*.md,*.json,*.html | Select-String -Pattern "app-id|app-fallback|app-url|runFullTrust|HostRuntime|windows-store-app|fileTypeAssociation|FileAssoc|display-mode" | ForEach-Object { "HIT $($_.Filename):$($_.LineNumber): $($_.Line.Trim())" }
-          Get-ChildItem -Recurse -Filter *.exe | ForEach-Object { "== $($_.Name)"; & $_.FullName --help 2>&1 | Select-Object -First 60 }
+          $shots = "$PWD/msix-smoke/shots"
+          New-Item -ItemType Directory -Force -Path $shots | Out-Null
+          function Save-Screen($name) {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save("$shots/$name.png")
+          }
+          (New-Object -ComObject Shell.Application).MinimizeAll()
+          function Watch-Edge($seconds) {
+            $seen = @{}
+            for ($i = 0; $i -lt $seconds * 2; $i++) {
+              Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -notmatch '--type=' -and -not $seen[$_.ProcessId] } | ForEach-Object { $seen[$_.ProcessId] = $true; Write-Host "EDGE $($_.ProcessId): $($_.CommandLine)" }
+              Start-Sleep -Milliseconds 500
+            }
+            Get-Process msedge -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { Write-Host "WINDOW: $($_.MainWindowTitle)" }
+          }
           $body = @{ name="Zen Editor"; packageId="ToshikiSakuta.ZenEditor"; url="https://zen-editor.brightbroom.dpdns.org/"; version="1.1.0.0"; allowSigning=$true; classicPackage=@{generate=$false}; publisher=@{displayName="Toshiki Sakuta"; commonName="CN=A2C8EE59-F86B-483E-A0CB-F6473D21C690"}; resourceLanguage="ja-jp" } | ConvertTo-Json -Depth 5
-          try { Invoke-WebRequest -Uri "https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip" -Method Post -ContentType "application/json" -Body $body -OutFile ../official.zip -TimeoutSec 240; Expand-Archive ../official.zip ../official; Get-ChildItem -Recurse ../official | ForEach-Object FullName } catch { "SERVICE: $_" }
-          Get-ChildItem ../official -Filter *.msixbundle -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName ../b.zip; Expand-Archive ../b.zip ../b; Get-ChildItem ../b -Filter *.msix | ForEach-Object { Copy-Item $_.FullName ../m.zip; Expand-Archive ../m.zip ../m -Force; Get-Content ../m/AppxManifest.xml } }
+          try { Invoke-WebRequest -Uri "https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip" -Method Post -ContentType "application/json" -Body $body -OutFile official.zip -TimeoutSec 240; Expand-Archive official.zip official; Get-ChildItem -Recurse official | ForEach-Object FullName } catch { "SERVICE: $_"; exit 1 }
+          Copy-Item "official/Zen Editor.msixbundle" b.zip; Expand-Archive b.zip b
+          Get-ChildItem -Recurse b | ForEach-Object FullName
+          $inner = Get-ChildItem b -Recurse | Where-Object { $_.Extension -in ".msix", ".appx" } | Select-Object -First 1
+          Copy-Item $inner.FullName m.zip; Expand-Archive m.zip m
+          "MANIFEST"; Get-Content -Raw m/AppxManifest.xml; "ENDMANIFEST"
+          Get-Content official/install.ps1
+          Start-Process "official/utils/pwainstaller.exe" -ArgumentList "`"$PWD/official/Zen Editor.sideload.msix`"" -Wait -NoNewWindow
+          powershell -NoProfile -Command "Get-AppxPackage *ZenEditor* | Format-List Name,PackageFamilyName,Status"
+          $family = powershell -NoProfile -Command "(Get-AppxPackage *ZenEditor*).PackageFamilyName"
+          (New-Object -ComObject Shell.Application).MinimizeAll()
+          explorer.exe "shell:AppsFolder\$family!App"
+          Watch-Edge 35
+          Save-Screen "official-launch"
+          powershell -NoProfile -Command "Get-AppxPackage *ZenEditor* | Format-List Name,PackageFamilyName,Status"
+
+      - name: Upload smoke test screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: smoke-test-screenshots
+          path: msix-smoke/shots/
+          if-no-files-found: ignore
+          retention-days: 7
+
