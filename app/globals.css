@@ -1,188 +1,157 @@
-@import './styles/animations.css';
-@import './styles/accessibility.css';
-@import './styles/mobile.css';
-@import './styles/components.css';
 @import './styles/editor.css';
+@import './styles/markdown.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ============================================
-   CSS 変数定義
-   ============================================ */
-
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 0 0% 11%;
+    --foreground: 215 21% 16%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 11%;
+    --card-foreground: 215 21% 16%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 11%;
-    --primary: 0 0% 14%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 14%;
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
-    --accent: 0 0% 94%;
-    --accent-foreground: 0 0% 11%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89%;
-    --input: 0 0% 87%;
-    --ring: 0 0% 35%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --popover-foreground: 215 21% 16%;
+    --primary: 213 52% 33%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 22% 93%;
+    --secondary-foreground: 215 21% 16%;
+    --muted: 214 24% 96%;
+    --muted-foreground: 214 11% 40%;
+    --accent: 213 30% 91%;
+    --accent-foreground: 215 21% 16%;
+    --destructive: 4 66% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 18% 88%;
+    --input: 214 16% 80%;
+    --ring: 213 52% 45%;
+    --unsaved: 12 74% 46%;
     --radius: 0.375rem;
-    --editor-text-light: 0 0% 16%;
-    --editor-text-dark: 0 0% 84%;
-    --editor-cursor-light: 0 0% 11%;
-    --editor-cursor-dark: 0 0% 92%;
-    --mochi-green: 140 50% 60%;
-    --mochi-pink: 350 60% 80%;
-    --mochi-blue: 210 60% 70%;
-    --mochi-yellow: 40 80% 80%;
+    --viewport-height: 100dvh;
+    --viewport-top: 0px;
   }
 
   .dark {
-    --background: 0 0% 12%;
-    --foreground: 0 0% 90%;
-    --card: 0 0% 14%;
-    --card-foreground: 0 0% 90%;
-    --popover: 0 0% 14%;
-    --popover-foreground: 0 0% 90%;
-    --primary: 0 0% 92%;
-    --primary-foreground: 0 0% 12%;
-    --secondary: 0 0% 18%;
-    --secondary-foreground: 0 0% 90%;
-    --muted: 0 0% 17%;
-    --muted-foreground: 0 0% 60%;
-    --accent: 0 0% 21%;
-    --accent-foreground: 0 0% 94%;
-    --destructive: 0 62% 45%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 22%;
-    --input: 0 0% 22%;
-    --ring: 0 0% 55%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --background: 217 19% 13%;
+    --foreground: 212 22% 88%;
+    --card: 217 18% 16%;
+    --card-foreground: 212 22% 88%;
+    --popover: 217 18% 16%;
+    --popover-foreground: 212 22% 88%;
+    --primary: 211 62% 74%;
+    --primary-foreground: 217 25% 12%;
+    --secondary: 216 16% 21%;
+    --secondary-foreground: 212 22% 88%;
+    --muted: 217 20% 10%;
+    --muted-foreground: 213 12% 64%;
+    --accent: 214 20% 23%;
+    --accent-foreground: 212 22% 92%;
+    --destructive: 4 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 16% 22%;
+    --input: 215 14% 32%;
+    --ring: 211 62% 66%;
+    --unsaved: 14 86% 66%;
   }
-}
 
-/* ============================================
-   基本スタイル
-   ============================================ */
-
-@layer base {
   * {
     @apply border-border;
   }
 
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+
+  body {
+    @apply bg-muted font-sans text-foreground antialiased;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--foreground) / 0.18);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 9999px;
+  }
+}
+
+@layer components {
+  .app-shell {
+    position: fixed;
+    inset: var(--viewport-top) 0 auto;
+    height: var(--viewport-height);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .hover-tint {
+    @apply transition-colors duration-100 hover:bg-foreground/[0.07] active:bg-foreground/[0.12];
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (display-mode: window-controls-overlay) {
+    .titlebar {
+      margin-left: env(titlebar-area-x, 0);
+      width: env(titlebar-area-width, 100%);
+      min-height: env(titlebar-area-height, 0);
+      -webkit-app-region: drag;
+      app-region: drag;
+    }
+
+    .titlebar button,
+    .titlebar [role='tab'] {
+      -webkit-app-region: no-drag;
+      app-region: no-drag;
+    }
+  }
+}
+
+@media (pointer: coarse) {
+  input,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    box-sizing: border-box;
-  }
-
-  .gpu-accelerated {
-    transform: translateZ(0);
-    will-change: transform;
-    backface-visibility: hidden;
-  }
-
-  html,
-  body {
-    @apply h-full;
-    scroll-behavior: auto;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
-
-  html {
-    overflow-y: scroll;
-    touch-action: pan-x pan-y;
-  }
-
-  body {
-    @apply bg-background text-foreground;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-/* ============================================
-   グローバルユーティリティ
-   ============================================ */
+@media (prefers-contrast: more) {
+  :root {
+    --border: 214 18% 45%;
+    --muted-foreground: 214 20% 25%;
+  }
 
-/* スクロールバー */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.25);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.45);
-}
-
-/* フォーカス */
-*:focus-visible {
-  outline: 1.5px solid hsl(var(--ring));
-  outline-offset: 1px;
-}
-
-/* ホバートランジション */
-button,
-a,
-[role='button'] {
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease,
-    border-color 0.12s ease;
-}
-
-/* 検索ダイアログ基本 */
-.search-dialog {
-  z-index: 50;
-  max-height: 90vh;
-  overflow: visible;
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.1),
-    0 0 0 1px rgba(0, 0, 0, 0.05);
-}
-
-.dialog-header {
-  cursor: grab;
-}
-.dialog-header:active {
-  cursor: grabbing;
-}
-
-/* セーフエリア対応 */
-.pb-safe {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-.h-safe-area-inset-bottom {
-  height: env(safe-area-inset-bottom, 0px);
-}
-
-/* モバイル入力ズーム防止 */
-@media (max-width: 480px) {
-  input,
-  textarea,
-  select {
-    font-size: 16px !important;
+  .dark {
+    --border: 215 16% 60%;
+    --muted-foreground: 213 20% 85%;
   }
 }

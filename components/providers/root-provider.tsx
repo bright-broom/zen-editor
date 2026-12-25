@@ -1,30 +1,20 @@
-'use client';
-
-import { ThemeProvider } from './theme-provider';
-import { PWAProvider } from './pwa-provider';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import type { ReactNode } from 'react';
+import { LanguageSync } from '@/components/layout/language-sync';
+import { LiveAnnouncer } from '@/components/layout/live-announcer';
+import { SkipLink } from '@/components/layout/skip-link';
+import { PWAProvider } from '@/components/providers/pwa-provider';
+import { ThemeProvider } from '@/components/providers/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
-import { LanguageSync, LiveAnnouncer, WebVitalsReporter, SkipLink } from '@/components/layout';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
-interface RootProviderProps {
-  children: React.ReactNode;
-}
-
-/**
- * アプリケーション全体のプロバイダーを統合
- * テーマ、PWA、ツールチップ、トースト、アクセシビリティ機能を提供
- */
-export const RootProvider = ({ children }: RootProviderProps) => {
-  return (
-    <ThemeProvider>
-      <TooltipProvider>
-        <SkipLink />
-        <LanguageSync />
-        <PWAProvider>{children}</PWAProvider>
-        <Toaster />
-        <LiveAnnouncer />
-        <WebVitalsReporter />
-      </TooltipProvider>
-    </ThemeProvider>
-  );
-};
+export const RootProvider = ({ children }: { children: ReactNode }) => (
+  <ThemeProvider>
+    <TooltipProvider delayDuration={400}>
+      <SkipLink />
+      <LanguageSync />
+      <PWAProvider>{children}</PWAProvider>
+      <Toaster />
+      <LiveAnnouncer />
+    </TooltipProvider>
+  </ThemeProvider>
+);

@@ -40,7 +40,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <div className="space-y-2">
           <h1 className="text-xl font-semibold">{i18n.t('errorBoundary.title')}</h1>
           <p className="max-w-md text-sm text-muted-foreground">
-            {i18n.t('errorBoundary.pageError')}
+            {i18n.t('errorBoundary.description')}
           </p>
         </div>
         <div className="flex gap-3">

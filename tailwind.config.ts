@@ -1,35 +1,28 @@
 import type { Config } from 'tailwindcss';
 import tailwindcssAnimate from 'tailwindcss-animate';
 
+const color = (name: string) => `hsl(var(--${name}) / <alpha-value>)`;
+const pair = (name: string) => ({ DEFAULT: color(name), foreground: color(`${name}-foreground`) });
+
 const config: Config = {
   darkMode: ['class'],
-  content: [
-    './index.html',
-    './src/**/*.{js,ts,jsx,tsx}',
-    './components/**/*.{js,ts,jsx,tsx}',
-    './app/**/*.{js,ts,jsx,tsx}',
-  ],
+  content: ['./index.html', './src/**/*.tsx', './components/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      // Icon sizes (semantic tokens)
-      // xs: 12px, sm: 14px, md: 16px, lg: 18px, xl: 20px
-      width: {
-        'icon-xs': '0.75rem', // 12px - status bar, tabs, split pane
-        'icon-sm': '0.875rem', // 14px - toolbar buttons
-        'icon-md': '1rem', // 16px - command palette, context menu, search
-        'icon-lg': '1.125rem', // 18px - mobile UI
-        'icon-xl': '1.25rem', // 20px - settings, large buttons
+      fontFamily: {
+        sans: [
+          'BIZ UDPGothic',
+          'Hiragino Sans',
+          'Hiragino Kaku Gothic ProN',
+          'Noto Sans JP',
+          'system-ui',
+          'sans-serif',
+        ],
       },
-      height: {
-        'icon-xs': '0.75rem', // 12px
-        'icon-sm': '0.875rem', // 14px
-        'icon-md': '1rem', // 16px
-        'icon-lg': '1.125rem', // 18px
-        'icon-xl': '1.25rem', // 20px
-      },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+      minHeight: ({ theme }) => theme('spacing'),
+      minWidth: ({ theme }) => theme('spacing'),
+      fontSize: {
+        '2xs': ['0.6875rem', '1rem'],
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -37,71 +30,23 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       colors: {
-        background: 'hsl(var(--background))',
-        foreground: 'hsl(var(--foreground))',
-        card: {
-          DEFAULT: 'hsl(var(--card))',
-          foreground: 'hsl(var(--card-foreground))',
-        },
-        popover: {
-          DEFAULT: 'hsl(var(--popover))',
-          foreground: 'hsl(var(--popover-foreground))',
-        },
-        primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
-        },
-        secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))',
-        },
-        muted: {
-          DEFAULT: 'hsl(var(--muted))',
-          foreground: 'hsl(var(--muted-foreground))',
-        },
-        accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
-        },
-        destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
-          foreground: 'hsl(var(--destructive-foreground))',
-        },
-        border: 'hsl(var(--border))',
-        input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
-        chart: {
-          '1': 'hsl(var(--chart-1))',
-          '2': 'hsl(var(--chart-2))',
-          '3': 'hsl(var(--chart-3))',
-          '4': 'hsl(var(--chart-4))',
-          '5': 'hsl(var(--chart-5))',
-        },
-      },
-      keyframes: {
-        'accordion-down': {
-          from: {
-            height: '0',
-          },
-          to: {
-            height: 'var(--radix-accordion-content-height)',
-          },
-        },
-        'accordion-up': {
-          from: {
-            height: 'var(--radix-accordion-content-height)',
-          },
-          to: {
-            height: '0',
-          },
-        },
-      },
-      animation: {
-        'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out',
+        background: color('background'),
+        foreground: color('foreground'),
+        card: pair('card'),
+        popover: pair('popover'),
+        primary: pair('primary'),
+        secondary: pair('secondary'),
+        muted: pair('muted'),
+        accent: pair('accent'),
+        destructive: pair('destructive'),
+        border: color('border'),
+        input: color('input'),
+        ring: color('ring'),
+        unsaved: color('unsaved'),
       },
     },
   },
   plugins: [tailwindcssAnimate],
 };
+
 export default config;

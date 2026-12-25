@@ -2,13 +2,13 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { useEditorStore } from '@/lib/store';
-import { CUSTOM_THEMES, type EditorTheme } from '@/lib/themes';
+import { useEditorStore } from '@/lib/store/editor-settings-store';
+import { getThemeById, type EditorTheme } from '@/lib/themes';
 
 type ResolvedTheme = 'light' | 'dark';
 
@@ -18,96 +18,67 @@ interface ThemeContextValue {
   setTheme: (theme: string) => void;
 }
 
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-const camelToKebab = (str: string): string => str.replace(/([A-Z])/g, '-$1').toLowerCase();
+const toVariableName = (key: string): string => `--${key.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
 
-const getSystemTheme = (): ResolvedTheme => {
-  if (typeof window === 'undefined' || !window.matchMedia) return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+const subscribeToSystemTheme = (onChange: () => void) => {
+  const media = window.matchMedia(DARK_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
 };
 
-const applyThemeColors = (theme: EditorTheme) => {
-  const root = document.documentElement;
-  let styleEl = document.getElementById('custom-theme-vars') as HTMLStyleElement | null;
-  if (!styleEl) {
-    styleEl = document.createElement('style');
-    styleEl.id = 'custom-theme-vars';
-    document.head.appendChild(styleEl);
-  }
+const prefersDark = (): boolean => window.matchMedia(DARK_QUERY).matches;
 
-  const cssVars = Object.entries(theme.colors)
-    .map(([key, value]) => `--${camelToKebab(key)}: ${value} !important;`)
-    .join('\n  ');
-
-  styleEl.textContent = `:root { ${cssVars} } .dark { ${cssVars} }`;
-  root.setAttribute('data-custom-theme', theme.id);
+const resolveTheme = (
+  theme: string,
+  customTheme: EditorTheme | undefined,
+  isSystemDark: boolean
+): ResolvedTheme => {
+  if (customTheme) return customTheme.type;
+  if (theme === 'light' || theme === 'dark') return theme;
+  return isSystemDark ? 'dark' : 'light';
 };
 
-const resetThemeColors = () => {
-  const styleEl = document.getElementById('custom-theme-vars');
-  if (styleEl) styleEl.remove();
-  document.documentElement.removeAttribute('data-custom-theme');
+const syncBrowserColor = (): void => {
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((meta) => meta.setAttribute('content', `hsl(${color.split(' ').join(', ')})`));
 };
 
 export const useTheme = (): ThemeContextValue => {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) {
-    return {
-      theme: 'system',
-      resolvedTheme: 'light',
-      setTheme: () => {},
-    };
-  }
-  return ctx;
+  const context = useContext(ThemeContext);
+  if (!context) throw new Error('useTheme must be used within a ThemeProvider');
+  return context;
 };
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const editorTheme = useEditorStore((state) => state.settings.theme);
+  const theme = useEditorStore((state) => state.settings.theme);
   const updateSettings = useEditorStore((state) => state.updateSettings);
-  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
+  const isSystemDark = useSyncExternalStore(subscribeToSystemTheme, prefersDark);
+  const customTheme = getThemeById(theme);
+  const resolvedTheme = resolveTheme(theme, customTheme, isSystemDark);
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (e: MediaQueryListEvent) => {
-      setSystemTheme(e.matches ? 'dark' : 'light');
-    };
-    media.addEventListener('change', handleChange);
-    return () => media.removeEventListener('change', handleChange);
-  }, []);
-
-  const customTheme = useMemo(() => CUSTOM_THEMES.find((t) => t.id === editorTheme), [editorTheme]);
-
-  const resolvedTheme: ResolvedTheme = useMemo(() => {
-    if (customTheme) return customTheme.type;
-    if (editorTheme === 'dark') return 'dark';
-    if (editorTheme === 'light') return 'light';
-    return systemTheme;
-  }, [customTheme, editorTheme, systemTheme]);
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    root.classList.remove('light', 'dark');
-    root.classList.add(resolvedTheme);
-
-    if (customTheme) {
-      applyThemeColors(customTheme);
-    } else {
-      resetThemeColors();
-    }
+    root.classList.toggle('dark', resolvedTheme === 'dark');
+    root.style.colorScheme = resolvedTheme;
+    const colors = Object.entries(customTheme?.colors ?? {});
+    colors.forEach(([key, value]) => root.style.setProperty(toVariableName(key), value));
+    syncBrowserColor();
+    return () => colors.forEach(([key]) => root.style.removeProperty(toVariableName(key)));
   }, [resolvedTheme, customTheme]);
 
   const setTheme = useCallback(
-    (nextTheme: string) => {
-      updateSettings({ theme: nextTheme });
-    },
+    (nextTheme: string) => updateSettings({ theme: nextTheme }),
     [updateSettings]
   );
-
   const value = useMemo(
-    () => ({ theme: editorTheme, resolvedTheme, setTheme }),
-    [editorTheme, resolvedTheme, setTheme]
+    () => ({ theme, resolvedTheme, setTheme }),
+    [theme, resolvedTheme, setTheme]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -1,198 +1,112 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { useSplitViewStore } from '@/lib/store/split-view-store';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { useFileStore } from '@/lib/store/file-store';
+import { getLeaves, useSplitViewStore } from '@/lib/store/split-view-store';
+import {
+  activateAdjacentFile,
+  closePane,
+  closeSplit,
+  focusPane,
+  splitPane,
+} from '@/lib/store/workspace';
 
-describe('SplitViewStore', () => {
+const add = (name: string) =>
+  useFileStore.getState().addFile({ name, content: name, lastModified: 0 });
+
+const getPanes = () => getLeaves(useSplitViewStore.getState().root);
+
+describe('画面分割', () => {
   beforeEach(() => {
-    useSplitViewStore.getState().reset();
+    useSplitViewStore.setState({
+      root: { type: 'leaf', id: 'main', fileId: null },
+      activePaneId: 'main',
+    });
+    useFileStore.setState({ files: [], activeFileId: null });
   });
 
-  describe('初期状態', () => {
-    it('単一ペインで初期化される', () => {
-      const state = useSplitViewStore.getState();
-      expect(state.root.type).toBe('leaf');
-      expect(state.root.id).toBe('pane-initial');
-      expect(state.activePaneId).toBe('pane-initial');
-    });
-
-    it('isSplitはfalseを返す', () => {
-      expect(useSplitViewStore.getState().isSplit()).toBe(false);
-    });
-
-    it('getPaneCountは1を返す', () => {
-      expect(useSplitViewStore.getState().getPaneCount()).toBe(1);
-    });
+  it('分割すると同じファイルを両方に表示し、複製は作らない', () => {
+    const id = add('a');
+    splitPane('vertical');
+    expect(getPanes().map((pane) => pane.fileId)).toEqual([id, id]);
+    expect(useFileStore.getState().files).toHaveLength(1);
   });
 
-  describe('splitPane', () => {
-    it('垂直分割できる', () => {
-      const newPaneId = useSplitViewStore.getState().splitPane('pane-initial', 'vertical');
-
-      expect(newPaneId).not.toBeNull();
-      expect(useSplitViewStore.getState().isSplit()).toBe(true);
-      expect(useSplitViewStore.getState().getPaneCount()).toBe(2);
-    });
-
-    it('水平分割できる', () => {
-      const newPaneId = useSplitViewStore.getState().splitPane('pane-initial', 'horizontal');
-
-      expect(newPaneId).not.toBeNull();
-      expect(useSplitViewStore.getState().isSplit()).toBe(true);
-      expect(useSplitViewStore.getState().getPaneCount()).toBe(2);
-    });
-
-    it('分割後にアクティブペインが新しいペインに切り替わる', () => {
-      const newPaneId = useSplitViewStore.getState().splitPane('pane-initial', 'vertical');
-
-      expect(useSplitViewStore.getState().activePaneId).toBe(newPaneId);
-    });
-
-    it('分割時にファイルIDを指定できる', () => {
-      useSplitViewStore.getState().splitPane('pane-initial', 'vertical', 'file-123');
-
-      const leaves = useSplitViewStore.getState().getLeaves();
-      const newLeaf = leaves.find((leaf) => leaf.fileId === 'file-123');
-      expect(newLeaf).toBeDefined();
-    });
-
-    it('存在しないペインを分割しようとするとnullを返す', () => {
-      const result = useSplitViewStore.getState().splitPane('non-existent', 'vertical');
-      expect(result).toBeNull();
-    });
-
-    it('複数回分割できる', () => {
-      useSplitViewStore.getState().splitPane('pane-initial', 'vertical');
-      const newPaneId = useSplitViewStore.getState().splitActive('horizontal');
-
-      expect(newPaneId).not.toBeNull();
-      expect(useSplitViewStore.getState().getPaneCount()).toBe(3);
-    });
+  it('タブの切り替えは操作中の画面だけに効く', () => {
+    const first = add('a');
+    const second = add('b');
+    splitPane('vertical');
+    useFileStore.getState().setActiveFileId(first);
+    expect(getPanes().map((pane) => pane.fileId)).toEqual([second, first]);
   });
 
-  describe('closePane', () => {
-    it('分割されたペインを閉じられる', () => {
-      const newPaneId = useSplitViewStore.getState().splitPane('pane-initial', 'vertical');
-
-      useSplitViewStore.getState().closePane(newPaneId!);
-
-      expect(useSplitViewStore.getState().isSplit()).toBe(false);
-      expect(useSplitViewStore.getState().getPaneCount()).toBe(1);
-    });
-
-    it('最後のペインは閉じられない', () => {
-      useSplitViewStore.getState().closePane('pane-initial');
-
-      expect(useSplitViewStore.getState().getPaneCount()).toBe(1);
-    });
-
-    it('アクティブペインを閉じると別のペインがアクティブになる', () => {
-      useSplitViewStore.getState().splitPane('pane-initial', 'vertical');
-      const activePaneId = useSplitViewStore.getState().activePaneId;
-
-      useSplitViewStore.getState().closePane(activePaneId);
-
-      expect(useSplitViewStore.getState().activePaneId).not.toBe(activePaneId);
-      expect(useSplitViewStore.getState().activePaneId).toBe('pane-initial');
-    });
+  it('画面を選ぶと、その画面のファイルが保存対象になる', () => {
+    const first = add('a');
+    const second = add('b');
+    splitPane('horizontal');
+    useFileStore.getState().setActiveFileId(first);
+    focusPane('main');
+    expect(useFileStore.getState().activeFileId).toBe(second);
   });
 
-  describe('setRatio', () => {
-    it('分割比率を設定できる', () => {
-      useSplitViewStore.getState().splitPane('pane-initial', 'vertical');
-      const root = useSplitViewStore.getState().root;
-
-      if (root.type === 'split') {
-        useSplitViewStore.getState().setRatio(root.id, 0.5);
-        const updatedRoot = useSplitViewStore.getState().root;
-        if (updatedRoot.type === 'split') {
-          expect(updatedRoot.ratio).toBe(0.5);
-        }
-      }
-    });
-
-    it('比率は0.2〜0.8にクランプされる', () => {
-      useSplitViewStore.getState().splitPane('pane-initial', 'vertical');
-      const root = useSplitViewStore.getState().root;
-
-      if (root.type === 'split') {
-        useSplitViewStore.getState().setRatio(root.id, 0.1);
-        let updatedRoot = useSplitViewStore.getState().root;
-        if (updatedRoot.type === 'split') {
-          expect(updatedRoot.ratio).toBe(0.2);
-        }
-
-        useSplitViewStore.getState().setRatio(root.id, 0.9);
-        updatedRoot = useSplitViewStore.getState().root;
-        if (updatedRoot.type === 'split') {
-          expect(updatedRoot.ratio).toBe(0.8);
-        }
-      }
-    });
+  it('画面を閉じると残った画面に移る', () => {
+    const first = add('a');
+    const second = add('b');
+    splitPane('vertical');
+    useFileStore.getState().setActiveFileId(first);
+    closePane(useSplitViewStore.getState().activePaneId);
+    expect(getPanes()).toHaveLength(1);
+    expect(useFileStore.getState().activeFileId).toBe(second);
   });
 
-  describe('setPaneFile', () => {
-    it('ペインにファイルを割り当てられる', () => {
-      useSplitViewStore.getState().setPaneFile('pane-initial', 'file-123');
-
-      const leaves = useSplitViewStore.getState().getLeaves();
-      const leaf = leaves.find((l) => l.id === 'pane-initial');
-      expect(leaf?.fileId).toBe('file-123');
-    });
-
-    it('ファイルをnullに設定できる', () => {
-      useSplitViewStore.getState().setPaneFile('pane-initial', 'file-123');
-      useSplitViewStore.getState().setPaneFile('pane-initial', null);
-
-      const leaves = useSplitViewStore.getState().getLeaves();
-      const leaf = leaves.find((l) => l.id === 'pane-initial');
-      expect(leaf?.fileId).toBeNull();
-    });
+  it('3 分割からまとめて閉じても操作中のファイルを保つ', () => {
+    add('a');
+    splitPane('vertical');
+    splitPane('horizontal');
+    const last = add('b');
+    expect(getPanes()).toHaveLength(3);
+    closeSplit();
+    expect(getPanes().map((pane) => pane.fileId)).toEqual([last]);
   });
 
-  describe('setActivePane', () => {
-    it('アクティブペインを切り替えられる', () => {
-      useSplitViewStore.getState().splitPane('pane-initial', 'vertical');
-
-      useSplitViewStore.getState().setActivePane('pane-initial');
-      expect(useSplitViewStore.getState().activePaneId).toBe('pane-initial');
-    });
-
-    it('存在しないペインには切り替わらない', () => {
-      const initialActive = useSplitViewStore.getState().activePaneId;
-
-      useSplitViewStore.getState().setActivePane('non-existent');
-      expect(useSplitViewStore.getState().activePaneId).toBe(initialActive);
-    });
+  it('表示中のファイルを閉じると、すべての画面から外れる', () => {
+    const first = add('a');
+    const second = add('b');
+    splitPane('vertical');
+    useFileStore.getState().removeFile(second);
+    expect(getPanes().map((pane) => pane.fileId)).toEqual([first, first]);
   });
 
-  describe('splitActive', () => {
-    it('アクティブペインを分割できる', () => {
-      const newPaneId = useSplitViewStore.getState().splitActive('vertical');
-
-      expect(newPaneId).not.toBeNull();
-      expect(useSplitViewStore.getState().getPaneCount()).toBe(2);
-    });
+  it('分割の比率は端に寄りすぎない', () => {
+    add('a');
+    splitPane('vertical');
+    const { root, setRatio } = useSplitViewStore.getState();
+    setRatio(root.id, 0.99);
+    expect(useSplitViewStore.getState().root).toMatchObject({ ratio: 0.8 });
   });
 
-  describe('getLeaves', () => {
-    it('すべてのリーフペインを取得できる', () => {
-      useSplitViewStore.getState().splitPane('pane-initial', 'vertical');
-
-      const leaves = useSplitViewStore.getState().getLeaves();
-      expect(leaves).toHaveLength(2);
-      expect(leaves.every((leaf) => leaf.type === 'leaf')).toBe(true);
-    });
+  it('存在しない画面の指定や、分割していないときの操作は無視する', () => {
+    const id = add('a');
+    const before = useSplitViewStore.getState().root;
+    focusPane('missing');
+    closePane('main');
+    activateAdjacentFile(1);
+    expect(useSplitViewStore.getState()).toMatchObject({ root: before, activePaneId: 'main' });
+    expect(useFileStore.getState().activeFileId).toBe(id);
   });
 
-  describe('reset', () => {
-    it('初期状態にリセットできる', () => {
-      useSplitViewStore.getState().splitPane('pane-initial', 'vertical');
-      useSplitViewStore.getState().splitActive('horizontal');
+  it('操作していない画面を閉じても、操作中の画面は変わらない', () => {
+    add('a');
+    splitPane('vertical');
+    const { activePaneId } = useSplitViewStore.getState();
+    closePane('main');
+    expect(useSplitViewStore.getState().activePaneId).toBe(activePaneId);
+  });
 
-      useSplitViewStore.getState().reset();
-
-      expect(useSplitViewStore.getState().isSplit()).toBe(false);
-      expect(useSplitViewStore.getState().getPaneCount()).toBe(1);
-      expect(useSplitViewStore.getState().activePaneId).toBe('pane-initial');
-    });
+  it('隣のタブへ循環して移動する', () => {
+    const first = add('a');
+    const second = add('b');
+    activateAdjacentFile(1);
+    expect(useFileStore.getState().activeFileId).toBe(first);
+    activateAdjacentFile(-1);
+    expect(useFileStore.getState().activeFileId).toBe(second);
   });
 });

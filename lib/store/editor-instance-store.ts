@@ -1,88 +1,43 @@
 import { create } from 'zustand';
-import type { editor } from 'monaco-editor';
+import type { TextEditor } from '@/lib/editor/text-editor';
+import { useSplitViewStore } from '@/lib/store/split-view-store';
 
-interface StatusInfo {
-  cursorLine: number;
-  cursorColumn: number;
+interface EditorStatus {
+  line: number;
+  column: number;
   lineCount: number;
   charCount: number;
   selectedCount: number;
-  language: string;
 }
 
 interface EditorInstanceStore {
-  editorInstance: editor.IStandaloneCodeEditor | null;
-  secondaryEditorInstance: editor.IStandaloneCodeEditor | null;
-  statusInfo: StatusInfo;
-  setEditorInstance: (instance: editor.IStandaloneCodeEditor | null) => void;
-  setSecondaryEditorInstance: (instance: editor.IStandaloneCodeEditor | null) => void;
-  getEditorInstance: () => editor.IStandaloneCodeEditor | null;
-  getSecondaryEditorInstance: () => editor.IStandaloneCodeEditor | null;
-  updateStatusInfo: (info: Partial<StatusInfo>) => void;
+  editors: Record<string, TextEditor>;
+  status: EditorStatus;
+  registerEditor: (paneId: string, editor: TextEditor) => () => void;
+  setStatus: (status: EditorStatus) => void;
 }
 
-const defaultStatusInfo: StatusInfo = {
-  cursorLine: 1,
-  cursorColumn: 1,
-  lineCount: 0,
-  charCount: 0,
-  selectedCount: 0,
-  language: 'plaintext',
-};
+export const useEditorInstanceStore = create<EditorInstanceStore>((set) => ({
+  editors: {},
+  status: { line: 1, column: 1, lineCount: 1, charCount: 0, selectedCount: 0 },
 
-let pendingUpdate: Partial<StatusInfo> | null = null;
-let rafId: number | null = null;
-
-export const useEditorInstanceStore = create<EditorInstanceStore>((set, get) => ({
-  editorInstance: null,
-  secondaryEditorInstance: null,
-  statusInfo: defaultStatusInfo,
-
-  setEditorInstance: (instance) => {
-    set({ editorInstance: instance });
+  registerEditor: (paneId, editor) => {
+    set((state) => ({ editors: { ...state.editors, [paneId]: editor } }));
+    return () =>
+      set((state) => {
+        if (state.editors[paneId] !== editor) return state;
+        const { [paneId]: _removed, ...editors } = state.editors;
+        return { editors };
+      });
   },
 
-  setSecondaryEditorInstance: (instance) => {
-    set({ secondaryEditorInstance: instance });
-  },
-
-  getEditorInstance: () => {
-    return get().editorInstance;
-  },
-
-  getSecondaryEditorInstance: () => {
-    return get().secondaryEditorInstance;
-  },
-
-  updateStatusInfo: (info) => {
-    if (pendingUpdate) {
-      pendingUpdate = { ...pendingUpdate, ...info };
-    } else {
-      pendingUpdate = info;
-    }
-
-    if (rafId !== null) return;
-
-    rafId = requestAnimationFrame(() => {
-      if (!pendingUpdate) {
-        rafId = null;
-        return;
-      }
-
-      const current = get().statusInfo;
-      const hasChanges = Object.entries(pendingUpdate).some(
-        ([key, value]) => current[key as keyof StatusInfo] !== value
-      );
-
-      if (hasChanges) {
-        const update = pendingUpdate;
-        set((state) => ({
-          statusInfo: { ...state.statusInfo, ...update },
-        }));
-      }
-
-      pendingUpdate = null;
-      rafId = null;
-    });
-  },
+  setStatus: (status) => set({ status }),
 }));
+
+export const getActiveEditor = (): TextEditor | undefined =>
+  useEditorInstanceStore.getState().editors[useSplitViewStore.getState().activePaneId];
+
+export const useActiveEditor = (): TextEditor | undefined => {
+  const activePaneId = useSplitViewStore((state) => state.activePaneId);
+  return useEditorInstanceStore((state) => state.editors[activePaneId]);
+};

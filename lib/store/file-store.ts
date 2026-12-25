@@ -1,18 +1,15 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import { createSafeStorage } from '@/lib/store/storage';
 import { useSplitViewStore } from '@/lib/store/split-view-store';
-import { reorderArray } from '@/lib/utils/data/array';
 import type { FileEncoding, LineEnding } from '@/lib/utils/editor/encoding';
 
 export interface FileData {
   id: string;
   name: string;
   content: string;
-  path: string;
   lastModified: number;
-  isDirty?: boolean;
-  originalContent?: string;
+  revision: number;
+  isDirty: boolean;
+  originalContent: string;
   encoding?: FileEncoding;
   lineEnding?: LineEnding;
   savedEncoding?: FileEncoding;
@@ -20,197 +17,161 @@ export interface FileData {
   diskModified?: number;
 }
 
+export type NewFile = Pick<FileData, 'name' | 'content' | 'lastModified'> &
+  Partial<Pick<FileData, 'encoding' | 'lineEnding' | 'diskModified'>>;
+
 interface SavedState {
   content: string;
   name?: string;
   diskModified?: number;
 }
 
-const isFileDirty = (file: FileData): boolean =>
-  file.content !== file.originalContent ||
-  file.encoding !== file.savedEncoding ||
-  file.lineEnding !== file.savedLineEnding;
-
 interface FileStore {
   files: FileData[];
   activeFileId: string | null;
-  _hasHydrated: boolean;
-  addFile: (file: Omit<FileData, 'id'>) => string;
+  isHydrated: boolean;
+  hydrate: (files: FileData[], activeFileId: string | null) => void;
+  addFile: (file: NewFile) => string;
   updateFile: (id: string, content: string) => void;
   flushUpdates: () => void;
   removeFile: (id: string) => void;
-  setActiveFileId: (id: string | null) => void;
+  setActiveFileId: (id: string) => void;
   getActiveFile: () => FileData | undefined;
-  setHasHydrated: (state: boolean) => void;
-  markAsSaved: (id: string, saved?: SavedState) => void;
+  markAsSaved: (id: string, saved: SavedState) => void;
   setFileFormat: (id: string, format: { encoding?: FileEncoding; lineEnding?: LineEnding }) => void;
-  reloadFile: (id: string, file: Partial<FileData> & { content: string }) => void;
+  reloadFile: (id: string, file: NewFile) => void;
   renameFile: (id: string, name: string) => void;
   reorderFiles: (fromIndex: number, toIndex: number) => void;
 }
 
-let pendingUpdates: Map<string, string> = new Map();
-let updateRafId: number | null = null;
+const withDirtyState = (file: FileData): FileData => ({
+  ...file,
+  isDirty:
+    file.content !== file.originalContent ||
+    file.encoding !== file.savedEncoding ||
+    file.lineEnding !== file.savedLineEnding,
+});
 
-export const useFileStore = create<FileStore>()(
-  persist(
-    (set, get) => ({
-      files: [],
-      activeFileId: null,
-      _hasHydrated: false,
+const createId = (): string =>
+  crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 
-      setHasHydrated: (state) => {
-        set({ _hasHydrated: state });
-      },
+const showInActivePane = (fileId: string | null): void => {
+  const { activePaneId, setPaneFile } = useSplitViewStore.getState();
+  setPaneFile(activePaneId, fileId);
+};
 
-      addFile: (file) => {
-        const newFile = {
+let pendingUpdates = new Map<string, string>();
+let updateFrame: number | null = null;
+
+export const useFileStore = create<FileStore>()((set, get) => {
+  const updateOne = (id: string, update: (file: FileData) => FileData) =>
+    set((state) => ({ files: state.files.map((file) => (file.id === id ? update(file) : file)) }));
+
+  return {
+    files: [],
+    activeFileId: null,
+    isHydrated: false,
+
+    hydrate: (files, activeFileId) => {
+      const active = files.find((file) => file.id === activeFileId) ?? files[0];
+      showInActivePane(active?.id ?? null);
+      set({ files, activeFileId: active?.id ?? null, isHydrated: true });
+    },
+
+    addFile: (file) => {
+      const added: FileData = {
+        ...file,
+        id: createId(),
+        revision: 0,
+        isDirty: false,
+        originalContent: file.content,
+        savedEncoding: file.encoding,
+        savedLineEnding: file.lineEnding,
+      };
+      set((state) => ({ files: [...state.files, added], activeFileId: added.id }));
+      showInActivePane(added.id);
+      return added.id;
+    },
+
+    updateFile: (id, content) => {
+      pendingUpdates.set(id, content);
+      updateFrame ??= requestAnimationFrame(() => get().flushUpdates());
+    },
+
+    flushUpdates: () => {
+      if (updateFrame !== null) cancelAnimationFrame(updateFrame);
+      updateFrame = null;
+      if (pendingUpdates.size === 0) return;
+      const updates = pendingUpdates;
+      pendingUpdates = new Map();
+      set((state) => ({
+        files: state.files.map((file) => {
+          const content = updates.get(file.id);
+          if (content === undefined || content === file.content) return file;
+          return withDirtyState({ ...file, content, lastModified: Date.now() });
+        }),
+      }));
+    },
+
+    removeFile: (id) => {
+      pendingUpdates.delete(id);
+      const { files, activeFileId } = get();
+      const index = files.findIndex((file) => file.id === id);
+      const remaining = files.filter((file) => file.id !== id);
+      const neighbor = remaining[Math.min(index, remaining.length - 1)]?.id ?? null;
+      const nextActiveId = activeFileId === id ? neighbor : activeFileId;
+      set({ files: remaining, activeFileId: nextActiveId });
+      useSplitViewStore.getState().replaceFile(id, nextActiveId);
+    },
+
+    setActiveFileId: (id) => {
+      set({ activeFileId: id });
+      showInActivePane(id);
+    },
+
+    getActiveFile: () => {
+      const { files, activeFileId } = get();
+      return files.find((file) => file.id === activeFileId);
+    },
+
+    markAsSaved: (id, saved) =>
+      updateOne(id, (file) =>
+        withDirtyState({
           ...file,
-          id:
-            typeof crypto !== 'undefined' && crypto.randomUUID
-              ? crypto.randomUUID()
-              : `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
-          isDirty: false,
-          originalContent: file.content,
+          name: saved.name ?? file.name,
+          originalContent: saved.content,
           savedEncoding: file.encoding,
           savedLineEnding: file.lineEnding,
+          diskModified: saved.diskModified ?? file.diskModified,
+        })
+      ),
+
+    setFileFormat: (id, format) => updateOne(id, (file) => withDirtyState({ ...file, ...format })),
+
+    reloadFile: (id, reloaded) => {
+      pendingUpdates.delete(id);
+      updateOne(id, (file) => {
+        const next = { ...file, ...reloaded };
+        return {
+          ...next,
+          revision: file.revision + 1,
+          originalContent: next.content,
+          savedEncoding: next.encoding,
+          savedLineEnding: next.lineEnding,
+          isDirty: false,
         };
-        set((state) => ({
-          files: [...state.files, newFile],
-          activeFileId: newFile.id,
-        }));
-        return newFile.id;
-      },
+      });
+    },
 
-      updateFile: (id, content) => {
-        pendingUpdates.set(id, content);
+    renameFile: (id, name) =>
+      updateOne(id, (file) => ({ ...file, name, lastModified: Date.now() })),
 
-        if (updateRafId !== null) return;
-
-        updateRafId = requestAnimationFrame(() => get().flushUpdates());
-      },
-
-      flushUpdates: () => {
-        if (updateRafId !== null) cancelAnimationFrame(updateRafId);
-        updateRafId = null;
-        if (pendingUpdates.size === 0) return;
-        const updates = pendingUpdates;
-        pendingUpdates = new Map();
-
-        set((state) => ({
-          files: state.files.map((file) => {
-            const newContent = updates.get(file.id);
-            if (newContent === undefined || newContent === file.content) return file;
-
-            const updated = { ...file, content: newContent, lastModified: Date.now() };
-            return { ...updated, isDirty: isFileDirty(updated) };
-          }),
-        }));
-      },
-
-      removeFile: (id) => {
-        useSplitViewStore.getState().clearFileFromPanes(id);
-        pendingUpdates.delete(id);
-        set((state) => {
-          const index = state.files.findIndex((file) => file.id === id);
-          const files = state.files.filter((file) => file.id !== id);
-          const neighbor = files[Math.min(index, files.length - 1)];
-          return {
-            files,
-            activeFileId: state.activeFileId === id ? (neighbor?.id ?? null) : state.activeFileId,
-          };
-        });
-      },
-
-      setActiveFileId: (id) => {
-        set({ activeFileId: id });
-      },
-
-      getActiveFile: () => {
-        const { files, activeFileId } = get();
-        return files.find((file) => file.id === activeFileId);
-      },
-
-      markAsSaved: (id, saved) => {
-        set((state) => ({
-          files: state.files.map((file) => {
-            if (file.id !== id) return file;
-            const updated = {
-              ...file,
-              name: saved?.name ?? file.name,
-              originalContent: saved?.content ?? file.content,
-              savedEncoding: file.encoding,
-              savedLineEnding: file.lineEnding,
-              diskModified: saved?.diskModified ?? file.diskModified,
-            };
-            return { ...updated, isDirty: isFileDirty(updated) };
-          }),
-        }));
-      },
-
-      setFileFormat: (id, format) => {
-        set((state) => ({
-          files: state.files.map((file) => {
-            if (file.id !== id) return file;
-            const updated = { ...file, ...format };
-            return { ...updated, isDirty: isFileDirty(updated) };
-          }),
-        }));
-      },
-
-      reloadFile: (id, reloaded) => {
-        pendingUpdates.delete(id);
-        set((state) => ({
-          files: state.files.map((file) =>
-            file.id === id
-              ? {
-                  ...file,
-                  ...reloaded,
-                  id,
-                  originalContent: reloaded.content,
-                  savedEncoding: reloaded.encoding ?? file.encoding,
-                  savedLineEnding: reloaded.lineEnding ?? file.lineEnding,
-                  isDirty: false,
-                }
-              : file
-          ),
-        }));
-      },
-
-      renameFile: (id, name) => {
-        set((state) => ({
-          files: state.files.map((file) =>
-            file.id === id ? { ...file, name, lastModified: Date.now() } : file
-          ),
-        }));
-      },
-
-      reorderFiles: (fromIndex, toIndex) => {
-        set((state) => {
-          const { files } = state;
-          if (
-            fromIndex < 0 ||
-            fromIndex >= files.length ||
-            toIndex < 0 ||
-            toIndex >= files.length ||
-            fromIndex === toIndex
-          ) {
-            return state;
-          }
-          return { files: reorderArray(files, fromIndex, toIndex) };
-        });
-      },
-    }),
-    {
-      name: 'zen-editor-files',
-      storage: createSafeStorage(),
-      partialize: (state) => ({
-        files: state.files,
-        activeFileId: state.activeFileId,
+    reorderFiles: (fromIndex, toIndex) =>
+      set((state) => {
+        const files = [...state.files];
+        if (!files[fromIndex] || !files[toIndex] || fromIndex === toIndex) return state;
+        files.splice(toIndex, 0, ...files.splice(fromIndex, 1));
+        return { files };
       }),
-      onRehydrateStorage: () => (state) => {
-        state?.setHasHydrated(true);
-      },
-    }
-  )
-);
+  };
+});

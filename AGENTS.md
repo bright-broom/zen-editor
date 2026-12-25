@@ -19,7 +19,7 @@ Read before coding:
 4. Use absolute imports (`@/`)
 5. Use arrow functions
 6. Use `safeLocalStorageGet` / `safeLocalStorageSet` instead of direct `localStorage`
-7. Use custom hooks (`useMounted`, `useGlobalKeydown`) over standard APIs
+7. Use the custom hook (`useGlobalKeydown`) over standard APIs for shortcuts
 8. No unnecessary comments
 
 ## Before Commit

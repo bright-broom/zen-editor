@@ -4,19 +4,19 @@
   "compatibility_date": "2026-12-07",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
   },
   "routes": [
     {
       "pattern": "zen-editor.brightbroom.dpdns.org",
-      "custom_domain": true
-    }
+      "custom_domain": true,
+    },
   ],
   "observability": {
     "enabled": true,
     "traces": {
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   "env": {
     "staging": {
@@ -24,15 +24,15 @@
       "routes": [
         {
           "pattern": "zen-editor-staging.brightbroom.dpdns.org",
-          "custom_domain": true
-        }
+          "custom_domain": true,
+        },
       ],
       "observability": {
         "enabled": true,
         "traces": {
-          "enabled": true
-        }
-      }
-    }
-  }
+          "enabled": true,
+        },
+      },
+    },
+  },
 }

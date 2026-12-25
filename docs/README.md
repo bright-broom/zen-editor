@@ -33,10 +33,10 @@ docs/
 
 ### コンポーネント
 
-| ドキュメント                                       | 説明                               |
-| -------------------------------------------------- | ---------------------------------- |
-| [エディタ](./components/editor.md)                 | Monaco Editor 統合、設定、検索機能 |
-| [UI コンポーネント](./components/ui-components.md) | ボタン、ダイアログ、フォーム要素   |
+| ドキュメント                                       | 説明                           |
+| -------------------------------------------------- | ------------------------------ |
+| [エディタ](./components/editor.md)                 | 画面の構成、操作の追加、検索   |
+| [UI コンポーネント](./components/ui-components.md) | 配色、共通部品、スマホの注意点 |
 
 ### AI エージェント向け
 
@@ -57,26 +57,26 @@ docs/
 
 ## 技術スタック
 
-| カテゴリ       | 技術                           |
-| -------------- | ------------------------------ |
-| フレームワーク | Next.js 15 (App Router)        |
-| 言語           | TypeScript 5.9 (Strict)        |
-| 状態管理       | Zustand                        |
-| UI ライブラリ  | shadcn/ui + Radix UI           |
-| エディタ       | Monaco Editor                  |
-| スタイリング   | Tailwind CSS                   |
-| 国際化         | i18next + react-i18next        |
-| テスト         | Vitest + React Testing Library |
-| CI/CD          | GitHub Actions                 |
-| コード品質     | ESLint, Prettier, Husky        |
+| カテゴリ       | 技術                    |
+| -------------- | ----------------------- |
+| フレームワーク | React 18 + Vite 8       |
+| 言語           | TypeScript 5.9 (Strict) |
+| 状態管理       | Zustand                 |
+| UI ライブラリ  | shadcn/ui + Radix UI    |
+| エディタ       | Monaco Editor           |
+| スタイリング   | Tailwind CSS            |
+| 国際化         | i18next + react-i18next |
+| テスト         | Vitest、Playwright      |
+| CI/CD          | GitHub Actions          |
+| コード品質     | Oxlint, Oxfmt, Husky    |
 
 ## 開発コマンド
 
 ```bash
 npm run dev           # 開発サーバー起動
 npm run build         # プロダクションビルド
-npm run lint          # ESLint チェック
-npm run format        # Prettier フォーマット
+npm run lint          # Oxlint チェック
+npm run format        # Oxfmt フォーマット
 npm run test          # テスト実行（watch）
 npm run test:run      # テスト実行（1回）
 npm run test:coverage # カバレッジレポート

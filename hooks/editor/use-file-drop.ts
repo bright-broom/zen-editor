@@ -1,5 +1,3 @@
-'use client';
-
 import { useCallback, useState, type DragEvent } from 'react';
 import { useFileOperations, type OpenSource } from '@/hooks/editor/use-file-operations';
 import type { EditorFileHandle } from '@/lib/utils/editor/file-handles';

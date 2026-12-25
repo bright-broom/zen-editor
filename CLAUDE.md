@@ -19,7 +19,7 @@
 4. 絶対インポート (`@/`) を使用
 5. アロー関数を使用
 6. `localStorage` に代わり `safeLocalStorageGet` / `safeLocalStorageSet` を使用
-7. マウント判定やショートカットには標準APIではなくカスタムフック（`useMounted`, `useGlobalKeydown`）を使用
+7. ショートカットには標準APIではなくカスタムフック（`useGlobalKeydown`）を使用
 8. 不要なコメント禁止
 
 ## コミット前

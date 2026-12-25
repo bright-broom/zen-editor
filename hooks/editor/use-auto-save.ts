@@ -1,7 +1,5 @@
-'use client';
-
 import { useEffect } from 'react';
-import { useEditorStore } from '@/lib/store';
+import { useEditorStore } from '@/lib/store/editor-settings-store';
 import { useFileStore } from '@/lib/store/file-store';
 import { encodeText } from '@/lib/utils/editor/encoding';
 import {
@@ -38,7 +36,7 @@ const saveDirtyFiles = async () => {
 export const useAutoSave = () => {
   const enabled = useEditorStore((state) => state.settings.autoSaveToDisk);
   const interval = useEditorStore((state) => state.settings.autoSaveInterval);
-  const hasHydrated = useFileStore((state) => state._hasHydrated);
+  const hasHydrated = useFileStore((state) => state.isHydrated);
   const fileIds = useFileStore((state) => state.files.map((file) => file.id).join(','));
 
   useEffect(() => {

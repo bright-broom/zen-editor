@@ -1,16 +1,4 @@
-/**
- * テーマモジュール
- * カスタムテーマとユーティリティのエクスポート
- */
-
-// 型定義
-export type { EditorTheme } from './types';
-
-// ユーティリティ
-export {
-  CUSTOM_THEMES,
-  getThemeById,
-  getLightThemes,
-  getDarkThemes,
-  DEFAULT_EDITOR_COLORS,
-} from './utils';
+export type { EditorColors, EditorTheme } from './types';
+export { DARK_THEMES } from './dark-themes';
+export { LIGHT_THEMES } from './light-themes';
+export { CUSTOM_THEMES, DEFAULT_EDITOR_COLORS, getThemeById } from './utils';

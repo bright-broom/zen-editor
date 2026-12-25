@@ -13,7 +13,7 @@ Zen Editor を PWA として Microsoft Store へ公開するための手順書�
 | ストア用 PNG スクリーンショット (`1280x720`, `540x960`)           | 準備済み | `public/screenshot-wide.png`, `public/screenshot-narrow.png` |
 | Service Worker（オフラインキャッシュ + `SKIP_WAITING`）           | 準備済み | `public/sw.js`                                               |
 | Windows File Handling API (`window.launchQueue`) & ショートカット | 準備済み | `src/App.tsx`                                                |
-| プライバシーポリシー（日英併記）                                  | 準備済み | `https://zen-editor.brightbroom.dpdns.org/privacy.html`                 |
+| プライバシーポリシー（日英併記）                                  | 準備済み | `https://zen-editor.brightbroom.dpdns.org/privacy.html`      |
 | HTTPS + セキュリティヘッダー（CSP / HSTS / `X-Frame-Options`）    | 準備済み | `public/_headers`, `wrangler.jsonc`                          |
 
 ---
@@ -37,10 +37,10 @@ Zen Editor を PWA として Microsoft Store へ公開するための手順書�
 
 #### 1.0.1.0 で起きた不具合（再発防止）
 
-| 症状 | 原因 |
-| --- | --- |
-| Store からのインストールが必ず `0x80073D2F` で失敗する | `runFullTrust` が未宣言（Edge をホストにするアプリでは必須） |
-| インストールできても起動しない | 起動引数が Edge の期待する形と違う（`--app-id` と `--ip-edge-aumid` がない、`--app-fallback-url` ではなく `--app-url` を指定） |
+| 症状                                                   | 原因                                                                                                                           |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Store からのインストールが必ず `0x80073D2F` で失敗する | `runFullTrust` が未宣言（Edge をホストにするアプリでは必須）                                                                   |
+| インストールできても起動しない                         | 起動引数が Edge の期待する形と違う（`--app-id` と `--ip-edge-aumid` がない、`--app-fallback-url` ではなく `--app-url` を指定） |
 
 `--app-id` は `manifest.json` の `id` から決まる。`id` や公開 URL を変えたら計算し直すこと（計算方法はワークフロー内のコメントを参照）。
 

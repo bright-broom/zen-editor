@@ -6,9 +6,12 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'"
     />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1f1f" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b2028" />
     <title>Zen Editor - 無料オンラインテキストエディタ | Free Online Text Editor</title>
     <meta
       name="description"
@@ -73,7 +76,7 @@
             },
             "screenshot": "https://zen-editor.brightbroom.dpdns.org/screenshot-wide.png",
             "downloadUrl": "https://apps.microsoft.com/detail/9PLMJK1G39N2",
-            "softwareVersion": "1.1.0",
+            "softwareVersion": "1.2.0",
             "author": {
               "@type": "Organization",
               "name": "Zen Editor Team"
@@ -104,16 +107,5 @@
   <body class="h-full w-full max-w-full overflow-hidden">
     <div id="root" class="h-full w-full"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      if (
-        'serviceWorker' in navigator &&
-        location.hostname !== 'localhost' &&
-        location.hostname !== '127.0.0.1'
-      ) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
-        });
-      }
-    </script>
   </body>
 </html>

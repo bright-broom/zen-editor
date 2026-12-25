@@ -27,12 +27,7 @@ export const ja = {
   },
   settings: {
     title: '設定',
-    actions: {
-      save: '保存',
-      reset: 'リセット',
-      saved: '設定を保存しました',
-      resetDone: '設定をリセットしました',
-    },
+    reset: '初期設定に戻す',
     general: {
       title: '一般',
       language: {
@@ -89,7 +84,7 @@ common.close; // 閉じる
 
 // 設定画面
 settings.title; // 設定
-settings.actions.save; // 保存
+settings.reset; // 初期設定に戻す
 settings.general.title; // 一般
 settings.general.language.label; // 言語
 settings.appearance.font.family; // フォント名
@@ -97,9 +92,9 @@ settings.file.encoding.options.utf - 8; // UTF-8 の説明
 
 // 検索
 search.title; // 検索・置換
-search.options.caseSensitive; // 大文字小文字を区別
-search.actions.search; // 検索
-search.errors.emptyQuery; // 検索文字列が空です
+search.options.isCaseSensitive; // 大文字小文字を区別
+search.replace; // 置換
+search.errors.invalid; // 正規表現の書き方が正しくありません
 ```
 
 ## 使用方法
@@ -115,7 +110,7 @@ export function MyComponent() {
   return (
     <div>
       <h1>{t('settings.title')}</h1>
-      <Button>{t('settings.actions.save')}</Button>
+      <Button>{t('settings.reset')}</Button>
     </div>
   );
 }

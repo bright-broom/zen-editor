@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { useFileStore } from '@/lib/store/file-store';
+import { useSplitViewStore } from '@/lib/store/split-view-store';
 
 describe('FileStore', () => {
   beforeEach(() => {
@@ -7,7 +8,7 @@ describe('FileStore', () => {
     useFileStore.setState({
       files: [],
       activeFileId: null,
-      _hasHydrated: false,
+      isHydrated: false,
     });
   });
 
@@ -28,7 +29,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -41,7 +41,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -52,7 +51,6 @@ describe('FileStore', () => {
       useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -63,7 +61,6 @@ describe('FileStore', () => {
       useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -76,7 +73,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -90,7 +86,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -104,7 +99,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -122,7 +116,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: initialTime,
       });
 
@@ -139,7 +132,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -152,7 +144,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -165,14 +156,12 @@ describe('FileStore', () => {
       const fileId1 = useFileStore.getState().addFile({
         name: 'test1.txt',
         content: 'Hello',
-        path: '/test1.txt',
         lastModified: Date.now(),
       });
 
       const fileId2 = useFileStore.getState().addFile({
         name: 'test2.txt',
         content: 'World',
-        path: '/test2.txt',
         lastModified: Date.now(),
       });
 
@@ -187,14 +176,12 @@ describe('FileStore', () => {
       const fileId1 = useFileStore.getState().addFile({
         name: 'test1.txt',
         content: 'Hello',
-        path: '/test1.txt',
         lastModified: Date.now(),
       });
 
       useFileStore.getState().addFile({
         name: 'test2.txt',
         content: 'World',
-        path: '/test2.txt',
         lastModified: Date.now(),
       });
 
@@ -209,7 +196,6 @@ describe('FileStore', () => {
       useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -230,7 +216,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -238,7 +223,7 @@ describe('FileStore', () => {
       vi.runAllTimers();
       expect(useFileStore.getState().files[0].isDirty).toBe(true);
 
-      useFileStore.getState().markAsSaved(fileId);
+      useFileStore.getState().markAsSaved(fileId, { content: 'Changed' });
 
       expect(useFileStore.getState().files[0].isDirty).toBe(false);
       expect(useFileStore.getState().files[0].originalContent).toBe('Changed');
@@ -250,7 +235,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: Date.now(),
       });
 
@@ -264,7 +248,6 @@ describe('FileStore', () => {
       const fileId = useFileStore.getState().addFile({
         name: 'test.txt',
         content: 'Hello World',
-        path: '/test.txt',
         lastModified: initialTime,
       });
 
@@ -275,11 +258,35 @@ describe('FileStore', () => {
     });
   });
 
-  describe('setHasHydrated', () => {
-    it('hydration状態を設定できる', () => {
-      useFileStore.getState().setHasHydrated(true);
+  describe('hydrate', () => {
+    it('保存しておいたファイルと選択中のタブを復元する', () => {
+      const id = useFileStore.getState().addFile({ name: 'a.txt', content: 'a', lastModified: 0 });
+      const { files } = useFileStore.getState();
+      useFileStore.setState({ files: [], activeFileId: null });
 
-      expect(useFileStore.getState()._hasHydrated).toBe(true);
+      useFileStore.getState().hydrate(files, id);
+
+      expect(useFileStore.getState()).toMatchObject({ files, activeFileId: id, isHydrated: true });
+      expect(useSplitViewStore.getState().getActiveLeaf().fileId).toBe(id);
+    });
+
+    it('選択中のタブが見つからなければ先頭を選ぶ', () => {
+      const id = useFileStore.getState().addFile({ name: 'a.txt', content: 'a', lastModified: 0 });
+      useFileStore.getState().hydrate(useFileStore.getState().files, 'missing');
+      expect(useFileStore.getState().activeFileId).toBe(id);
+    });
+  });
+
+  describe('reorderFiles', () => {
+    it('範囲外の移動は無視し、範囲内なら並べ替える', () => {
+      ['a', 'b', 'c'].forEach((name) =>
+        useFileStore.getState().addFile({ name, content: '', lastModified: 0 })
+      );
+      const getNames = () => useFileStore.getState().files.map((file) => file.name);
+      useFileStore.getState().reorderFiles(0, 5);
+      expect(getNames()).toEqual(['a', 'b', 'c']);
+      useFileStore.getState().reorderFiles(0, 2);
+      expect(getNames()).toEqual(['b', 'c', 'a']);
     });
   });
 
@@ -288,7 +295,6 @@ describe('FileStore', () => {
       useFileStore.getState().addFile({
         name,
         content: 'a',
-        path: '',
         lastModified: 0,
         encoding: 'utf-8',
         lineEnding: 'lf',
@@ -298,7 +304,7 @@ describe('FileStore', () => {
       const id = add('a.txt');
       useFileStore.getState().setFileFormat(id, { encoding: 'shift-jis' });
       expect(useFileStore.getState().files[0].isDirty).toBe(true);
-      useFileStore.getState().markAsSaved(id);
+      useFileStore.getState().markAsSaved(id, { content: 'a' });
       expect(useFileStore.getState().files[0].isDirty).toBe(false);
     });
 
@@ -321,13 +327,19 @@ describe('FileStore', () => {
       const id = add('a.txt');
       add('b.txt');
       useFileStore.getState().updateFile(id, 'local');
-      useFileStore.getState().reloadFile(id, { content: 'disk', encoding: 'euc-jp' });
+      useFileStore.getState().reloadFile(id, {
+        name: 'a.txt',
+        content: 'disk',
+        lastModified: 0,
+        encoding: 'euc-jp',
+      });
       vi.runAllTimers();
       expect(useFileStore.getState().files[0]).toMatchObject({
         content: 'disk',
         originalContent: 'disk',
         savedEncoding: 'euc-jp',
         isDirty: false,
+        revision: 1,
       });
     });
 

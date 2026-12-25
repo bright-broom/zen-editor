@@ -1,73 +1,50 @@
 import { create } from 'zustand';
-import { getNextIndex, getPrevIndex } from '@/lib/utils';
+import type { SearchErrorKey, SearchMatch, SearchOptions } from '@/lib/editor/search';
 
-export interface SearchMatch {
-  lineNumber: number;
-  startIndex: number;
-  endIndex: number;
-  text: string;
-}
-
-interface SearchStore {
+interface SearchStore extends SearchOptions {
   isOpen: boolean;
-  searchTerm: string;
-  replaceText: string;
-  isRegex: boolean;
-  isCaseSensitive: boolean;
-  isWholeWord: boolean;
+  isReplaceOpen: boolean;
+  focusRequest: number;
+  query: string;
+  replacement: string;
   matches: SearchMatch[];
-  currentMatchIndex: number;
-  setIsOpen: (isOpen: boolean) => void;
-  setSearchTerm: (term: string) => void;
-  setReplaceText: (text: string) => void;
-  setIsRegex: (isRegex: boolean) => void;
-  setIsCaseSensitive: (isCaseSensitive: boolean) => void;
-  setIsWholeWord: (isWholeWord: boolean) => void;
-  setMatches: (matches: SearchMatch[]) => void;
-  setCurrentMatchIndex: (index: number) => void;
-  nextMatch: () => void;
-  previousMatch: () => void;
-  reset: () => void;
+  currentIndex: number;
+  errorKey: SearchErrorKey | null;
+  open: (options?: { query?: string; replace?: boolean }) => void;
+  close: () => void;
+  update: (
+    state: Partial<Pick<SearchStore, 'query' | 'replacement' | 'isReplaceOpen'> & SearchOptions>
+  ) => void;
+  setResults: (
+    results: Pick<SearchStore, 'matches' | 'currentIndex'> & { errorKey?: SearchErrorKey | null }
+  ) => void;
 }
 
-export const useSearchStore = create<SearchStore>((set, get) => ({
+export const useSearchStore = create<SearchStore>((set) => ({
   isOpen: false,
-  searchTerm: '',
-  replaceText: '',
+  isReplaceOpen: false,
+  focusRequest: 0,
+  query: '',
+  replacement: '',
   isRegex: false,
   isCaseSensitive: false,
   isWholeWord: false,
   matches: [],
-  currentMatchIndex: -1,
+  currentIndex: -1,
+  errorKey: null,
 
-  setIsOpen: (isOpen) => set({ isOpen }),
-  setSearchTerm: (term) => set({ searchTerm: term }),
-  setReplaceText: (text) => set({ replaceText: text }),
-  setIsRegex: (isRegex) => set({ isRegex }),
-  setIsCaseSensitive: (isCaseSensitive) => set({ isCaseSensitive }),
-  setIsWholeWord: (isWholeWord) => set({ isWholeWord }),
-  setMatches: (matches) => set({ matches }),
-  setCurrentMatchIndex: (index) => set({ currentMatchIndex: index }),
+  open: ({ query, replace } = {}) =>
+    set((state) => ({
+      isOpen: true,
+      isReplaceOpen: replace ?? state.isReplaceOpen,
+      focusRequest: state.focusRequest + 1,
+      query: query || state.query,
+    })),
 
-  nextMatch: () => {
-    const { matches, currentMatchIndex } = get();
-    if (matches.length === 0) return;
+  close: () => set({ isOpen: false, matches: [], currentIndex: -1, errorKey: null }),
 
-    set({ currentMatchIndex: getNextIndex(currentMatchIndex, matches.length) });
-  },
+  update: (state) => set(state),
 
-  previousMatch: () => {
-    const { matches, currentMatchIndex } = get();
-    if (matches.length === 0) return;
-
-    set({ currentMatchIndex: getPrevIndex(currentMatchIndex, matches.length) });
-  },
-
-  reset: () =>
-    set({
-      searchTerm: '',
-      replaceText: '',
-      matches: [],
-      currentMatchIndex: -1,
-    }),
+  setResults: ({ matches, currentIndex, errorKey = null }) =>
+    set({ matches, currentIndex, errorKey }),
 }));

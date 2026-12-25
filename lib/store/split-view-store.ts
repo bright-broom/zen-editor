@@ -1,11 +1,9 @@
-'use client';
-
 import { create } from 'zustand';
-import { clamp } from '@/lib/utils';
+import { clamp } from '@/lib/utils/math';
 
 export type SplitDirection = 'horizontal' | 'vertical';
 
-interface PaneLeaf {
+export interface PaneLeaf {
   type: 'leaf';
   id: string;
   fileId: string | null;
@@ -22,187 +20,124 @@ export interface PaneSplit {
 
 export type PaneNode = PaneLeaf | PaneSplit;
 
-const DEFAULT_SPLIT_RATIO = 0.5;
 const MIN_RATIO = 0.2;
 const MAX_RATIO = 0.8;
 const INITIAL_PANE_ID = 'pane-initial';
 
-let idCounter = 0;
 const generateId = (prefix: string): string =>
-  `${prefix}-${++idCounter}-${Math.random().toString(36).slice(2, 6)}`;
+  `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 
-const createLeaf = (fileId: string | null = null, id?: string): PaneLeaf => ({
-  type: 'leaf',
-  id: id ?? generateId('pane'),
-  fileId,
-});
-
-const createSplit = (
-  direction: SplitDirection,
-  first: PaneNode,
-  second: PaneNode,
-  ratio = DEFAULT_SPLIT_RATIO
-): PaneSplit => ({
-  type: 'split',
-  id: generateId('split'),
-  direction,
-  ratio,
-  first,
-  second,
-});
-
-const mapTree = (node: PaneNode, fn: (n: PaneNode) => PaneNode): PaneNode => {
-  const result = fn(node);
-  if (result.type === 'split') {
-    return {
-      ...result,
-      first: mapTree(result.first, fn),
-      second: mapTree(result.second, fn),
-    };
-  }
-  return result;
+const mapNodes = (node: PaneNode, update: (node: PaneNode) => PaneNode): PaneNode => {
+  const updated = update(node);
+  if (updated.type === 'leaf') return updated;
+  return {
+    ...updated,
+    first: mapNodes(updated.first, update),
+    second: mapNodes(updated.second, update),
+  };
 };
 
-const findNode = (root: PaneNode, id: string): PaneNode | null => {
-  if (root.id === id) return root;
-  if (root.type === 'split') {
-    return findNode(root.first, id) ?? findNode(root.second, id);
-  }
-  return null;
+const replaceNode = (node: PaneNode, id: string, replacement: PaneNode): PaneNode => {
+  if (node.id === id) return replacement;
+  if (node.type === 'leaf') return node;
+  return {
+    ...node,
+    first: replaceNode(node.first, id, replacement),
+    second: replaceNode(node.second, id, replacement),
+  };
 };
 
-const findParent = (root: PaneNode, targetId: string): PaneSplit | null => {
-  if (root.type !== 'split') return null;
-  if (root.first.id === targetId || root.second.id === targetId) return root;
-  return findParent(root.first, targetId) ?? findParent(root.second, targetId);
+const findParent = (node: PaneNode, id: string): PaneSplit | null => {
+  if (node.type === 'leaf') return null;
+  if (node.first.id === id || node.second.id === id) return node;
+  return findParent(node.first, id) ?? findParent(node.second, id);
 };
 
-const replaceNode = (root: PaneNode, targetId: string, replacement: PaneNode): PaneNode => {
-  if (root.id === targetId) return replacement;
-  if (root.type === 'split') {
-    return {
-      ...root,
-      first: replaceNode(root.first, targetId, replacement),
-      second: replaceNode(root.second, targetId, replacement),
-    };
-  }
-  return root;
-};
-
-const countLeaves = (node: PaneNode): number =>
-  node.type === 'leaf' ? 1 : countLeaves(node.first) + countLeaves(node.second);
-
-const getFirstLeaf = (node: PaneNode): PaneLeaf =>
-  node.type === 'leaf' ? node : getFirstLeaf(node.first);
-
-const getAllLeaves = (node: PaneNode): PaneLeaf[] => {
-  if (node.type === 'leaf') return [node];
-  return [...getAllLeaves(node.first), ...getAllLeaves(node.second)];
-};
+export const getLeaves = (node: PaneNode): PaneLeaf[] =>
+  node.type === 'leaf' ? [node] : [...getLeaves(node.first), ...getLeaves(node.second)];
 
 interface SplitViewState {
   root: PaneNode;
   activePaneId: string;
-
-  splitPane: (
-    paneId: string,
-    direction: SplitDirection,
-    newFileId?: string | null
-  ) => string | null;
+  splitActive: (direction: SplitDirection) => string;
   closePane: (paneId: string) => void;
+  closeSplit: () => void;
   setRatio: (splitId: string, ratio: number) => void;
   setPaneFile: (paneId: string, fileId: string | null) => void;
   setActivePane: (paneId: string) => void;
-  reset: () => void;
-  splitActive: (direction: SplitDirection, newFileId?: string | null) => string | null;
-  clearFileFromPanes: (fileId: string) => void;
-
-  isSplit: () => boolean;
-  getPaneCount: () => number;
-  getLeaves: () => PaneLeaf[];
+  replaceFile: (fileId: string, nextFileId: string | null) => void;
+  getActiveLeaf: () => PaneLeaf;
 }
 
-const createInitialState = () => ({
-  root: createLeaf(null, INITIAL_PANE_ID) as PaneNode,
-  activePaneId: INITIAL_PANE_ID,
-});
-
 export const useSplitViewStore = create<SplitViewState>((set, get) => ({
-  ...createInitialState(),
+  root: { type: 'leaf', id: INITIAL_PANE_ID, fileId: null },
+  activePaneId: INITIAL_PANE_ID,
 
-  splitPane: (paneId, direction, newFileId = null) => {
-    const { root } = get();
-    const targetPane = findNode(root, paneId);
-
-    if (!targetPane || targetPane.type !== 'leaf') {
-      return null;
-    }
-
-    const newLeaf = createLeaf(newFileId);
-    const newSplit = createSplit(direction, targetPane, newLeaf);
-    const newRoot = replaceNode(root, paneId, newSplit);
-
-    set({ root: newRoot, activePaneId: newLeaf.id });
-    return newLeaf.id;
+  splitActive: (direction) => {
+    const active = get().getActiveLeaf();
+    const pane: PaneLeaf = { ...active, id: generateId('pane') };
+    const split: PaneSplit = {
+      type: 'split',
+      id: generateId('split'),
+      direction,
+      ratio: 0.5,
+      first: active,
+      second: pane,
+    };
+    set((state) => ({
+      root: replaceNode(state.root, active.id, split),
+      activePaneId: pane.id,
+    }));
+    return pane.id;
   },
 
   closePane: (paneId) => {
     const { root, activePaneId } = get();
-    if (countLeaves(root) <= 1) return;
-
     const parent = findParent(root, paneId);
     if (!parent) return;
-
     const sibling = parent.first.id === paneId ? parent.second : parent.first;
-    const newRoot = replaceNode(root, parent.id, sibling);
-    const newActiveId = paneId === activePaneId ? getFirstLeaf(sibling).id : activePaneId;
-
-    set({ root: newRoot, activePaneId: newActiveId });
+    set({
+      root: replaceNode(root, parent.id, sibling),
+      activePaneId: activePaneId === paneId ? getLeaves(sibling)[0].id : activePaneId,
+    });
   },
 
-  setRatio: (splitId, ratio) => {
-    const clamped = clamp(ratio, MIN_RATIO, MAX_RATIO);
+  closeSplit: () => {
+    const active = get().getActiveLeaf();
+    set({ root: active, activePaneId: active.id });
+  },
+
+  setRatio: (splitId, ratio) =>
     set((state) => ({
-      root: mapTree(state.root, (node) =>
-        node.id === splitId && node.type === 'split' ? { ...node, ratio: clamped } : node
+      root: mapNodes(state.root, (node) =>
+        node.type === 'split' && node.id === splitId
+          ? { ...node, ratio: clamp(ratio, MIN_RATIO, MAX_RATIO) }
+          : node
       ),
-    }));
-  },
+    })),
 
-  setPaneFile: (paneId, fileId) => {
+  setPaneFile: (paneId, fileId) =>
     set((state) => ({
-      root: mapTree(state.root, (node) =>
-        node.id === paneId && node.type === 'leaf' ? { ...node, fileId } : node
+      root: mapNodes(state.root, (node) =>
+        node.type === 'leaf' && node.id === paneId ? { ...node, fileId } : node
       ),
-    }));
-  },
+    })),
 
   setActivePane: (paneId) => {
-    if (findNode(get().root, paneId)) {
-      set({ activePaneId: paneId });
-    }
+    if (getLeaves(get().root).some((leaf) => leaf.id === paneId)) set({ activePaneId: paneId });
   },
 
-  reset: () => {
-    idCounter = 0;
-    set(createInitialState());
-  },
-
-  clearFileFromPanes: (fileId) => {
+  replaceFile: (fileId, nextFileId) =>
     set((state) => ({
-      root: mapTree(state.root, (node) =>
-        node.type === 'leaf' && node.fileId === fileId ? { ...node, fileId: null } : node
+      root: mapNodes(state.root, (node) =>
+        node.type === 'leaf' && node.fileId === fileId ? { ...node, fileId: nextFileId } : node
       ),
-    }));
-  },
+    })),
 
-  splitActive: (direction, newFileId = null) => {
-    return get().splitPane(get().activePaneId, direction, newFileId);
+  getActiveLeaf: () => {
+    const leaves = getLeaves(get().root);
+    return leaves.find((leaf) => leaf.id === get().activePaneId) ?? leaves[0];
   },
-
-  isSplit: () => get().root.type === 'split',
-  getPaneCount: () => countLeaves(get().root),
-  getLeaves: () => getAllLeaves(get().root),
 }));
 
 export const useIsSplit = () => useSplitViewStore((state) => state.root.type === 'split');
