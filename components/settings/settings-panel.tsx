@@ -125,25 +125,23 @@ export const SettingsPanel = () => {
               checked={settings.showRuler}
               onChange={update('showRuler')}
             />
-            <SelectField
-              label={t('settings.view.whitespace')}
-              value={settings.showWhitespace}
-              options={toOptions(WHITESPACE_MODES, (mode) => t(`settings.view.modes.${mode}`))}
-              onChange={update('showWhitespace')}
-            />
-            <SelectField
-              label={t('settings.view.fullWidthSpace')}
-              value={
-                settings.showFullWidthSpace === 'boundary' ? 'all' : settings.showFullWidthSpace
-              }
-              options={toOptions(
-                WHITESPACE_MODES.filter((mode) => mode !== 'boundary'),
-                (mode) => t(`settings.view.modes.${mode}`)
-              )}
-              onChange={update('showFullWidthSpace')}
-            />
           </>
         )}
+        <SelectField
+          label={t('settings.view.whitespace')}
+          value={settings.showWhitespace}
+          options={toOptions(WHITESPACE_MODES, (mode) => t(`settings.view.modes.${mode}`))}
+          onChange={update('showWhitespace')}
+        />
+        <SelectField
+          label={t('settings.view.fullWidthSpace')}
+          value={settings.showFullWidthSpace === 'boundary' ? 'all' : settings.showFullWidthSpace}
+          options={toOptions(
+            WHITESPACE_MODES.filter((mode) => mode !== 'boundary'),
+            (mode) => t(`settings.view.modes.${mode}`)
+          )}
+          onChange={update('showFullWidthSpace')}
+        />
       </Section>
 
       <ThemeSection />

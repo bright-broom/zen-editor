@@ -37,3 +37,11 @@ export const matchesShortcut = (event: KeyInput, shortcut: string): boolean => {
     matchesKey(event, key)
   );
 };
+
+export const PHONE_QUERY = '(max-width: 639px), (pointer: coarse) and (max-height: 500px)';
+export const TOUCH_QUERY = '(pointer: coarse)';
+
+export const isTouchPhone = (): boolean =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  [PHONE_QUERY, TOUCH_QUERY].every((query) => window.matchMedia(query).matches);
