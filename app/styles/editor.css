@@ -24,12 +24,13 @@
 }
 
 .native-editor {
+  position: relative;
   display: grid;
   min-height: 100%;
   min-width: 100%;
 }
 
-.native-editor > * {
+.native-editor > :not(svg) {
   grid-area: 1 / 1;
   margin: 0;
   border: 0;
@@ -42,7 +43,7 @@
   tab-size: inherit;
 }
 
-.native-editor[data-wrap='false'] > * {
+.native-editor[data-wrap='false'] > :not(svg) {
   white-space: pre;
   overflow-wrap: normal;
 }
@@ -64,4 +65,25 @@
 
 .native-editor mark {
   color: transparent;
+}
+
+.native-whitespace {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: hsl(var(--foreground) / 0.5);
+}
+
+.native-space-dots {
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+
+.native-space-boxes {
+  stroke-width: 1px;
 }

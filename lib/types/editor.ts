@@ -1,6 +1,6 @@
 import type { FileEncoding, LineEnding } from '@/lib/utils/editor/encoding';
 import { SYSTEM_FONT } from '@/lib/editor/fonts';
-import { getPlatformLineEnding } from '@/lib/utils/platform';
+import { getPlatformLineEnding, isTouchPhone } from '@/lib/utils/platform';
 
 export type WhitespaceMode = 'none' | 'boundary' | 'selection' | 'trailing' | 'all';
 
@@ -39,7 +39,7 @@ export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
   wordWrap: true,
   showLineNumbers: true,
   showRuler: false,
-  showWhitespace: 'boundary',
+  showWhitespace: isTouchPhone() ? 'all' : 'boundary',
   showFullWidthSpace: 'all',
   theme: 'system',
   language: getPreferredLanguage(),

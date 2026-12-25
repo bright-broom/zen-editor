@@ -133,3 +133,58 @@ test('再読み込みと画面の回転で内容が消えない', async ({ page 
   await page.reload();
   await expect(textarea(page)).toHaveValue('keep me');
 });
+
+test('半角と全角のスペースに印が付き、設定で消せる', async ({ page }) => {
+  const countMarks = (kind: string) =>
+    page
+      .locator(`.native-space-${kind}`)
+      .evaluate((path) => (path.getAttribute('d') ?? '').split('M').length - 1);
+  await textarea(page).tap();
+  await page.keyboard.insertText('a b  c　d\n　e');
+  await expect.poll(() => countMarks('dots')).toBe(3);
+  await expect.poll(() => countMarks('boxes')).toBe(2);
+  await page.keyboard.type(' ');
+  await expect.poll(() => countMarks('dots')).toBe(4);
+  await button(page, 'その他の操作').tap();
+  await button(page, '設定').tap();
+  await page.getByLabel('半角スペースの印').selectOption('none');
+  await page.getByLabel('全角スペースの印').selectOption('trailing');
+  await expect.poll(() => countMarks('dots')).toBe(0);
+  await expect.poll(() => countMarks('boxes')).toBe(0);
+});
+
+test('長い文書を送っても、見えている行のスペースに印が付く', async ({ page }) => {
+  await textarea(page).tap();
+  await page.keyboard.insertText(`${'a b\n\n'.repeat(1500)}終 わ　り`);
+  const isMarkVisible = () =>
+    page.locator('.native-space-boxes').evaluate((path) => {
+      const { top, bottom, width } = path.getBoundingClientRect();
+      return width > 0 && top > 0 && bottom < window.innerHeight;
+    });
+  await page.locator('.native-editor').evaluate((element) => {
+    element.parentElement?.scrollTo(0, 0);
+  });
+  await expect.poll(isMarkVisible).toBe(false);
+  await page.locator('.native-editor').evaluate((element) => {
+    const scroller = element.parentElement;
+    scroller?.scrollTo(0, scroller.scrollHeight);
+  });
+  await expect.poll(isMarkVisible).toBe(true);
+});
+
+test('以前の版の設定が残っていても、半角スペースに印が付く', async ({ page }) => {
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'zen-editor-settings',
+      JSON.stringify({
+        state: { settings: { showWhitespace: 'boundary', fontSize: 20 } },
+        version: 0,
+      })
+    )
+  );
+  await page.reload();
+  await expect(textarea(page)).toHaveCSS('font-size', '20px');
+  await textarea(page).tap();
+  await page.keyboard.insertText('a b');
+  await expect(page.locator('.native-space-dots')).toHaveAttribute('d', /^M/);
+});

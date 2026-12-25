@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { WhitespaceLayer } from '@/components/editor/whitespace-layer';
 import {
   countLines,
   getIndentEdits,
@@ -226,7 +227,7 @@ const NativeTextarea = ({ paneId, fileId }: NativeEditorProps) => {
     >
       <div className="native-editor" data-wrap={settings.wordWrap}>
         {highlights.ranges.length > 0 && <HighlightLayer text={content} {...highlights} />}
-        <div aria-hidden="true">{`${content}\n`}</div>
+        <WhitespaceLayer text={content} textareaRef={textareaRef} />
         <textarea
           ref={textareaRef}
           defaultValue={initialContent}

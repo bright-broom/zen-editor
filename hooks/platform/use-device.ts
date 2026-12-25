@@ -1,7 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
-
-const PHONE_QUERY = '(max-width: 639px), (pointer: coarse) and (max-height: 500px)';
-const TOUCH_QUERY = '(pointer: coarse)';
+import { PHONE_QUERY, TOUCH_QUERY } from '@/lib/utils/platform';
 
 const useMediaQuery = (query: string): boolean => {
   const subscribe = useCallback(
