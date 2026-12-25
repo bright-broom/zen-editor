@@ -273,10 +273,11 @@ jobs:
           Watch-Edge 15
           Save-Screen "control"
           Write-Host "--- packaged app"
-          Register-CimIndicationEvent -Query "SELECT * FROM Win32_ProcessStartTrace" -SourceIdentifier procs
+          auditpol /set /subcategory:"Process Creation" /success:enable | Out-Null
+          reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System\Audit" /v ProcessCreationIncludeCmdLine_Enabled /t REG_DWORD /d 1 /f | Out-Null
           explorer.exe "shell:AppsFolder\$family!App"
           Watch-Edge 25
-          Get-Event -SourceIdentifier procs -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "PROC $($_.SourceEventArgs.NewEvent.ProcessName) $($_.SourceEventArgs.NewEvent.ProcessID)" }
+          Get-WinEvent -FilterHashtable @{ LogName = "Security"; Id = 4688 } -MaxEvents 200 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match "pwahelper|msedge" -and $_.Message -notmatch "--type=" } | ForEach-Object { ($_.Message -split "`n" | Select-String "New Process Name|Command Line|Creator Process Name|Elevation").Line | ForEach-Object { Write-Host $_.Trim() } }
           Save-Screen "launch"
           $sample = "$PWD/msix-smoke/smoke-test.markdown"
           "# Opened from Explorer" | Set-Content $sample
