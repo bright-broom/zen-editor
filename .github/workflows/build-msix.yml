@@ -122,7 +122,7 @@ jobs:
               <Application
                 Id="App"
                 uap10:HostId="PWA"
-                uap10:Parameters="--app-url=https://zen-editor.brightbroom.dpdns.org/ --windows-store-app">
+                uap10:Parameters="--app-id=aconhekppnhlicmhkpaapagonklafkjb --app-url=https://zen-editor.brightbroom.dpdns.org/ --windows-store-app">
                 <uap:VisualElements
                   DisplayName="Zen Editor"
                   Description="Fast, distraction-free text and code editor"
@@ -255,17 +255,27 @@ jobs:
             [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
             $bitmap.Save("$shots/$name.png")
           }
+          (New-Object -ComObject Shell.Application).MinimizeAll()
           $family = powershell -NoProfile -Command "(Get-AppxPackage ToshikiSakuta.ZenEditor).PackageFamilyName"
-          Start-Process "shell:AppsFolder\$family!App"
-          Start-Sleep -Seconds 25
+          Write-Host "Family: $family"
+          function Watch-Edge($seconds) {
+            $seen = @{}
+            for ($i = 0; $i -lt $seconds * 2; $i++) {
+              Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -notmatch '--type=' -and -not $seen[$_.ProcessId] } | ForEach-Object { $seen[$_.ProcessId] = $true; Write-Host "EDGE $($_.ProcessId): $($_.CommandLine)" }
+              Start-Sleep -Milliseconds 500
+            }
+            Get-Process msedge -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { Write-Host "WINDOW: $($_.MainWindowTitle)" }
+          }
+          explorer.exe "shell:AppsFolder\$family!App"
+          Watch-Edge 25
           Save-Screen "launch"
           $sample = "$PWD/msix-smoke/smoke-test.markdown"
           "# Opened from Explorer" | Set-Content $sample
-          Start-Process $sample
-          Start-Sleep -Seconds 15
+          explorer.exe "$($sample.Replace('/', '\'))"
+          Watch-Edge 20
           Save-Screen "open-file"
-          Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -notmatch '--type=' } | ForEach-Object { $_.CommandLine }
-          Get-Process msedge -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { "WINDOW: $($_.MainWindowTitle)" }
+          powershell -NoProfile -Command "Get-AppxPackage ToshikiSakuta.ZenEditor | Format-List Name,Version,Status"
+          Get-WinEvent -LogName "Microsoft-Windows-TWinUI/Operational", "Microsoft-Windows-AppModel-Runtime/Admin" -MaxEvents 40 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match "Zen" } | Select-Object TimeCreated, Id, Message | Format-List
 
       - name: Upload smoke test screenshots
         if: always()

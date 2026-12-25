@@ -42,7 +42,7 @@ const EditorWorkspace = () => {
     if (action) window.history.replaceState({}, '', '/');
     if (action === 'new' && useFileStore.getState().getActiveFile()?.content) handleNewFile();
     if (action !== 'open') return;
-    const timer = setTimeout(
+    setTimeout(
       () =>
         toast({
           title: t('commandPalette.actions.openFile'),
@@ -54,7 +54,6 @@ const EditorWorkspace = () => {
         }),
       TOASTER_READY_DELAY_MS
     );
-    return () => clearTimeout(timer);
   }, [hasHydrated, handleNewFile, handleOpen, t, toast]);
 
   useEffect(() => {
