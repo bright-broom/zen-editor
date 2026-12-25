@@ -19,7 +19,29 @@ type SearchPattern = { regex: RegExp } | { errorKey: SearchErrorKey };
 
 export const MAX_MATCHES = 20000;
 const MAX_QUERY_LENGTH = 1000;
-const NESTED_QUANTIFIER = /\((?:[^()\\]|\\.)*[+*](?:[^()\\]|\\.)*\)(?:[+*]|\{\d+,)/;
+
+const isRepeated = (source: string, index: number): boolean =>
+  source[index] === '+' || source[index] === '*' || /^\{\d+,/.test(source.slice(index, index + 8));
+
+const hasNestedQuantifier = (source: string): boolean => {
+  const groups: boolean[] = [];
+  let isInClass = false;
+  for (let index = 0; index < source.length; index++) {
+    const char = source[index];
+    if (char === '\\') index++;
+    else if (isInClass) isInClass = char !== ']';
+    else if (char === '[') isInClass = true;
+    else if (char === '(') groups.push(false);
+    else if (char === ')') {
+      const containsQuantifier = groups.pop() ?? false;
+      if (containsQuantifier && isRepeated(source, index + 1)) return true;
+      if (containsQuantifier && groups.length > 0) groups[groups.length - 1] = true;
+    } else if (groups.length > 0 && isRepeated(source, index)) {
+      groups[groups.length - 1] = true;
+    }
+  }
+  return false;
+};
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -40,7 +62,7 @@ const addWordBoundaries = (source: string, query: string, isRegex: boolean): str
 
 export const createSearchPattern = (query: string, options: SearchOptions): SearchPattern => {
   if (query.length > MAX_QUERY_LENGTH) return { errorKey: 'search.errors.tooLong' };
-  if (options.isRegex && NESTED_QUANTIFIER.test(query)) {
+  if (options.isRegex && hasNestedQuantifier(query)) {
     return { errorKey: 'search.errors.complex' };
   }
 

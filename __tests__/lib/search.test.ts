@@ -44,6 +44,15 @@ describe('検索', () => {
     expect(search('', 'a'.repeat(1001))).toBe('search.errors.tooLong');
   });
 
+  it('入れ子の繰り返しだけを断り、よく使う正規表現は通す', () => {
+    for (const query of ['((a+))+', '(a*b)*', '(\\w+){2,}']) {
+      expect(search('', query, { isRegex: true })).toBe('search.errors.complex');
+    }
+    for (const query of ['(\\d+)-(\\d+)', '([+*])+', '(\\+)+', '(ab)+', 'a+b*']) {
+      expect(search('', query, { isRegex: true })).toEqual([]);
+    }
+  });
+
   it('カーソルより後ろの最初の一致を選び、なければ先頭に戻る', () => {
     const matches = [
       { start: 2, end: 3 },
