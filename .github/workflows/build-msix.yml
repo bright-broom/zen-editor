@@ -266,8 +266,17 @@ jobs:
             }
             Get-Process msedge -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { Write-Host "WINDOW: $($_.MainWindowTitle)" }
           }
+          powershell -NoProfile -Command "`$e = Get-AppxPackage Microsoft.MicrosoftEdge.Stable; `$e.InstallLocation; Select-String -Path (Join-Path `$e.InstallLocation 'AppxManifest.xml') -Pattern 'HostRuntime|HostId|Executable=' | ForEach-Object { `$_.Line.Trim() }"
+          $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+          Write-Host "--- control: Edge itself"
+          Start-Process $edge -ArgumentList "--no-first-run", "--no-default-browser-check", "https://zen-editor.brightbroom.dpdns.org/"
+          Watch-Edge 15
+          Save-Screen "control"
+          Write-Host "--- packaged app"
+          Register-CimIndicationEvent -Query "SELECT * FROM Win32_ProcessStartTrace" -SourceIdentifier procs
           explorer.exe "shell:AppsFolder\$family!App"
           Watch-Edge 25
+          Get-Event -SourceIdentifier procs -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "PROC $($_.SourceEventArgs.NewEvent.ProcessName) $($_.SourceEventArgs.NewEvent.ProcessID)" }
           Save-Screen "launch"
           $sample = "$PWD/msix-smoke/smoke-test.markdown"
           "# Opened from Explorer" | Set-Content $sample
