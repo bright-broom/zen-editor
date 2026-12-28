@@ -2,22 +2,22 @@
 
 iPhone・iPad・Android 版は、Web 版を Capacitor 8 で包み、ファイル操作を自作のプラグイン（`Documents`）で補っています。
 
-| 項目 | 値 |
-| --- | --- |
-| Bundle ID / Application ID | `dev.brightbroom.zeneditor` |
-| Apple ID | `6852956874` |
-| SKU | `zen-editor-ios` |
-| プライバシーポリシー | `https://zen-editor.brightbroom.dpdns.org/privacy` |
-| サポート | `https://github.com/bright-broom/zen-editor/issues` |
+| 項目                       | 値                                                  |
+| -------------------------- | --------------------------------------------------- |
+| Bundle ID / Application ID | `dev.brightbroom.zeneditor`                         |
+| Apple ID                   | `6852956874`                                        |
+| SKU                        | `zen-editor-ios`                                    |
+| プライバシーポリシー       | `https://zen-editor.brightbroom.dpdns.org/privacy`  |
+| サポート                   | `https://github.com/bright-broom/zen-editor/issues` |
 
 ## 仕組み
 
-| 部分 | ファイル |
-| --- | --- |
-| Web 側の窓口 | `lib/native/documents.ts` |
-| iOS のプラグイン | `ios/App/App/DocumentsPlugin.swift` |
-| Android のプラグイン | `android/app/src/main/java/dev/brightbroom/zeneditor/DocumentsPlugin.java` |
-| アプリ用のビルド | `npm run build:native`（紹介ページを除いてビルドし、両方のプロジェクトへ反映） |
+| 部分                 | ファイル                                                                       |
+| -------------------- | ------------------------------------------------------------------------------ |
+| Web 側の窓口         | `lib/native/documents.ts`                                                      |
+| iOS のプラグイン     | `ios/App/App/DocumentsPlugin.swift`                                            |
+| Android のプラグイン | `android/app/src/main/java/dev/brightbroom/zeneditor/DocumentsPlugin.java`     |
+| アプリ用のビルド     | `npm run build:native`（紹介ページを除いてビルドし、両方のプロジェクトへ反映） |
 
 - 開いたファイルの場所を端末が覚えるため、次に起動したあとも同じファイルへ上書き保存できる。
 - Android 版は通信の権限（`INTERNET`）を持たない。
