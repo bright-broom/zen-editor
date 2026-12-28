@@ -22,5 +22,14 @@ appId: dev.brightbroom.zeneditor
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: picker
-- tapOn: 'sample(\.md|, md.*)'
+- repeat:
+    times: 3
+    while:
+      visible: ${CANCEL}
+    commands:
+      - tapOn: 'sample(\.md|, md.*)'
+      - extendedWaitUntil:
+          notVisible: ${CANCEL}
+          timeout: 15000
+          optional: true
 - waitForAnimationToEnd
