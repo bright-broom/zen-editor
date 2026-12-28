@@ -16,6 +16,7 @@ appId: dev.brightbroom.zeneditor
 - extendedWaitUntil:
     notVisible: ${CANCEL}
     timeout: 20000
+- waitForAnimationToEnd
 - swipe:
     start: '30%,94%'
     end: '30%,94%'

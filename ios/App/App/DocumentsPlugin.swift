@@ -23,7 +23,7 @@ final class DocumentsPlugin: CAPPlugin, CAPBridgedPlugin {
     private var printJob: PrintJob?
 
     func openFiles(_ urls: [URL]) {
-        let files = urls.filter(\.isFileURL).compactMap { try? describe($0) }
+        let files = urls.filter(\.isFileURL).map { (try? describe($0)) ?? unreadable($0) }
         guard !files.isEmpty else { return }
         notifyListeners("filesOpened", data: ["files": files], retainUntilConsumed: true)
     }
@@ -143,6 +143,10 @@ final class DocumentsPlugin: CAPPlugin, CAPBridgedPlugin {
             "key": url.standardizedFileURL.path,
             "name": url.lastPathComponent.precomposedStringWithCanonicalMapping
         ]
+    }
+
+    private func unreadable(_ url: URL) -> JSObject {
+        ["token": "", "key": url.path, "name": url.lastPathComponent]
     }
 
     private func access(_ call: CAPPluginCall, write: Bool, _ body: (URL) throws -> Void) {

@@ -72,6 +72,14 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  button,
+  [role^='menuitem'],
+  [role='tab'] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: -2px;

@@ -43,16 +43,13 @@ open_file() {
 printf 'first line\n' >"$DOCUMENTS/sample.md"
 status=0
 maestro_test() { /tmp/maestro/bin/maestro --device "$UDID" test "${LABELS[@]}" --test-output-dir "$RESULTS/$1" "$NATIVE/$1.yaml"; }
-if [[ "$DEVICE" != iPad* ]]; then
-  maestro_test ios-slow-tap || status=$?
-  xcrun simctl terminate "$UDID" "$BUNDLE" || true
-fi
 if [[ "$DEVICE" != iPad* && -z "${CI:-}" ]]; then
   maestro_test ios-open || status=$?
 else
   xcrun simctl launch "$UDID" "$BUNDLE"
   sleep 10
   open_file sample.md
+  capture opened
 fi
 maestro_test ios || status=$?
 capture last
@@ -74,5 +71,6 @@ capture shot-table
 for file in "$NATIVE/samples/$LANGUAGE/"*.md; do open_file "$(basename "$file")"; done
 capture shot-edit
 /tmp/maestro/bin/maestro --device "$UDID" test "${LABELS[@]}" --test-output-dir "$RESULTS/shots" "$NATIVE/ios-screenshots.yaml" || status=$?
+[[ "$DEVICE" == iPad* ]] || maestro_test ios-slow-tap || status=$?
 capture last-shot
 exit "$status"
