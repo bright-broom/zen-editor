@@ -12,10 +12,10 @@ mkdir -p "$RESULTS"
 
 if [ "$LANGUAGE" = ja ]; then
   LOCALE=ja_JP
-  LABELS=(-e OPEN='ファイルを開く' -e BROWSE='ブラウズ' -e CONFIRM='開く' -e SAVE='保存' -e HIDE_KEYBOARD='キーボードを閉じる')
+  LABELS=(-e OPEN='ファイルを開く' -e BROWSE='ブラウズ' -e CONFIRM='開く' -e CANCEL='キャンセル' -e SAVE='保存' -e HIDE_KEYBOARD='キーボードを閉じる')
 else
   LOCALE=en_US
-  LABELS=(-e OPEN='Open file' -e BROWSE='Browse' -e CONFIRM='Open' -e SAVE='Save' -e HIDE_KEYBOARD='Hide keyboard')
+  LABELS=(-e OPEN='Open file' -e BROWSE='Browse' -e CONFIRM='Open' -e CANCEL='Cancel' -e SAVE='Save' -e HIDE_KEYBOARD='Hide keyboard')
 fi
 
 curl -fsSL "https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip" -o /tmp/maestro.zip

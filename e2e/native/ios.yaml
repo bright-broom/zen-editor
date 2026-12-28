@@ -5,7 +5,9 @@ appId: dev.brightbroom.zeneditor
     visible: ${OPEN}
     timeout: 90000
 - tapOn: ${OPEN}
-- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: ${CANCEL}
+    timeout: 60000
 - tapOn:
     text: ${BROWSE}
     optional: true
