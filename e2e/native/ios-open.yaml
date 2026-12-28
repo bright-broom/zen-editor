@@ -4,7 +4,16 @@ appId: dev.brightbroom.zeneditor
 - extendedWaitUntil:
     visible: ${OPEN}
     timeout: 90000
-- tapOn: ${OPEN}
+- repeat:
+    times: 3
+    while:
+      notVisible: ${CANCEL}
+    commands:
+      - tapOn: ${OPEN}
+      - extendedWaitUntil:
+          visible: ${CANCEL}
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible: ${CANCEL}
     timeout: 60000
