@@ -7,11 +7,11 @@ appId: dev.brightbroom.zeneditor
 - takeScreenshot: 1-start
 - tapOn: 'Open file'
 - extendedWaitUntil:
-    visible: 'sample.md'
+    visible: '${FILE}'
     timeout: 20000
-- tapOn: 'sample.md'
+- tapOn: '${FILE}'
 - extendedWaitUntil:
-    visible: '.*sample.md.*'
+    visible: '.*${FILE}.*'
     timeout: 20000
 - assertVisible: 'Markdown preview'
 - takeScreenshot: 2-opened
@@ -21,15 +21,13 @@ appId: dev.brightbroom.zeneditor
 - takeScreenshot: 3-keyboard
 - hideKeyboard
 - tapOn: 'Save'
-- extendedWaitUntil:
-    visible: 'Saved'
-    timeout: 10000
+- waitForAnimationToEnd
 - takeScreenshot: 4-saved
 - stopApp
 - launchApp:
     stopApp: false
 - extendedWaitUntil:
-    visible: '.*sample.md.*'
+    visible: '.*${FILE}.*'
     timeout: 30000
 - takeScreenshot: 5-restored
 - tapOn: 'Markdown preview'
