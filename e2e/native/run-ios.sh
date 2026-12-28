@@ -12,10 +12,10 @@ mkdir -p "$RESULTS"
 
 if [ "$LANGUAGE" = ja ]; then
   LOCALE=ja_JP
-  LABELS=(-e OPEN='ファイルを開く' -e BROWSE='ブラウズ' -e CANCEL='キャンセル' -e SAVE='保存' -e HIDE_KEYBOARD='キーボードを閉じる')
+  LABELS=(-e OPEN='ファイルを開く' -e BROWSE='ブラウズ' -e CANCEL='キャンセル' -e SAVE='保存' -e HIDE_KEYBOARD='キーボードを閉じる' -e ON_MY_IPHONE='このiPhone内')
 else
   LOCALE=en_US
-  LABELS=(-e OPEN='Open file' -e BROWSE='Browse' -e CANCEL='Cancel' -e SAVE='Save' -e HIDE_KEYBOARD='Hide keyboard')
+  LABELS=(-e OPEN='Open file' -e BROWSE='Browse' -e CANCEL='Cancel' -e SAVE='Save' -e HIDE_KEYBOARD='Hide keyboard' -e ON_MY_IPHONE='On My iPhone')
 fi
 
 curl -fsSL "https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip" -o /tmp/maestro.zip
@@ -48,6 +48,9 @@ if [[ "$DEVICE" == iPad* ]]; then
   sleep 10
   open_file sample.md
 else
+  maestro_test ios-slow-tap || status=$?
+  xcrun simctl terminate "$UDID" "$BUNDLE" || true
+  maestro_test ios-files || true
   maestro_test ios-open || status=$?
 fi
 maestro_test ios || status=$?
