@@ -31,7 +31,7 @@ final class DocumentsPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func open(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.data], asCopy: false)
-            picker.allowsMultipleSelection = true
+            picker.allowsMultipleSelection = UIDevice.current.userInterfaceIdiom == .pad
             self.present(picker, for: call)
         }
     }
