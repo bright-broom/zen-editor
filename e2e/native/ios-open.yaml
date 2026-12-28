@@ -15,6 +15,11 @@ appId: dev.brightbroom.zeneditor
 - takeScreenshot: picker
 - tapOn: 'sample(\.md|, md.*)'
 - waitForAnimationToEnd
-- tapOn:
-    text: ${CONFIRM}
-    optional: true
+- repeat:
+    times: 5
+    while:
+      visible: '.*(選択解除|選択を解除|Deselect All).*'
+    commands:
+      - tapOn:
+          point: '87%,12%'
+      - waitForAnimationToEnd

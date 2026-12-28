@@ -5,6 +5,9 @@ appId: dev.brightbroom.zeneditor
     timeout: 20000
 - tapOn:
     point: '40%,14%'
+- extendedWaitUntil:
+    visible: ${HIDE_KEYBOARD}
+    timeout: 15000
 - inputText: ' edited'
 - waitForAnimationToEnd
 - takeScreenshot: keyboard
