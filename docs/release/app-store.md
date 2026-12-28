@@ -26,6 +26,8 @@ iPhone・iPad・Android 版は、Web 版を Capacitor 8 で包み、ファイル
 
 Pull Request で `Build iOS` と `Build Android` が動き、シミュレータで「開く → 編集 → 上書き保存 → 再起動して再開」を確かめる。結果の画面は成果物に残る。
 
+CI の iOS 26.5 シミュレータでは、ファイル選択画面で選んだファイルを iOS がアプリへ渡せない（`NSFileProviderErrorDomain -1005`）。CI では選択画面が出るところまでを確かめ、ファイルは別アプリから開く経路で渡す。選択画面から開く操作は、提出前に手元の Mac で `bash e2e/native/run-ios.sh "iPhone 17 Pro Max" ja` を動かすか、TestFlight を入れた実機で確かめる。
+
 ## iOS の提出
 
 ```bash

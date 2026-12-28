@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   test:
-    name: ${{ matrix.device }} (${{ matrix.language }}, iOS ${{ matrix.ios }})
+    name: ${{ matrix.device }} (${{ matrix.language }})
     runs-on: macos-latest
     timeout-minutes: 45
     strategy:
@@ -30,10 +30,8 @@ jobs:
         include:
           - device: 'iPhone 17 Pro Max'
             language: ja
-            ios: '26.2'
           - device: 'iPad Pro 13-inch (M5)'
             language: en
-            ios: '26.5'
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -57,7 +55,7 @@ jobs:
           CODE_SIGNING_ALLOWED=NO -quiet build
 
       - name: Run the app on a simulator
-        run: bash e2e/native/run-ios.sh "${{ matrix.device }}" "${{ matrix.language }}" "${{ matrix.ios }}"
+        run: bash e2e/native/run-ios.sh "${{ matrix.device }}" "${{ matrix.language }}"
 
       - name: Upload the results
         if: always()

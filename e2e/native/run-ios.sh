@@ -3,7 +3,6 @@ set -euo pipefail
 
 DEVICE="$1"
 LANGUAGE="$2"
-RUNTIME="com.apple.CoreSimulator.SimRuntime.iOS-${3//./-}"
 BUNDLE=dev.brightbroom.zeneditor
 NATIVE="$PWD/e2e/native"
 RESULTS="$NATIVE/results"
@@ -22,7 +21,7 @@ fi
 curl -fsSL "https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip" -o /tmp/maestro.zip
 unzip -q -o /tmp/maestro.zip -d /tmp
 
-UDID="$(xcrun simctl create ZenTest "$DEVICE" "$RUNTIME")"
+UDID="$(xcrun simctl create ZenTest "$DEVICE")"
 xcrun simctl boot "$UDID"
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANGUAGE"
@@ -44,14 +43,16 @@ open_file() {
 printf 'first line\n' >"$DOCUMENTS/sample.md"
 status=0
 maestro_test() { /tmp/maestro/bin/maestro --device "$UDID" test "${LABELS[@]}" --test-output-dir "$RESULTS/$1" "$NATIVE/$1.yaml"; }
-if [[ "$DEVICE" == iPad* ]]; then
+if [[ "$DEVICE" != iPad* ]]; then
+  maestro_test ios-slow-tap || status=$?
+  xcrun simctl terminate "$UDID" "$BUNDLE" || true
+fi
+if [[ "$DEVICE" != iPad* && -z "${CI:-}" ]]; then
+  maestro_test ios-open || status=$?
+else
   xcrun simctl launch "$UDID" "$BUNDLE"
   sleep 10
   open_file sample.md
-else
-  maestro_test ios-slow-tap || status=$?
-  xcrun simctl terminate "$UDID" "$BUNDLE" || true
-  maestro_test ios-open || status=$?
 fi
 maestro_test ios || status=$?
 capture last

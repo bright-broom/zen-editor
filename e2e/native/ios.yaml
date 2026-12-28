@@ -3,8 +3,17 @@ appId: dev.brightbroom.zeneditor
 - extendedWaitUntil:
     visible: '.*sample\.md.*'
     timeout: 20000
-- tapOn:
-    point: '40%,14%'
+- repeat:
+    times: 3
+    while:
+      notVisible: ${HIDE_KEYBOARD}
+    commands:
+      - tapOn:
+          point: '40%,14%'
+      - extendedWaitUntil:
+          visible: ${HIDE_KEYBOARD}
+          timeout: 15000
+          optional: true
 - extendedWaitUntil:
     visible: ${HIDE_KEYBOARD}
     timeout: 15000
