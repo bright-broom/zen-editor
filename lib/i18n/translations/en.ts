@@ -148,6 +148,7 @@ export const en = {
       unavailable: 'This browser cannot install the app',
       store: 'Get the Windows app',
       review: 'Write a review',
+      about: 'About Zen Editor',
       feedback: 'Send feedback',
     },
   },
@@ -243,6 +244,13 @@ export const en = {
       description:
         'Fast, privacy-first editing with Monaco Editor, Japanese language support, and full-width space visibility built in.',
       cta: 'Open in your browser with no install or login required.',
+    },
+    tools: {
+      title: 'Quick tools',
+      encoding: 'Fix garbled text files',
+      count: 'Word and character counter',
+      diff: 'Compare two texts',
+      about: 'About Zen Editor',
     },
     features: {
       title: 'Key features for modern writing and coding',

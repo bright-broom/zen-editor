@@ -42,7 +42,7 @@ open_file() {
 
 printf 'first line\n' >"$DOCUMENTS/sample.md"
 status=0
-/tmp/maestro/bin/maestro --device "$UDID" test "${LABELS[@]}" -e OUT="$RESULTS/flow" "$NATIVE/ios.yaml" || status=$?
+/tmp/maestro/bin/maestro --device "$UDID" test "${LABELS[@]}" --test-output-dir "$RESULTS/flow" "$NATIVE/ios.yaml" || status=$?
 capture last
 cat "$DOCUMENTS/sample.md" | tee "$RESULTS/sample.md"
 grep -q '^first line edited' "$RESULTS/sample.md" || status=1
@@ -61,6 +61,6 @@ for file in "$NATIVE/samples/$LANGUAGE/"*.csv; do open_file "$(basename "$file")
 capture shot-table
 for file in "$NATIVE/samples/$LANGUAGE/"*.md; do open_file "$(basename "$file")"; done
 capture shot-edit
-/tmp/maestro/bin/maestro --device "$UDID" test "${LABELS[@]}" -e LANGUAGE="$LANGUAGE" -e OUT="$RESULTS/shot" "$NATIVE/ios-screenshots.yaml" || status=$?
+/tmp/maestro/bin/maestro --device "$UDID" test "${LABELS[@]}" --test-output-dir "$RESULTS/shots" "$NATIVE/ios-screenshots.yaml" || status=$?
 capture last-shot
 exit "$status"

@@ -27,7 +27,7 @@ curl -fsSL "https://github.com/mobile-dev-inc/maestro/releases/latest/download/m
 unzip -q -o /tmp/maestro.zip -d /tmp && mkdir -p "$HOME/.maestro" && cp -r /tmp/maestro/* "$HOME/.maestro/"
 
 printf 'first line\n' >/tmp/sample.md
-adb push /tmp/sample.md /sdcard/Download/sample.md
+timeout 120 bash -c 'until adb push /tmp/sample.md /sdcard/Download/sample.md; do sleep 3; done'
 adb install -r "$APK"
 
 status=0

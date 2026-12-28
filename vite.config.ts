@@ -5,6 +5,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'path';
 import type { Plugin } from 'vite';
 import { fileURLToPath } from 'url';
+import { sitePages } from './site/plugin';
 
 const injectPrecacheManifest = (): Plugin => ({
   name: 'inject-precache-manifest',
@@ -28,8 +29,10 @@ const injectPrecacheManifest = (): Plugin => ({
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig({
-  plugins: [react(), injectPrecacheManifest()],
+const NATIVE_MODE = 'native';
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), mode !== NATIVE_MODE && sitePages(__dirname), injectPrecacheManifest()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './'),
@@ -108,4 +111,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

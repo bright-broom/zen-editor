@@ -43,7 +43,7 @@ jobs:
         run: npm ci
 
       - name: Build the web app and sync
-        run: npm run build && npx cap sync android
+        run: npm run build:native
 
       - name: Use Java 21
         run: |

@@ -10,7 +10,7 @@ appId: dev.brightbroom.zeneditor
     text: ${BROWSE}
     optional: true
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/picker
+- takeScreenshot: picker
 - tapOn: 'sample(\.md|, md.*)'
 - waitForAnimationToEnd
 - tapOn:
@@ -23,10 +23,10 @@ appId: dev.brightbroom.zeneditor
     point: '40%,14%'
 - inputText: ' edited'
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/keyboard
+- takeScreenshot: keyboard
 - tapOn: ${SAVE}
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/saved
+- takeScreenshot: saved
 - tapOn:
     text: ${HIDE_KEYBOARD}
     optional: true
@@ -36,4 +36,4 @@ appId: dev.brightbroom.zeneditor
 - extendedWaitUntil:
     visible: '.*sample\.md.*'
     timeout: 30000
-- takeScreenshot: ${OUT}/restored
+- takeScreenshot: restored

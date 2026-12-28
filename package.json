@@ -20,7 +20,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "prepare": "husky",
-    "build:native": "npm run build && cap sync"
+    "build:native": "vite build --mode native && cap sync"
   },
   "dependencies": {
     "@capacitor/android": "8.7.2",

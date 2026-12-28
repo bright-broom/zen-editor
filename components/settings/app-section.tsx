@@ -33,7 +33,7 @@ const InstallStatus = () => {
 };
 
 export const AppSection = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isInstalled, platform } = usePWA();
   const isWindows = platform === 'windows';
 
@@ -49,6 +49,16 @@ export const AppSection = () => {
         {isWindows && (
           <a href={STORE_REVIEW_URL} className={LINK_CLASS}>
             {t('settings.app.review')}
+          </a>
+        )}
+        {!isNativeApp && (
+          <a
+            href={i18n.language === 'ja' ? '/about/' : '/en/about/'}
+            target="_blank"
+            rel="noopener"
+            className={LINK_CLASS}
+          >
+            {t('settings.app.about')}
           </a>
         )}
         <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
