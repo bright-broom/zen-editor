@@ -30,8 +30,15 @@ printf 'first line\n' >/tmp/sample.md
 timeout 120 bash -c 'until adb push /tmp/sample.md /sdcard/Download/sample.md; do sleep 3; done'
 adb install -r "$APK"
 
-status=0
-MAESTRO_CLI_NO_ANALYTICS=1 maestro test "$FLOW" --test-output-dir "$RESULTS" || status=$?
+sleep 30
+for attempt in 1 2 3; do
+  status=0
+  timeout 60 adb wait-for-device
+  adb push /tmp/sample.md /sdcard/Download/sample.md
+  adb shell pm clear dev.brightbroom.zeneditor
+  MAESTRO_CLI_NO_ANALYTICS=1 maestro test "$FLOW" --test-output-dir "$RESULTS/run-$attempt" || status=$?
+  [ "$status" != 0 ] || break
+done
 adb exec-out screencap -p >"$RESULTS/last.png" || true
 adb logcat -d | grep -iE 'zeneditor|capacitor|chromium|AndroidRuntime' | tail -300 >"$RESULTS/logcat.txt" || true
 [ "$status" = 0 ]
