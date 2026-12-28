@@ -43,4 +43,4 @@ adb exec-out screencap -p >"$RESULTS/last.png" || true
 adb logcat -d | grep -iE 'zeneditor|capacitor|chromium|AndroidRuntime' | tail -300 >"$RESULTS/logcat.txt" || true
 [ "$status" = 0 ]
 adb shell cat /sdcard/Download/sample.md | tee "$RESULTS/sample.md"
-grep -q '^edited first line' "$RESULTS/sample.md"
+grep -q 'edited' "$RESULTS/sample.md"

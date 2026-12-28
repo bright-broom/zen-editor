@@ -13,6 +13,7 @@ appId: dev.brightbroom.zeneditor
 - extendedWaitUntil:
     visible: '.*sample.md.*'
     timeout: 20000
+- assertVisible: 'Markdown preview'
 - takeScreenshot: 2-opened
 - tapOn:
     point: '8%,14%'
@@ -31,3 +32,10 @@ appId: dev.brightbroom.zeneditor
     visible: '.*sample.md.*'
     timeout: 30000
 - takeScreenshot: 5-restored
+- tapOn: 'Markdown preview'
+- waitForAnimationToEnd
+- takeScreenshot: 6-preview
+- back
+- assertVisible: 'Markdown preview'
+- back
+- assertNotVisible: 'Open file'
