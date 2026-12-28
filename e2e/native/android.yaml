@@ -2,10 +2,10 @@ appId: dev.brightbroom.zeneditor
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: 'Open'
+    visible: 'Open file'
     timeout: 60000
 - takeScreenshot: 1-start
-- tapOn: 'Open'
+- tapOn: 'Open file'
 - extendedWaitUntil:
     visible: 'sample.md'
     timeout: 20000

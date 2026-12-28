@@ -17,7 +17,7 @@ const config: CapacitorConfig = {
       initialViewportFitValueHint: 'cover',
     },
     Keyboard: {
-      resize: 'none',
+      resize: 'native',
     },
   },
 };
