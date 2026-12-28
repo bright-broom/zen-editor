@@ -1,0 +1,20 @@
+appId: dev.brightbroom.zeneditor
+---
+- tapOn: 'Markdown (プレビュー|preview)'
+- waitForAnimationToEnd
+- takeScreenshot: shot-preview
+- tapOn: '(編集に戻る|Back to editing|Edit|Markdown プレビュー|Markdown preview)'
+- waitForAnimationToEnd
+- tapOn:
+    point: '45%,45%'
+- waitForAnimationToEnd
+- takeScreenshot: shot-keyboard
+- tapOn:
+    text: '(キーボードを閉じる|Hide keyboard)'
+    optional: true
+- waitForAnimationToEnd
+- tapOn: '(検索|Find)'
+- waitForAnimationToEnd
+- inputText: '1'
+- waitForAnimationToEnd
+- takeScreenshot: shot-search

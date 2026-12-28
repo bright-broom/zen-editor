@@ -1,0 +1,39 @@
+appId: dev.brightbroom.zeneditor
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Open file'
+    timeout: 60000
+- takeScreenshot: 1-start
+- tapOn: 'Open file'
+- extendedWaitUntil:
+    visible: '${FILE}'
+    timeout: 20000
+- tapOn: '${FILE}'
+- extendedWaitUntil:
+    visible: '.*${FILE}.*'
+    timeout: 20000
+- assertVisible: 'Markdown preview'
+- takeScreenshot: 2-opened
+- tapOn:
+    point: '8%,14%'
+- inputText: 'edited '
+- takeScreenshot: 3-keyboard
+- hideKeyboard
+- tapOn: 'Save'
+- waitForAnimationToEnd
+- takeScreenshot: 4-saved
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: '.*${FILE}.*'
+    timeout: 30000
+- takeScreenshot: 5-restored
+- tapOn: 'Markdown preview'
+- waitForAnimationToEnd
+- takeScreenshot: 6-preview
+- back
+- assertVisible: 'Markdown preview'
+- back
+- assertNotVisible: 'Open file'

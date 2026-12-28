@@ -149,6 +149,7 @@ export const ja = {
       unavailable: 'このブラウザからはインストールできません',
       store: 'Windows 版を入手',
       review: '評価を書く',
+      about: 'Zen Editor について',
       feedback: '要望・不具合を送る',
     },
   },
@@ -244,10 +245,17 @@ export const ja = {
   },
   seo: {
     hero: {
-      title: 'Zen Editor — 最高クラスの無料オンラインテキストエディタ',
+      title: 'Zen Editor — 無料のオンラインテキストエディタ',
       description:
         'ブラウザで即起動。日本語完全対応、全角スペース表示、Monaco Editor ベースの高速体験。',
       cta: 'インストールもログインも不要。開くだけですぐに書き始められます。',
+    },
+    tools: {
+      title: 'すぐ使える道具',
+      encoding: '文字化けしたファイルを直す',
+      count: '文字数カウント',
+      diff: '2つの文章を比べる',
+      about: 'Zen Editor について',
     },
     features: {
       title: '最新の編集体験を叶える主な特徴',

@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Workspace } from '@/components/editor/workspace';
 import { ErrorBoundary } from '@/components/layout/error-boundary';
 import { RootProvider } from '@/components/providers/root-provider';
+import { isNativeApp } from '@/lib/native/platform';
 import { SeoContent } from '@/components/seo/seo-content';
 import { ToastAction } from '@/components/ui/toast';
 import { toast } from '@/components/ui/use-toast';
 import { useAutoSave } from '@/hooks/editor/use-auto-save';
 import { useFileOperations } from '@/hooks/editor/use-file-operations';
+import { createNativeHandle, Documents } from '@/lib/native/documents';
 import { useFileStore } from '@/lib/store/file-store';
 import { startSession } from '@/lib/store/session';
 import type { EditorFileHandle } from '@/lib/utils/editor/file-handles';
@@ -71,10 +73,18 @@ const EditorApp = () => {
     });
   }, [isHydrated, openHandles]);
 
+  useEffect(() => {
+    if (!isHydrated || !isNativeApp) return;
+    const listener = Documents.addListener('filesOpened', ({ files }) => {
+      void openHandles(files.map(createNativeHandle));
+    });
+    return () => void listener.then((handle) => handle.remove());
+  }, [isHydrated, openHandles]);
+
   return (
     <>
       <Workspace />
-      <SeoContent />
+      {!isNativeApp && <SeoContent />}
     </>
   );
 };

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SITE_PAGE_IDS } from '@/lib/constants';
 
 type FeatureItem = {
   title: string;
@@ -12,7 +13,8 @@ type FaqItem = {
 };
 
 export const SeoContent = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const prefix = i18n.language === 'ja' ? '' : '/en';
 
   const features = useMemo(
     () => t('seo.features.items', { returnObjects: true }) as FeatureItem[],
@@ -31,6 +33,18 @@ export const SeoContent = () => {
       <h1>{t('seo.hero.title')}</h1>
       <p>{t('seo.hero.description')}</p>
       <p>{t('seo.hero.cta')}</p>
+
+      <nav aria-label={t('seo.tools.title')}>
+        <ul>
+          {SITE_PAGE_IDS.map((id) => (
+            <li key={id}>
+              <a href={`${prefix}/${id}/`} tabIndex={-1}>
+                {t(`seo.tools.${id}`)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <h2>{t('seo.features.title')}</h2>
       <p>{t('seo.features.summary')}</p>

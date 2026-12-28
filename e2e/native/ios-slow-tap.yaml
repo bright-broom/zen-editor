@@ -1,0 +1,27 @@
+appId: dev.brightbroom.zeneditor
+---
+- launchApp
+- extendedWaitUntil:
+    visible: ${OPEN}
+    timeout: 90000
+- waitForAnimationToEnd
+- swipe:
+    start: '30%,94%'
+    end: '30%,94%'
+    duration: 250
+- extendedWaitUntil:
+    visible: ${CANCEL}
+    timeout: 20000
+- tapOn: ${CANCEL}
+- extendedWaitUntil:
+    notVisible: ${CANCEL}
+    timeout: 20000
+- waitForAnimationToEnd
+- swipe:
+    start: '30%,94%'
+    end: '30%,94%'
+    duration: 400
+- extendedWaitUntil:
+    visible: ${CANCEL}
+    timeout: 20000
+- tapOn: ${CANCEL}

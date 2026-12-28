@@ -9,6 +9,8 @@
   "endOfLine": "lf",
   "ignorePatterns": [
     "dist",
+    "ios",
+    "android",
     "out",
     ".next",
     "coverage",

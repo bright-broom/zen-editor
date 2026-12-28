@@ -34,6 +34,18 @@ test('入力してワンタップで保存できる', async ({ page, browserName
   await expect(page.getByRole('img', { name: '未保存' })).toBeHidden();
 });
 
+test('ボタンを長く押しても文字が選択されない', async ({ page }) => {
+  const selectable = await page.getByRole('button').evaluateAll((buttons) =>
+    buttons
+      .filter((button) => {
+        const style = getComputedStyle(button);
+        return (style.userSelect || style.webkitUserSelect) !== 'none';
+      })
+      .map((button) => button.textContent)
+  );
+  expect(selectable).toEqual([]);
+});
+
 test('保存先を選べない端末ではダウンロードになる', async ({ page }) => {
   await page.evaluate(() => Object.assign(window, { showSaveFilePicker: undefined }));
   await textarea(page).tap();

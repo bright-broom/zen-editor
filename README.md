@@ -1,6 +1,25 @@
 # Zen Editor
 
-ブラウザと Windows（[Microsoft Store](https://apps.microsoft.com/detail/9PLMJK1G39N2)）で使えるテキストエディタ。React 18、TypeScript、Tailwind CSS、Monaco Editor、および VoidZero ツールチェーン（Vite 8 / Rolldown / Vitest / Oxlint / Oxfmt）で構築されています。
+メモ、Markdown、コードを書ける無料のテキストエディタです。広告も AI も、アカウント登録もありません。
+
+**[ブラウザで使う](https://zen-editor.brightbroom.dpdns.org/)** ・ **[Microsoft Store で入手](https://apps.microsoft.com/detail/9PLMJK1G39N2)** ・ [紹介ページ](https://zen-editor.brightbroom.dpdns.org/about/)
+
+![Markdown を編集しながらプレビューしている画面](docs/release/store-assets/ja-preview.png)
+
+- **古い Windows のファイルも読める**：Shift JIS、EUC-JP、UTF-8、UTF-16 を自動で判別し、元の文字コードのまま保存
+- **Markdown を見ながら書ける**：プレビュー、HTML 書き出し、印刷
+- **変更したところがわかる**：保存前の変更点や、2つのファイルの差分を並べて表示
+- **書いた内容は外に出ない**：端末の中だけに保管し、オフラインでも使える
+
+インストールせずに使える道具もあります：[文字化けを直す](https://zen-editor.brightbroom.dpdns.org/encoding/) ・ [文字数カウント](https://zen-editor.brightbroom.dpdns.org/count/) ・ [文章の比較](https://zen-editor.brightbroom.dpdns.org/diff/)
+
+> **English**: Zen Editor is a free text editor for notes, Markdown and code, with live preview, side-by-side diff and automatic encoding detection (UTF-8, UTF-16, Shift JIS, EUC-JP, Windows-1252). No ads, no AI, no account. [Open it in your browser](https://zen-editor.brightbroom.dpdns.org/) or [read more](https://zen-editor.brightbroom.dpdns.org/en/about/).
+
+不具合や要望は [Issues](https://github.com/bright-broom/zen-editor/issues) へどうぞ。
+
+---
+
+ここから下は開発者向けです。React 18、TypeScript、Tailwind CSS、Monaco Editor、Vite 8 で作っています。iPhone・iPad・Android 版は Capacitor 8 を使います（[公開ガイド](docs/release/app-store.md)）。
 
 ## 目次
 
@@ -116,6 +135,7 @@ npm run test           # Vitest (watch モード)
 npm run test:run       # Vitest (単発実行)
 npm run test:e2e       # Playwright 操作テスト（先に build が必要）
 npm run test:coverage  # カバレッジレポート生成
+npm run build:native   # iOS・Android 用にビルドして反映
 npm run deploy         # 本番へ公開（Cloudflare Workers）
 ```
 
@@ -176,4 +196,4 @@ flowchart LR
 
 ## ライセンス
 
-MIT License
+[MIT License](LICENSE)

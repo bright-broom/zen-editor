@@ -1,0 +1,35 @@
+appId: dev.brightbroom.zeneditor
+---
+- launchApp
+- extendedWaitUntil:
+    visible: ${OPEN}
+    timeout: 90000
+- repeat:
+    times: 3
+    while:
+      notVisible: ${CANCEL}
+    commands:
+      - tapOn: ${OPEN}
+      - extendedWaitUntil:
+          visible: ${CANCEL}
+          timeout: 20000
+          optional: true
+- extendedWaitUntil:
+    visible: ${CANCEL}
+    timeout: 60000
+- tapOn:
+    text: ${BROWSE}
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: picker
+- repeat:
+    times: 3
+    while:
+      visible: ${CANCEL}
+    commands:
+      - tapOn: 'sample(\.md|, md.*)'
+      - extendedWaitUntil:
+          notVisible: ${CANCEL}
+          timeout: 15000
+          optional: true
+- waitForAnimationToEnd

@@ -19,12 +19,14 @@
   },
   "include": [
     "src",
+    "site",
     "app",
     "components",
     "hooks",
     "lib",
     "__tests__",
     "e2e",
+    "capacitor.config.ts",
     "playwright.config.ts",
     "vite.config.ts",
     "vitest.setup.ts"

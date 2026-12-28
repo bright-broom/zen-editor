@@ -1,3 +1,4 @@
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import {
   createContext,
   useCallback,
@@ -7,6 +8,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { isNativeApp } from '@/lib/native/platform';
 import { useEditorStore } from '@/lib/store/editor-settings-store';
 import { getThemeById, type EditorTheme } from '@/lib/themes';
 
@@ -69,6 +71,10 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     const colors = Object.entries(customTheme?.colors ?? {});
     colors.forEach(([key, value]) => root.style.setProperty(toVariableName(key), value));
     syncBrowserColor();
+    if (isNativeApp) {
+      const style = resolvedTheme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
+      void SystemBars.setStyle({ style });
+    }
     return () => colors.forEach(([key]) => root.style.removeProperty(toVariableName(key)));
   }, [resolvedTheme, customTheme]);
 

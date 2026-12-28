@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '@/lib/store/editor-settings-store';
 import { useFileStore } from '@/lib/store/file-store';
 import { toast } from '@/components/ui/use-toast';
+import { FileTooLargeError } from '@/lib/native/documents';
 import { validateFile, downloadAsFile } from '@/lib/utils';
 import {
   BinaryFileError,
@@ -138,8 +139,10 @@ export const useFileOperations = () => {
       for (const handle of handles) {
         try {
           await openSource({ file: await handle.getFile(), handle });
-        } catch {
-          showError(`${handle.name}: ${t('error.fileReadFailed')}`);
+        } catch (error) {
+          const key =
+            error instanceof FileTooLargeError ? 'error.fileTooLarge' : 'error.fileReadFailed';
+          showError(`${handle.name}: ${t(key)}`);
         }
       }
     },

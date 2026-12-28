@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Section } from '@/components/settings/fields';
 import { Button } from '@/components/ui/button';
 import { usePWA } from '@/hooks/platform/use-pwa';
+import { isNativeApp } from '@/lib/native/platform';
 import { FEEDBACK_URL, STORE_REVIEW_URL, STORE_URL } from '@/lib/constants';
 
 const LINK_CLASS = 'text-primary underline underline-offset-4';
@@ -32,13 +33,13 @@ const InstallStatus = () => {
 };
 
 export const AppSection = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isInstalled, platform } = usePWA();
   const isWindows = platform === 'windows';
 
   return (
     <Section title={t('settings.app.title')}>
-      <InstallStatus />
+      {!isNativeApp && <InstallStatus />}
       <p className="flex flex-wrap gap-x-5 gap-y-2 pt-3 text-sm">
         {isWindows && !isInstalled && (
           <a href={STORE_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
@@ -48,6 +49,16 @@ export const AppSection = () => {
         {isWindows && (
           <a href={STORE_REVIEW_URL} className={LINK_CLASS}>
             {t('settings.app.review')}
+          </a>
+        )}
+        {!isNativeApp && (
+          <a
+            href={i18n.language === 'ja' ? '/about/' : '/en/about/'}
+            target="_blank"
+            rel="noopener"
+            className={LINK_CLASS}
+          >
+            {t('settings.app.about')}
           </a>
         )}
         <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>

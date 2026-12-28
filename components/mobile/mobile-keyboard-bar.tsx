@@ -1,12 +1,18 @@
-import type { PointerEvent } from 'react';
-import { ChevronDown } from 'lucide-react';
+import type { ElementType, PointerEvent } from 'react';
+import { ChevronDown, Space, SquareCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CommandMap } from '@/hooks/editor/use-commands';
 import { getActiveEditor } from '@/lib/store/editor-instance-store';
 
 const COMMAND_IDS = ['undo', 'redo', 'outdent', 'indent'] as const;
 const SYMBOLS = ['# ', '- ', '- [ ] ', '> ', '`', '*', '|', '「」', '()', '　'];
-const LABELS: Record<string, string> = { '- [ ] ': '☐', '　': '␣' };
+const SYMBOL_ICONS: Record<string, ElementType> = { '- [ ] ': SquareCheck, '　': Space };
+
+const SymbolLabel = ({ symbol }: { symbol: string }) => {
+  const Icon = SYMBOL_ICONS[symbol];
+  if (!Icon) return symbol.trim();
+  return <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />;
+};
 
 const KEY_CLASS =
   'flex h-11 min-w-11 shrink-0 items-center justify-center px-2 text-base active:bg-foreground/[0.1]';
@@ -54,7 +60,7 @@ export const MobileKeyboardBar = ({ commands }: { commands: CommandMap }) => {
             onClick={() => insertSymbol(symbol)}
             className={KEY_CLASS}
           >
-            {LABELS[symbol] ?? symbol.trim()}
+            <SymbolLabel symbol={symbol} />
           </button>
         ))}
       </div>

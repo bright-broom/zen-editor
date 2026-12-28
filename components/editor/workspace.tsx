@@ -13,6 +13,8 @@ import { MobileActionBar } from '@/components/mobile/mobile-action-bar';
 import { MobileKeyboardBar } from '@/components/mobile/mobile-keyboard-bar';
 import { MobileTopBar } from '@/components/mobile/mobile-top-bar';
 import { InstallBanner } from '@/components/pwa/install-banner';
+import { useNativeApp } from '@/hooks/platform/use-native-app';
+import { isNativeApp } from '@/lib/native/platform';
 import { useCommands, useCommandShortcuts } from '@/hooks/editor/use-commands';
 import { useFileDrop } from '@/hooks/editor/use-file-drop';
 import { useDevice } from '@/hooks/platform/use-device';
@@ -39,7 +41,7 @@ const DiffView = lazy(() =>
 export const Workspace = () => {
   const { t } = useTranslation();
   const { isPhone } = useDevice();
-  const { isKeyboardOpen } = useViewport(isPhone);
+  const { isKeyboardOpen } = useViewport(isPhone || isNativeApp);
   const root = useSplitViewStore((state) => state.root);
   const isSearchOpen = useSearchStore((state) => state.isOpen);
   const { previewOpen, diffOpen, zenMode, panel } = useViewStore(
@@ -53,6 +55,7 @@ export const Workspace = () => {
   const { isDropTarget, dropHandlers } = useFileDrop();
   const commands = useCommands();
   useCommandShortcuts(commands);
+  useNativeApp();
 
   const showDesktopChrome = !isPhone && !zenMode;
   const showMobileChrome = isPhone && !zenMode;
@@ -61,7 +64,7 @@ export const Workspace = () => {
   return (
     <div className="app-shell flex w-full flex-col overflow-hidden bg-muted" {...dropHandlers}>
       {showDesktopChrome && (
-        <header className="shrink-0">
+        <header className="shrink-0 pt-[env(safe-area-inset-top)]">
           <TabStrip newFile={commands.newFile} />
           <Toolbar commands={commands} />
         </header>
@@ -98,10 +101,14 @@ export const Workspace = () => {
       </main>
 
       {!isKeyboardOpen && !zenMode && <InstallBanner />}
-      {showDesktopChrome && <StatusBar goToLine={commands.goToLine} />}
+      {showDesktopChrome && (
+        <div className={cn('shrink-0', !isKeyboardOpen && 'pb-[env(safe-area-inset-bottom)]')}>
+          <StatusBar goToLine={commands.goToLine} />
+        </div>
+      )}
       {zenMode && !isKeyboardOpen && <ZenExit />}
       {showMobileChrome && !isKeyboardOpen && <MobileActionBar commands={commands} />}
-      {isPhone && isKeyboardOpen && !isSearchOpen && !panel && (
+      {(isPhone || isNativeApp) && isKeyboardOpen && !isSearchOpen && !panel && (
         <MobileKeyboardBar commands={commands} />
       )}
 
