@@ -21,10 +21,11 @@ permissions:
 jobs:
   test:
     name: ${{ matrix.device }} (${{ matrix.language }})
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         device: ['iPhone 17 Pro Max', 'iPad Pro 13-inch (M5)']
         language: [ja, en]
