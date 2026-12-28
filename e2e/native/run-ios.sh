@@ -42,7 +42,15 @@ open_file() {
 
 printf 'first line\n' >"$DOCUMENTS/sample.md"
 status=0
-/tmp/maestro/bin/maestro --device "$UDID" test "${LABELS[@]}" --test-output-dir "$RESULTS/flow" "$NATIVE/ios.yaml" || status=$?
+maestro_test() { /tmp/maestro/bin/maestro --device "$UDID" test "${LABELS[@]}" --test-output-dir "$RESULTS/$1" "$NATIVE/$1.yaml"; }
+if [[ "$DEVICE" == iPad* ]]; then
+  xcrun simctl launch "$UDID" "$BUNDLE"
+  sleep 10
+  open_file sample.md
+else
+  maestro_test ios-open || status=$?
+fi
+maestro_test ios || status=$?
 capture last
 cat "$DOCUMENTS/sample.md" | tee "$RESULTS/sample.md"
 grep -q '^first line edited' "$RESULTS/sample.md" || status=1

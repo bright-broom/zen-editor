@@ -27,8 +27,11 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        device: ['iPhone 17 Pro Max', 'iPad Pro 13-inch (M5)']
-        language: [ja, en]
+        include:
+          - device: 'iPhone 17 Pro Max'
+            language: ja
+          - device: 'iPad Pro 13-inch (M5)'
+            language: en
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
