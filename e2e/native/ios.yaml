@@ -1,0 +1,39 @@
+appId: dev.brightbroom.zeneditor
+---
+- launchApp
+- extendedWaitUntil:
+    visible: ${OPEN}
+    timeout: 90000
+- tapOn: ${OPEN}
+- waitForAnimationToEnd
+- tapOn:
+    text: ${BROWSE}
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/picker
+- tapOn: 'sample(\.md|, md.*)'
+- waitForAnimationToEnd
+- tapOn:
+    text: ${CONFIRM}
+    optional: true
+- extendedWaitUntil:
+    visible: '.*sample\.md.*'
+    timeout: 20000
+- tapOn:
+    point: '40%,14%'
+- inputText: ' edited'
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/keyboard
+- tapOn: ${SAVE}
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/saved
+- tapOn:
+    text: ${HIDE_KEYBOARD}
+    optional: true
+- pressKey: Home
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: '.*sample\.md.*'
+    timeout: 30000
+- takeScreenshot: ${OUT}/restored

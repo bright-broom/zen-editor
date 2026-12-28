@@ -1,0 +1,62 @@
+name: Build iOS
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'capacitor.config.ts'
+      - 'lib/native/**'
+      - 'e2e/native/**'
+      - '.github/workflows/build-ios.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.device }} (${{ matrix.language }})
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ['iPhone 17 Pro Max', 'iPad Pro 13-inch (M5)']
+        language: [ja, en]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the web app and sync
+        run: npm run build && npx cap sync ios
+
+      - name: Build
+        working-directory: ios/App
+        run: >-
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO -quiet build
+
+      - name: Run the app on a simulator
+        run: bash e2e/native/run-ios.sh "${{ matrix.device }}" "${{ matrix.language }}"
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-${{ strategy.job-index }}
+          path: e2e/native/results
+          retention-days: 14

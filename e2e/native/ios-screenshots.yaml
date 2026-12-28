@@ -1,0 +1,12 @@
+appId: dev.brightbroom.zeneditor
+---
+- tapOn: 'Markdown (プレビュー|preview)'
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}-preview
+- tapOn: '(編集に戻る|Back to editing|Edit|Markdown プレビュー|Markdown preview)'
+- waitForAnimationToEnd
+- tapOn: '(検索|Find)'
+- waitForAnimationToEnd
+- inputText: '1'
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}-search

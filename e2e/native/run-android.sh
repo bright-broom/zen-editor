@@ -6,7 +6,8 @@ FLOW="$PWD/e2e/native/android.yaml"
 APK="$PWD/android/app/build/outputs/apk/debug/app-debug.apk"
 IMAGE='system-images;android-36;google_apis;x86_64'
 PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$HOME/.maestro/bin:$PATH"
-mkdir -p "$RESULTS"
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$RESULTS" "$ANDROID_AVD_HOME"
 
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
   sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
@@ -16,7 +17,7 @@ sudo udevadm trigger --name-match=kvm
 yes | sdkmanager --install "$IMAGE" emulator platform-tools >/dev/null || true
 echo no | avdmanager create avd --force -n phone -k "$IMAGE" -d pixel_7
 emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RESULTS/emulator.log" 2>&1 &
-adb wait-for-device
+timeout 120 adb wait-for-device
 timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
