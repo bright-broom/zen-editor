@@ -12,6 +12,14 @@ appId: dev.brightbroom.zeneditor
     text: ${BROWSE}
     optional: true
 - waitForAnimationToEnd
+- tapOn:
+    text: '(このiPad内|On My iPad)'
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: 'Zen Editor.*'
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: picker
 - tapOn: 'sample(\.md|, md.*)'
 - waitForAnimationToEnd
