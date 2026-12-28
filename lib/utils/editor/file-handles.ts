@@ -1,3 +1,11 @@
+import {
+  createNativeDocument,
+  fromStoredHandle,
+  openNativeDocuments,
+  toStoredHandle,
+} from '@/lib/native/documents';
+import { isNativeApp } from '@/lib/native/platform';
+
 type PermissionMode = { mode: 'read' | 'readwrite' };
 
 export interface EditorFileHandle extends FileSystemFileHandle {
@@ -19,13 +27,14 @@ let restorePromise: Promise<void> | null = null;
 const getPickers = (): FilePickerWindow =>
   typeof window === 'undefined' ? {} : (window as unknown as FilePickerWindow);
 
-export const canOpenWithPicker = (): boolean => !!getPickers().showOpenFilePicker;
-export const canSaveWithPicker = (): boolean => !!getPickers().showSaveFilePicker;
+export const canOpenWithPicker = (): boolean => isNativeApp || !!getPickers().showOpenFilePicker;
+export const canSaveWithPicker = (): boolean => isNativeApp || !!getPickers().showSaveFilePicker;
 
 const isAbortError = (error: unknown): boolean =>
   error instanceof DOMException && error.name === 'AbortError';
 
 export const pickFilesToOpen = async (): Promise<EditorFileHandle[] | null> => {
+  if (isNativeApp) return openNativeDocuments();
   try {
     return (await getPickers().showOpenFilePicker?.({ multiple: true })) ?? null;
   } catch (error) {
@@ -35,6 +44,7 @@ export const pickFilesToOpen = async (): Promise<EditorFileHandle[] | null> => {
 };
 
 export const pickFileToSave = async (suggestedName: string): Promise<EditorFileHandle | null> => {
+  if (isNativeApp) return createNativeDocument(suggestedName);
   try {
     return (await getPickers().showSaveFilePicker?.({ suggestedName })) ?? null;
   } catch (error) {
@@ -75,7 +85,7 @@ const restoreHandles = (): Promise<void> => {
       const values = await withStore('readonly', (store) => store.getAll());
       keys.forEach((key, index) => {
         const id = String(key);
-        if (!handles.has(id)) handles.set(id, values[index] as EditorFileHandle);
+        if (!handles.has(id)) handles.set(id, fromStoredHandle(values[index]));
       });
     } catch (error) {
       console.warn('[FileHandles] Failed to restore file handles:', error);
@@ -93,7 +103,7 @@ export const setFileHandle = async (fileId: string, handle: EditorFileHandle): P
   handles.set(fileId, handle);
   if (typeof indexedDB === 'undefined') return;
   try {
-    await withStore('readwrite', (store) => store.put(handle, fileId));
+    await withStore('readwrite', (store) => store.put(toStoredHandle(handle), fileId));
   } catch (error) {
     console.warn('[FileHandles] Failed to persist file handle:', error);
   }

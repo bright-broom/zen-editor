@@ -76,7 +76,7 @@ const openSearch = (replace: boolean): void => {
 export const useCommands = (): CommandMap => {
   const { t } = useTranslation();
   const { resolvedTheme, setTheme } = useTheme();
-  const { isPhone } = useDevice();
+  const { isPhone, usesNativeEditor } = useDevice();
   const { handleNewFile, handleOpen, handleSave, handleSaveAs } = useFileOperations();
   const { handleExportHtml, handlePrint, handleShare, canShare } = useDocumentExport();
   const { closeFiles, renameFile } = useFileTabs();
@@ -231,13 +231,14 @@ export const useCommands = (): CommandMap => {
         isActive: wordWrap,
         run: () => updateSettings({ wordWrap: !wordWrap }),
       },
-      !isPhone && {
-        id: 'toggleRuler',
-        icon: Ruler,
-        category: 'view',
-        isActive: showRuler,
-        run: () => updateSettings({ showRuler: !showRuler }),
-      },
+      !isPhone &&
+        !usesNativeEditor && {
+          id: 'toggleRuler',
+          icon: Ruler,
+          category: 'view',
+          isActive: showRuler,
+          run: () => updateSettings({ showRuler: !showRuler }),
+        },
       {
         id: 'toggleTheme',
         icon: Contrast,
@@ -273,6 +274,7 @@ export const useCommands = (): CommandMap => {
     resolvedTheme,
     setTheme,
     isPhone,
+    usesNativeEditor,
     handleNewFile,
     handleOpen,
     handleSave,

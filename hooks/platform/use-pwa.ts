@@ -1,3 +1,4 @@
+import { isNativeApp } from '@/lib/native/platform';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -26,13 +27,16 @@ const isSafari =
   /safari/i.test(navigator.userAgent) && !/chrome|chromium|android/i.test(navigator.userAgent);
 
 const getManualGuide = (): ManualGuide | null => {
+  if (isNativeApp) return null;
   if (platform === 'ios') return 'iosSteps';
   return platform === 'macos' && isSafari ? 'macSteps' : null;
 };
 
 const isRunningInstalled = (): boolean =>
+  isNativeApp ||
   window.matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)')
-    .matches || (navigator as StandaloneNavigator).standalone === true;
+    .matches ||
+  (navigator as StandaloneNavigator).standalone === true;
 
 let installPrompt: BeforeInstallPromptEvent | null = null;
 let notifyPromptChange: () => void = () => {};
@@ -70,7 +74,7 @@ export const usePWAManager = () => {
   }, []);
 
   useEffect(() => {
-    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+    if (isNativeApp || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
     const { serviceWorker } = navigator;
     const hadController = serviceWorker.controller !== null;
     let isReloading = false;

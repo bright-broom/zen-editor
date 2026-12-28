@@ -113,3 +113,4 @@ docker-compose.override.yml
 
 # Claude Code
 .claude/settings.local.json
+e2e/native/results

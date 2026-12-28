@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Section } from '@/components/settings/fields';
 import { Button } from '@/components/ui/button';
 import { usePWA } from '@/hooks/platform/use-pwa';
+import { isNativeApp } from '@/lib/native/platform';
 import { FEEDBACK_URL, STORE_REVIEW_URL, STORE_URL } from '@/lib/constants';
 
 const LINK_CLASS = 'text-primary underline underline-offset-4';
@@ -38,7 +39,7 @@ export const AppSection = () => {
 
   return (
     <Section title={t('settings.app.title')}>
-      <InstallStatus />
+      {!isNativeApp && <InstallStatus />}
       <p className="flex flex-wrap gap-x-5 gap-y-2 pt-3 text-sm">
         {isWindows && !isInstalled && (
           <a href={STORE_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>

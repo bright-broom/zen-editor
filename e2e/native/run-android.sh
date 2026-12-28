@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+RESULTS="$PWD/e2e/native/results"
+FLOW="$PWD/e2e/native/android.yaml"
+APK="$PWD/android/app/build/outputs/apk/debug/app-debug.apk"
+IMAGE='system-images;android-36;google_apis;x86_64'
+PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$HOME/.maestro/bin:$PATH"
+mkdir -p "$RESULTS"
+
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+  sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+sudo udevadm control --reload-rules
+sudo udevadm trigger --name-match=kvm
+
+yes | sdkmanager --install "$IMAGE" emulator platform-tools >/dev/null || true
+echo no | avdmanager create avd --force -n phone -k "$IMAGE" -d pixel_7
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RESULTS/emulator.log" 2>&1 &
+adb wait-for-device
+timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell cmd locale set-app-locales dev.brightbroom.zeneditor --locales en-US || true
+
+curl -fsSL "https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip" -o /tmp/maestro.zip
+unzip -q -o /tmp/maestro.zip -d /tmp && mkdir -p "$HOME/.maestro" && cp -r /tmp/maestro/* "$HOME/.maestro/"
+
+printf 'first line\n' >/tmp/sample.md
+adb push /tmp/sample.md /sdcard/Download/sample.md
+adb install -r "$APK"
+
+status=0
+MAESTRO_CLI_NO_ANALYTICS=1 maestro test "$FLOW" --test-output-dir "$RESULTS" || status=$?
+adb exec-out screencap -p >"$RESULTS/last.png" || true
+adb logcat -d | grep -iE 'zeneditor|capacitor|chromium|AndroidRuntime' | tail -300 >"$RESULTS/logcat.txt" || true
+[ "$status" = 0 ]
+adb shell cat /sdcard/Download/sample.md | tee "$RESULTS/sample.md"
+grep -q '^edited first line' "$RESULTS/sample.md"

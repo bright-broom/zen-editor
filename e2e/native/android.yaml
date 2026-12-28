@@ -1,0 +1,33 @@
+appId: dev.brightbroom.zeneditor
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 60000
+- takeScreenshot: 1-start
+- tapOn: 'Open'
+- extendedWaitUntil:
+    visible: 'sample.md'
+    timeout: 20000
+- tapOn: 'sample.md'
+- extendedWaitUntil:
+    visible: '.*sample.md.*'
+    timeout: 20000
+- takeScreenshot: 2-opened
+- tapOn:
+    point: '8%,14%'
+- inputText: 'edited '
+- takeScreenshot: 3-keyboard
+- hideKeyboard
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Saved'
+    timeout: 10000
+- takeScreenshot: 4-saved
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: '.*sample.md.*'
+    timeout: 30000
+- takeScreenshot: 5-restored
