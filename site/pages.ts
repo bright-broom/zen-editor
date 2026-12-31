@@ -19,7 +19,7 @@ export interface SitePage extends PageContent {
   path: string;
 }
 
-const ORIGIN = 'https://zen-editor.brightbroom.dpdns.org';
+const ORIGIN = 'https://zen-editor.bright-broom.com';
 const REPOSITORY_URL = 'https://github.com/bright-broom/zen-editor';
 
 const getPath = (id: PageId, language: Language): string =>

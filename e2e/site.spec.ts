@@ -11,7 +11,7 @@ for (const path of PATHS) {
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      `https://zen-editor.brightbroom.dpdns.org${path}`
+      `https://zen-editor.bright-broom.com${path}`
     );
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth

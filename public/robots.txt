@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zen-editor.brightbroom.dpdns.org/sitemap.xml
+Sitemap: https://zen-editor.bright-broom.com/sitemap.xml
