@@ -2,7 +2,7 @@
 
 メモ、Markdown、コードを書ける無料のテキストエディタです。広告も AI も、アカウント登録もありません。
 
-**[ブラウザで使う](https://zen-editor.brightbroom.dpdns.org/)** ・ **[Microsoft Store で入手](https://apps.microsoft.com/detail/9PLMJK1G39N2)** ・ [紹介ページ](https://zen-editor.brightbroom.dpdns.org/about/)
+**[ブラウザで使う](https://zen-editor.bright-broom.com/)** ・ **[Microsoft Store で入手](https://apps.microsoft.com/detail/9PLMJK1G39N2)** ・ [紹介ページ](https://zen-editor.bright-broom.com/about/)
 
 ![Markdown を編集しながらプレビューしている画面](docs/release/store-assets/ja-preview.png)
 
@@ -11,9 +11,9 @@
 - **変更したところがわかる**：保存前の変更点や、2つのファイルの差分を並べて表示
 - **書いた内容は外に出ない**：端末の中だけに保管し、オフラインでも使える
 
-インストールせずに使える道具もあります：[文字化けを直す](https://zen-editor.brightbroom.dpdns.org/encoding/) ・ [文字数カウント](https://zen-editor.brightbroom.dpdns.org/count/) ・ [文章の比較](https://zen-editor.brightbroom.dpdns.org/diff/)
+インストールせずに使える道具もあります：[文字化けを直す](https://zen-editor.bright-broom.com/encoding/) ・ [文字数カウント](https://zen-editor.bright-broom.com/count/) ・ [文章の比較](https://zen-editor.bright-broom.com/diff/)
 
-> **English**: Zen Editor is a free text editor for notes, Markdown and code, with live preview, side-by-side diff and automatic encoding detection (UTF-8, UTF-16, Shift JIS, EUC-JP, Windows-1252). No ads, no AI, no account. [Open it in your browser](https://zen-editor.brightbroom.dpdns.org/) or [read more](https://zen-editor.brightbroom.dpdns.org/en/about/).
+> **English**: Zen Editor is a free text editor for notes, Markdown and code, with live preview, side-by-side diff and automatic encoding detection (UTF-8, UTF-16, Shift JIS, EUC-JP, Windows-1252). No ads, no AI, no account. [Open it in your browser](https://zen-editor.bright-broom.com/) or [read more](https://zen-editor.bright-broom.com/en/about/).
 
 不具合や要望は [Issues](https://github.com/bright-broom/zen-editor/issues) へどうぞ。
 

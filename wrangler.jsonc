@@ -6,7 +6,12 @@
     "directory": "./dist",
     "not_found_handling": "single-page-application",
   },
+  // The old address stays without a redirect: the Microsoft Store app opens it, and files are kept per address.
   "routes": [
+    {
+      "pattern": "zen-editor.bright-broom.com",
+      "custom_domain": true,
+    },
     {
       "pattern": "zen-editor.brightbroom.dpdns.org",
       "custom_domain": true,
